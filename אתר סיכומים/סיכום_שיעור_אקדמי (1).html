@@ -1,0 +1,512 @@
+<html lang="he" dir="rtl"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>סיכום שיעור אקדמי</title>
+    
+    <!-- Meta Data (Updated dynamically) -->
+    <meta name="lesson-title" content="">
+    <meta name="lesson-date" content="">
+    <meta name="lesson-teacher" content="">
+
+    <!-- Firebase Protection -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+        const firebaseConfig = {
+          apiKey: "AIzaSyDqxxf434N0wnn6C6AglEEIaqj5TVtoYLQ",
+          authDomain: "memshalaa.firebaseapp.com",
+          projectId: "memshalaa",
+          storageBucket: "memshalaa.firebasestorage.app",
+          messagingSenderId: "324187090365",
+          appId: "1:324187090365:web:8e4956d0d1370b5aab36d4",
+          measurementId: "G-2QHJF3SSJQ"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                document.body.style.display = 'block';
+                const logoutBtn = document.getElementById('logoutButton');
+                if(logoutBtn) logoutBtn.style.display = 'inline-flex';
+                if(window.initMetaData) window.initMetaData();
+            } else {
+               // window.location.href = 'login.html'; 
+               document.body.style.display = 'block'; 
+               if(window.initMetaData) window.initMetaData();
+            }
+        });
+        
+        window.logout = function() {
+            signOut(auth).then(() => { window.location.href = 'login.html'; });
+        }
+    </script>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #f0f2f5;
+            --surface: #ffffff;
+            --text-main: #1c1e21;
+            --text-sec: #606770;
+            --primary: #1877f2;
+            --accent: #e7f3ff;
+            --border: #dadde1;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            --w: 800px;
+
+            /* Semantic Colors */
+            --hl-yellow-bg: #fff9c4; --hl-yellow-br: #fdd835;
+            --hl-blue-bg: #e3f2fd; --hl-blue-br: #2196f3;
+            --hl-green-bg: #e8f5e9; --hl-green-br: #4caf50; 
+            --hl-red-bg: #ffebee; --hl-red-br: #ef5350;
+        }
+
+        body.dark-mode {
+            --bg: #18191a; --surface: #242526; --text-main: #e4e6eb; --text-sec: #b0b3b8;
+            --primary: #4599ff; --accent: #2d3f50; --border: #3e4042;
+            --hl-yellow-bg: #423e22; --hl-blue-bg: #1e3a3e; --hl-green-bg: #1e3322; --hl-red-bg: #3e2121;
+        }
+
+        * { box-sizing: border-box; }
+        body { font-family: 'Rubik', sans-serif !important; background-color: var(--bg); color: var(--text-main); margin: 0; line-height: 1.6; font-size: 14px; display: none; }
+
+        /* Header */
+        header { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; padding: 0.6rem 0; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .header-content { max-width: var(--w); margin: 0 auto; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; }
+        .header-content h1 { font-size: 1.1rem; margin: 0; display:flex; align-items:center; gap:10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        
+        .btn-action { background: var(--accent); border: none; border-radius: 50%; width: 32px; height: 32px; color: var(--primary); cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; margin-right: 5px; font-size: 14px; }
+        .btn-action.active { background: var(--primary); color: white; }
+        .btn-save-file { background: #4caf50; color: white; }
+
+        /* Layout & Tabs */
+        .main-wrap { max-width: var(--w); margin: 20px auto; padding: 0 20px 80px; }
+        .tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; border-bottom: 2px solid var(--border); margin-bottom: 20px; padding-bottom: 5px; }
+        .tab-link { background: none; border: none; padding: 8px 12px; font-size: 0.95rem; font-weight: 500; color: var(--text-sec); cursor: pointer; border-bottom: 3px solid transparent; transition: 0.3s; margin-bottom: -7px; }
+        .tab-link.active { color: var(--primary); border-bottom-color: var(--primary); }
+        .tab-content { display: none; animation: fadeIn 0.3s; }
+        .tab-content.active { display: block; }
+
+        /* Content Styles */
+        .card { background: var(--surface); border-radius: 12px; box-shadow: var(--shadow); padding: 20px; margin-bottom: 20px; position: relative; min-height: 60px; }
+        
+        .highlight { padding: 15px; margin: 15px 0; border-radius: 8px; position: relative; border-right: 4px solid transparent; }
+        .hl-example { background-color: var(--hl-yellow-bg); border-color: var(--hl-yellow-br); }
+        .hl-external { background-color: var(--hl-blue-bg); border-color: var(--hl-blue-br); }
+        .hl-success { background-color: var(--hl-green-bg); border-color: var(--hl-green-br); } 
+        .hl-fail { background-color: var(--hl-red-bg); border-color: var(--hl-red-br); }
+
+        /* Lists Styling */
+        ul.info-list { list-style: none; padding: 0; line-height: 2.2; }
+        ul.info-list li { display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border); }
+        
+        h1, h2, h3, h4 { color: var(--text-main); margin-top: 0; }
+        h3 { border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 15px; font-size: 1.2rem; }
+        
+        /* Accordion Styling - Bold & Larger */
+        details { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 10px; overflow: hidden; background: var(--surface); }
+        summary { 
+            padding: 15px; cursor: pointer; 
+            font-weight: 700; /* Bold */
+            font-size: 1.1rem; /* Larger */
+            display: flex; justify-content: space-between; 
+            background: rgba(0,0,0,0.02); transition: 0.2s; 
+        }
+        summary:hover { background: rgba(0,0,0,0.04); }
+        .acc-body { padding: 15px; border-top: 1px solid var(--border); line-height: 1.6; min-height: 50px; }
+
+        /* Edit Mode */
+        body.editing-mode .card, body.editing-mode .highlight, body.editing-mode details, body.editing-mode p, body.editing-mode li { 
+            position: relative; border: 1px dashed rgba(0,0,0,0.1); padding-left: 45px !important; transition: padding 0.2s;
+        }
+        .edit-controls { display: none; position: absolute; left: 2px; top: 2px; gap: 2px; z-index: 90; }
+        .edit-btn { background: #fff; border: 1px solid var(--border); border-radius: 4px; width: 22px; height: 22px; cursor: pointer; font-size: 10px; color: #555; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .edit-btn:hover { background: var(--primary); color: white; }
+        body.editing-mode .edit-controls { display: flex; }
+        [contenteditable="true"] { outline: none; }
+        [contenteditable="true"]:hover { background-color: rgba(24, 119, 242, 0.05); }
+
+        /* FAB & Modal */
+        .fab-btn { position: fixed; bottom: 25px; left: 25px; width: 55px; height: 55px; background: var(--primary); color: white; border-radius: 50%; box-shadow: 0 4px 15px rgba(0,0,0,0.3); border: none; cursor: pointer; font-size: 24px; z-index: 1000; transition: transform 0.2s; display: flex; align-items: center; justify-content: center; }
+        .fab-btn:hover { transform: scale(1.1); }
+
+        .editor-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000; justify-content: center; align-items: center; }
+        .editor-box { background: var(--surface); padding: 25px; border-radius: 12px; width: 90%; height: 85%; max-width: 900px; box-shadow: 0 10px 40px rgba(0,0,0,0.4); display: flex; flex-direction: column; }
+        
+        .type-scroll { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 15px; flex-wrap: wrap; justify-content: center; }
+        
+        /* 3. Colored Buttons */
+        .type-btn { padding: 8px 16px; border: 1px solid var(--border); border-radius: 20px; cursor: pointer; font-size: 0.95rem; background: var(--bg); color: var(--text-main); white-space: nowrap; font-weight: 500; display: flex; align-items: center; gap: 6px; }
+        
+        .btn-text { border-right: 4px solid var(--text-sec); }
+        .btn-accordion { border-right: 4px solid var(--text-main); background: #f0f0f0; }
+        .btn-external { background: var(--hl-blue-bg); border-color: var(--hl-blue-br); color: #005c69; }
+        .btn-example { background: var(--hl-yellow-bg); border-color: var(--hl-yellow-br); color: #5f4c00; }
+        .btn-personal { background: var(--hl-green-bg); border-color: var(--hl-green-br); color: #1b5e20; }
+        .btn-task { background: var(--hl-red-bg); border-color: var(--hl-red-br); color: #b71c1c; }
+
+        .type-btn.selected { box-shadow: 0 0 0 2px var(--primary); }
+
+        .editor-toolbar { display: flex; gap: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 10px; background: rgba(0,0,0,0.02); padding: 8px; border-radius: 6px; }
+        .tb-btn { background:none; border:1px solid transparent; cursor:pointer; border-radius:4px; padding: 5px 10px; font-size: 16px; }
+        .tb-btn:hover { background:var(--border); }
+
+        .rich-editor { flex-grow: 1; overflow-y: auto; padding: 20px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text-main); margin-top: 10px; font-size: 16px; }
+        #editorTitleInput { width: 100%; padding: 12px; margin-bottom: 10px; border: 1px solid var(--border); border-radius: 6px; font-weight: bold; background: var(--bg); color: var(--text-main); }
+        .modal-actions { display: flex; justify-content: space-between; gap: 10px; margin-top: 20px; border-top: 1px solid var(--border); padding-top: 15px;}
+        .btn-save { background: var(--primary); color: white; border: none; padding: 10px 24px; border-radius: 6px; cursor: pointer; font-size: 1rem;}
+        .btn-cancel { background: transparent; color: var(--text-sec); border: 1px solid var(--border); padding: 10px 24px; border-radius: 6px; cursor: pointer; font-size: 1rem;}
+
+        body.placing-mode { cursor: crosshair; }
+        body.placing-mode .card, body.placing-mode .acc-body, body.placing-mode .tab-content { outline: 2px dashed var(--primary); min-height: 60px; }
+        body.placing-mode *:hover { box-shadow: inset 0 0 0 1000px rgba(24, 119, 242, 0.1); z-index: 5; }
+
+        @media print { .site-header, .tabs, .fab-btn, .editor-overlay, .edit-controls { display: none; } body { display: block !important; font-size: 12px; } body.editing-mode { border: none; padding:0 !important; } }
+    </style>
+</head>
+<body class="" style="display: block;">
+
+    <header>
+        <div class="header-content">
+            <div class="brand">
+                <h1 contenteditable="false"><i class="fas fa-graduation-cap"></i> <span id="header-title-text">טוען כותרת...</span></h1>
+            </div>
+            <div class="actions">
+                <button class="btn-action btn-save-file" onclick="downloadSource()" title="שמור קובץ"><i class="fas fa-save"></i></button>
+                <button class="btn-action" id="editToggleBtn" onclick="toggleEditMode()" title="עריכה"><i class="fas fa-pen"></i></button>
+                <button class="btn-action" id="theme-toggle" title="לילה"><i class="fas fa-moon"></i></button>
+                <button class="btn-action" onclick="window.print()" title="PDF"><i class="fas fa-print"></i></button>
+                <button class="btn-action" id="logoutButton" onclick="logout()" style="display:none;" title="יציאה"><i class="fas fa-power-off"></i></button>
+            </div>
+        </div>
+    </header>
+
+    <div class="main-wrap">
+        <nav class="tabs">
+            <button class="tab-link active" onclick="switchTab('overview', this)">סקירה</button>
+            <button class="tab-link" onclick="switchTab('content', this)">תוכן</button>
+            <button class="tab-link" onclick="switchTab('qa', this)">שאלות</button>
+            <button class="tab-link" onclick="switchTab('glossary', this)">מושגים</button>
+            <button class="tab-link" onclick="switchTab('tasks', this)">מטלות</button>
+        </nav>
+
+        <div id="overview" class="tab-content active">
+            <div class="card" id="meta-card">
+                <h3 contenteditable="false">פרטי השיעור</h3>
+                <ul class="info-list">
+                    <li contenteditable="false"><strong>נושא: בדיקה&nbsp;</strong><strong><br></strong> <span id="meta-subject" contenteditable="false"></span></li>
+                    <li contenteditable="false"><strong>מרצה: הקהקה</strong> <span id="meta-teacher" contenteditable="false"></span></li>
+                    <li contenteditable="false"><strong>תאריך: בקב קב&nbsp;</strong> <span id="meta-date" contenteditable="false"></span></li>
+                </ul>
+            </div>
+            <div class="card" id="summary-card">
+                <h3 contenteditable="false">תקציר</h3>
+                <div id="summary-text" contenteditable="false"></div>
+            </div>
+        </div>
+
+        <div id="content" class="tab-content"></div>
+
+        <div id="qa" class="tab-content">
+            <div class="card">
+                <h3 contenteditable="false">שאלות ודיון</h3>
+                <div id="qa-body" class="content-area" contenteditable="false"></div>
+            </div>
+        </div>
+
+        <div id="glossary" class="tab-content">
+            <div class="card">
+                <h3 contenteditable="false">מילון ומקורות</h3>
+                <dl class="glossary-list" id="glossary-list" contenteditable="false"></dl>
+                <ul id="sources-list" contenteditable="false"></ul>
+            </div>
+        </div>
+
+        <div id="tasks" class="tab-content">
+            <div class="card hl-fail">
+                <h3 contenteditable="false">מטלות</h3>
+                <div id="tasks-body" class="content-area" contenteditable="false"></div>
+            </div>
+        </div>
+    </div>
+
+    <button class="fab-btn" onclick="openEditor()"><i class="fas fa-plus"></i></button>
+
+    <div class="editor-overlay" id="editorModal">
+        <div class="editor-box">
+            <h3 style="text-align: center; border:none;" contenteditable="false">הוספת תוכן</h3>
+            
+            <div class="type-scroll">
+                <div class="type-btn btn-text selected" onclick="setType(this, 'text')">טקסט רגיל</div>
+                <div class="type-btn btn-accordion" onclick="setType(this, 'accordion')"><i class="fas fa-list"></i> נושא חדש</div>
+                <div class="type-btn btn-external" onclick="setType(this, 'external')">הרחבה</div>
+                <div class="type-btn btn-example" onclick="setType(this, 'example')">דוגמה</div>
+                <div class="type-btn btn-personal" onclick="setType(this, 'personal')"><i class="fas fa-sticky-note"></i> הערה אישית</div>
+                <div class="type-btn btn-task" onclick="setType(this, 'task')">מטלה</div>
+            </div>
+
+            <input type="text" id="editorTitleInput" placeholder="כותרת..." style="display:none;">
+
+            <div class="editor-toolbar">
+                <button class="tb-btn" onclick="execCmd('bold')"><i class="fas fa-bold"></i></button>
+                <button class="tb-btn" onclick="execCmd('italic')"><i class="fas fa-italic"></i></button>
+                <button class="tb-btn" onclick="execCmd('underline')"><i class="fas fa-underline"></i></button>
+                <button class="tb-btn" onclick="execCmd('insertOrderedList')"><i class="fas fa-list-ol"></i></button>
+                <button class="tb-btn" onclick="execCmd('insertUnorderedList')"><i class="fas fa-list-ul"></i></button>
+            </div>
+
+            <!-- Fixed contenteditable div -->
+            <div id="richEditor" class="rich-editor" contenteditable="false" onclick="this.focus()"></div>
+
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeEditor()">ביטול</button>
+                <button class="btn-save" onclick="startPlacement()">בחר מיקום בדף להוספה</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isEditMode = false;
+        let contentType = 'text';
+        let pendingHTML = '';
+        let unsavedChanges = false;
+
+        // 5. Safety against accidental reload
+        window.addEventListener('beforeunload', function (e) {
+            if (unsavedChanges) {
+                e.preventDefault();
+                e.returnValue = ''; // Chrome requires this
+            }
+        });
+
+        function markDirty() {
+            unsavedChanges = true;
+        }
+
+        function downloadSource() {
+            if(isEditMode) toggleEditMode();
+            // Reset dirty flag before saving
+            unsavedChanges = false;
+            
+            let html = document.documentElement.outerHTML;
+            const blob = new Blob([html], {type: 'text/html'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            const safeName = (document.title || 'lesson').replace(/[^a-z0-9\u0590-\u05FF]/gi, '_');
+            a.download = safeName + '.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        // Sync Header & Dirty Flag
+        window.initMetaData = function() {
+            const titleMeta = document.querySelector("meta[name='lesson-title']").content;
+            const dateMeta = document.querySelector("meta[name='lesson-date']").content;
+            const teacherMeta = document.querySelector("meta[name='lesson-teacher']").content;
+
+            if(titleMeta) {
+                document.getElementById('header-title-text').innerText = titleMeta;
+                document.title = titleMeta;
+                const subjEl = document.getElementById('meta-subject');
+                if(subjEl && !subjEl.innerText) subjEl.innerText = titleMeta;
+            }
+            if(teacherMeta) {
+                const teachEl = document.getElementById('meta-teacher');
+                if(teachEl && !teachEl.innerText) teachEl.innerText = teacherMeta;
+            }
+            if(dateMeta) {
+                const dateEl = document.getElementById('meta-date');
+                if(dateEl && !dateEl.innerText) dateEl.innerText = dateMeta;
+            }
+            
+            // Add listeners to editable spans
+            const spans = document.querySelectorAll('#meta-subject, #meta-teacher, #meta-date');
+            spans.forEach(sp => {
+                sp.addEventListener('input', function() {
+                    markDirty();
+                    if(this.id === 'meta-subject') {
+                        document.getElementById('header-title-text').innerText = this.innerText;
+                        document.title = this.innerText;
+                        document.querySelector("meta[name='lesson-title']").setAttribute("content", this.innerText);
+                    }
+                });
+            });
+        };
+
+        function switchTab(tabId, btn) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-link').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btn.classList.add('active');
+        }
+        document.getElementById('theme-toggle').addEventListener('click', () => { document.body.classList.toggle('dark-mode'); });
+
+        function toggleEditMode() {
+            isEditMode = !isEditMode;
+            const btn = document.getElementById('editToggleBtn');
+            
+            if (isEditMode) {
+                document.body.classList.add('editing-mode');
+                btn.classList.add('active');
+                // 1. Only target spans for metadata, not li
+                const areas = document.querySelectorAll('#meta-teacher, #meta-date, #meta-subject, #summary-text, #qa-body, #tasks-body, #glossary-list, #sources-list, p, li, h1, h2, h3, h4, .acc-body, dt, dd');
+                areas.forEach(el => {
+                    if (!el.classList.contains('edit-controls')) el.setAttribute('contenteditable', 'true');
+                    // Add listener to mark dirty on all editable fields
+                    el.addEventListener('input', markDirty);
+                });
+                injectControls();
+            } else {
+                document.body.classList.remove('editing-mode');
+                btn.classList.remove('active');
+                document.querySelectorAll('[contenteditable]').forEach(el => el.setAttribute('contenteditable', 'false'));
+                removeControls();
+            }
+        }
+
+        function injectControls() {
+            // Add controls to specific block level elements
+            const blocks = document.querySelectorAll('.card, .highlight, details, .acc-body > p, .card li, .glossary-list dt, .tab-content > p');
+            blocks.forEach(el => {
+                if (el.querySelector('.edit-controls')) return;
+                if (el.closest('header')) return;
+                if (el.closest('.info-list')) return; // Don't add move buttons to metadata list
+
+                const style = window.getComputedStyle(el);
+                if (style.position === 'static') el.style.position = 'relative';
+
+                const controls = document.createElement('div');
+                controls.className = 'edit-controls';
+                controls.contentEditable = "false";
+                controls.innerHTML = `
+                    <div class="edit-btn" onclick="moveUp(this)"><i class="fas fa-arrow-up"></i></div>
+                    <div class="edit-btn" onclick="moveDown(this)"><i class="fas fa-arrow-down"></i></div>
+                    <div class="edit-btn" onclick="deleteItem(this)" style="color:#d32f2f;"><i class="fas fa-trash"></i></div>
+                `;
+                el.appendChild(controls);
+            });
+        }
+
+        function removeControls() {
+            document.querySelectorAll('.edit-controls').forEach(el => el.remove());
+        }
+
+        window.moveUp = function(btn) {
+            markDirty();
+            const el = btn.parentElement.parentElement;
+            if (el.previousElementSibling && !el.previousElementSibling.classList.contains('edit-controls')) {
+                el.parentNode.insertBefore(el, el.previousElementSibling);
+            }
+        };
+        window.moveDown = function(btn) {
+            markDirty();
+            const el = btn.parentElement.parentElement;
+            if (el.nextElementSibling) {
+                el.parentNode.insertBefore(el.nextElementSibling, el);
+            }
+        };
+        window.deleteItem = function(btn) {
+            if (confirm('למחוק פריט זה?')) {
+                markDirty();
+                btn.parentElement.parentElement.remove();
+            }
+        };
+
+        function openEditor() {
+            document.getElementById('editorModal').style.display = 'flex';
+            document.getElementById('richEditor').focus();
+        }
+        function closeEditor() {
+            document.getElementById('editorModal').style.display = 'none';
+            document.getElementById('richEditor').innerHTML = '';
+            document.getElementById('editorTitleInput').value = '';
+        }
+        function setType(btn, type) {
+            document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            contentType = type;
+            
+            const titleInput = document.getElementById('editorTitleInput');
+            const needsTitle = ['accordion', 'example', 'external', 'task', 'personal'].includes(type);
+            titleInput.style.display = needsTitle ? 'block' : 'none';
+            if(type === 'accordion') titleInput.placeholder = 'כותרת הנושא...';
+            else titleInput.placeholder = 'כותרת...';
+        }
+        function execCmd(cmd) {
+            document.execCommand(cmd, false, null);
+            document.getElementById('richEditor').focus();
+        }
+
+        function startPlacement() {
+            const content = document.getElementById('richEditor').innerHTML;
+            const title = document.getElementById('editorTitleInput').value;
+
+            if (!content.trim() && contentType !== 'accordion') return alert('חסר תוכן');
+
+            if (contentType === 'accordion') {
+                pendingHTML = `<details><summary>${title || 'נושא חדש'}</summary><div class="acc-body">${content}</div></details>`;
+            } else if (contentType === 'text') {
+                pendingHTML = `<p>${content}</p>`;
+            } else if (contentType === 'example') {
+                pendingHTML = `<div class="highlight hl-example"><p><strong>${title || 'דוגמה'}:</strong></p>${content}</div>`;
+            } else if (contentType === 'external') {
+                pendingHTML = `<div class="highlight hl-external"><h4><i class="fas fa-book"></i> ${title || 'הרחבה'}</h4>${content}</div>`;
+            } else if (contentType === 'personal') {
+                pendingHTML = `<div class="highlight hl-success"><h4><i class="fas fa-sticky-note"></i> ${title || 'הערה אישית'}</h4>${content}</div>`;
+            } else if (contentType === 'task') {
+                pendingHTML = `<div class="highlight hl-fail"><h4>${title || 'מטלה'}</h4>${content}</div>`;
+            }
+
+            document.getElementById('editorModal').style.display = 'none';
+            document.body.classList.add('placing-mode');
+            
+            const toast = document.createElement('div');
+            toast.innerText = "לחץ על פריט כדי להוסיף אחריו (או על שטח ריק להוספה בסוף)";
+            toast.style.cssText = "position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 20px;border-radius:20px;z-index:3000;font-family:'Rubik';font-size:14px;";
+            document.body.appendChild(toast);
+            setTimeout(()=>toast.remove(), 3500);
+            
+            document.addEventListener('click', placeContentHandler, true);
+        }
+
+        function placeContentHandler(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            markDirty(); // Mark changes
+
+            let target = e.target.closest('p, div.highlight, details, li');
+            if (target) {
+                target.insertAdjacentHTML('afterend', pendingHTML);
+            } else {
+                let container = e.target.closest('.acc-body, .card, .tab-content');
+                if (container) {
+                    container.insertAdjacentHTML('beforeend', pendingHTML);
+                } else { return; }
+            }
+
+            document.body.classList.remove('placing-mode');
+            document.removeEventListener('click', placeContentHandler, true);
+            document.getElementById('richEditor').innerHTML = '';
+            document.getElementById('editorTitleInput').value = '';
+            
+            if(isEditMode) { removeControls(); injectControls(); }
+        }
+
+        if(document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', window.initMetaData);
+        } else {
+            window.initMetaData();
+        }
+    </script>
+
+</body></html>

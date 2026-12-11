@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>מבוא ללימודי ביטחון: התקוממות ולוחמה בטרור (חלק 1)</title>
+    
+    <!-- Meta Tags -->
+    <meta name='lesson-title' content='מבוא ללימודי ביטחון: התקוממות ולוחמה בטרור (חלק 1)'>
+    <meta name='lesson-date' content='2025-12-02'>
+    <meta name='lesson-teacher' content='גב׳ לורנה אטיאס-לבובסקי'>
+
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #f0f2f5; --surface: #ffffff; --text-main: #1c1e21; --text-sec: #606770;
+            --primary: #1877f2; --accent: #e7f3ff; --border: #dadde1; --shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            --w: 800px; --nav-height: 60px;
+
+            /* Semantic Colors */
+            --hl-yellow-bg: #fff9c4; --hl-yellow-br: #fdd835;
+            --hl-blue-bg: #e3f2fd; --hl-blue-br: #2196f3;
+            --hl-green-bg: #e8f5e9; --hl-green-br: #4caf50; 
+            --hl-red-bg: #ffebee; --hl-red-br: #ef5350;
+            --hl-orange-bg: #fff3e0; --hl-orange-br: #ff9800;
+        }
+
+        body.dark-mode {
+            --bg: #000000; --surface: #121212; --text-main: #e0e0e0; --text-sec: #b0b3b8;
+            --primary: #4a90e2; --accent: #1f2a36; --border: #333333;
+            --hl-yellow-bg: #3e3b20; --hl-blue-bg: #1a2836; --hl-green-bg: #1a2e1b; --hl-red-bg: #381e1e;
+            --hl-orange-bg: #3e2723; 
+        }
+
+        * { box-sizing: border-box; font-family: 'Noto Sans Hebrew', sans-serif !important; }
+        body { background-color: var(--bg); color: var(--text-main); margin: 0; line-height: 1.6; font-size: 14px; padding-bottom: var(--nav-height); }
+
+        /* Header */
+        header { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 1000; padding: 0.6rem 0; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .header-content { max-width: var(--w); margin: 0 auto; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; }
+        .header-content h1 { font-size: 1.1rem; margin: 0; display:flex; align-items:center; gap:10px; }
+
+        /* Tabs */
+        .main-wrap { max-width: var(--w); margin: 20px auto; padding: 0 20px 80px; }
+        .tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; border-bottom: 2px solid var(--border); margin-bottom: 20px; padding-bottom: 5px;}
+        .tab-link { background: none; border: none; padding: 8px 12px; font-size: 0.95rem; font-weight: 500; color: var(--text-sec); cursor: pointer; border-bottom: 3px solid transparent; transition: 0.3s; margin-bottom: -7px; }
+        .tab-link.active { color: var(--primary); border-bottom-color: var(--primary); }
+        .tab-content { display: none; animation: fadeIn 0.3s; }
+        .tab-content.active { display: block; }
+
+        /* Content Styles */
+        .card { background: var(--surface); border-radius: 12px; box-shadow: var(--shadow); padding: 20px; margin-bottom: 20px; }
+        .highlight { padding: 10px 15px; margin: 15px 0; border-radius: 8px; border-right: 4px solid transparent; font-size: 0.95em; }
+        .highlight h4 { margin: 0 0 5px 0; font-weight: 700; }
+        
+        .hl-example { background-color: var(--hl-yellow-bg); border-color: var(--hl-yellow-br); }
+        .hl-external { background-color: var(--hl-blue-bg); border-color: var(--hl-blue-br); }
+        .hl-success { background-color: var(--hl-green-bg); border-color: var(--hl-green-br); } 
+        .hl-fail { background-color: var(--hl-red-bg); border-color: var(--hl-red-br); }
+        .hl-context { background-color: var(--hl-orange-bg); border-color: var(--hl-orange-br); }
+
+        details { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 10px; overflow: hidden; background: var(--surface); }
+        summary { padding: 15px; cursor: pointer; font-weight: 700; display: flex; justify-content: space-between; background: var(--surface); transition: 0.2s; }
+        details[open] summary { border-bottom: 1px solid var(--border); background: var(--accent); }
+        .acc-body { padding: 20px; }
+
+        /* Tables */
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+        th, td { border: 1px solid var(--border); padding: 10px; text-align: right; }
+        th { background-color: var(--accent); font-weight: 700; }
+
+        /* Term Tooltip */
+        .term { color: var(--primary); font-weight: 700; cursor: help; border-bottom: 1px dotted var(--primary); position: relative; }
+        .term:hover::after { content: attr(data-def); position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 10px; border-radius: 8px; width: 250px; font-size: 13px; z-index: 100; pointer-events: none; }
+
+        /* Print & Mobile */
+        @media print { header, .tabs { display: none; } .tab-content { display: block !important; } }
+        @media (max-width: 768px) { .header-content h1 { font-size: 0.9rem; } }
+        
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-content">
+            <h1><i class="fas fa-graduation-cap"></i> מבוא ללימודי ביטחון: התקוממות (Insurgency)</h1>
+            <button onclick="document.body.classList.toggle('dark-mode')" style="background:none;border:none;cursor:pointer;font-size:1.2rem;">🌓</button>
+        </div>
+    </header>
+
+    <div class="main-wrap">
+        <nav class="tabs">
+            <button class="tab-link active" onclick="switchTab('overview', this)">סקירה</button>
+            <button class="tab-link" onclick="switchTab('content', this)">תוכן השיעור</button>
+            <button class="tab-link" onclick="switchTab('qa', this)">שאלות ותשובות</button>
+            <button class="tab-link" onclick="switchTab('glossary', this)">מונחים ומקורות</button>
+        </nav>
+
+        <!-- Tab: Overview -->
+        <div id="overview" class="tab-content active">
+            <div class="card">
+                <h3>פרטי השיעור</h3>
+                <p><strong>נושא:</strong> התקוממות והתמודדות עם התקוממות (Insurgency & COIN)</p>
+                <p><strong>מרצה:</strong> גב׳ לורנה אטיאס-לבובסקי</p>
+                <p><strong>תאריך:</strong> 2025-12-02</p>
+            </div>
+            <div class="card">
+                <h3>תקציר מנהלים</h3>
+                <p>השיעור עוסק במעבר מלוחמה קונבנציונלית ללוחמה בעצימות נמוכה, עם דגש על תופעת ההתקוממות (Insurgency). נבחן את התיאוריה של דוד גלולה אודות "לוחמה מהפכנית", נגדיר את המאפיינים הייחודיים של התקוממות כמאבק פוליטי-צבאי מתמשך שמטרתו ערעור המדינה, ונבצע הבחנה אקדמית בין התקוממות, הפיכה (Coup) ומהפכה (Revolution).</p>
+            </div>
+            
+            <div class="highlight hl-context">
+                <h4><i class="fas fa-link"></i> הקשר לשיעור הקודם</h4>
+                <p>בשיעור הקודם דנו ב<strong>הרתעה גרעינית</strong> וב<strong>מלחמה קונבנציונלית</strong>. הטענה המרכזית הייתה שקיום הנשק הגרעיני וההרתעה הביאו לירידה במספר המלחמות הקונבנציונליות (בין מדינות) ולעלייה בלוחמה בעצימות נמוכה (LIC) ובקונפליקטים א-סימטריים, שהם המוקד של השיעור הנוכחי.</p>
+            </div>
+        </div>
+
+        <!-- Tab: Content -->
+        <div id="content" class="tab-content">
+            
+            <!-- Topic 1 -->
+            <details open>
+                <summary>1. מסגרת תיאורטית: דוד גלולה ו"מלחמות מהפכניות"</summary>
+                <div class="acc-body">
+                    <p>כדי להבין את תופעת ההתקוממות המודרנית, אנו נשענים על משנתו של <span class="term" data-def="קצין וצבא צרפתי-יהודי, מראשי התיאורטיקנים של לוחמה נגד התקוממות (COIN) במאה ה-20.">דוד גלולה (David Galula)</span>. גלולה טבע את המונח "מלחמות מהפכניות" (Revolutionary Wars) וניתח את הדינמיקה הא-סימטרית בין המתקוממים למדינה.</p>
+                    
+                    <div class="highlight hl-external">
+                        <h4><i class="fas fa-book-open"></i> הרחבה: דוד גלולה (1919-1967)</h4>
+                        <p>גלולה, יליד תוניסיה, שירת כקצין בצבא צרפת ושימש משקיף במלחמות אזרחים ביוון, סין (שם חזה בעליית מאו דזה-דונג) ואלג'יריה. ספרו <em>"Counterinsurgency Warfare: Theory and Practice"</em> (1964) נחשב לתנ"ך של התחום והיווה בסיס לדוקטרינה האמריקאית בעיראק ובאפגניסטן.</p>
+                    </div>
+
+                    <p><strong>עקרונות הליבה של גלולה:</strong></p>
+                    <ul>
+                        <li><strong>א-סימטריה מובנית:</strong> למתקוממים אין כוח צבאי (טנקים/מטוסים), אך יש להם את <strong>היוזמה</strong>. המדינה חזקה צבאית אך בעיקר מגיבה.</li>
+                        <li><strong>מלחמה בתוך מדינה:</strong> בניגוד למלחמה קונבנציונלית (בין שתי מדינות), כאן הלחימה מתרחשת בתוך גבולות ישות מדינית אחת.</li>
+                        <li><strong>אוכלוסייה כמשאב:</strong> הניצחון אינו כיבוש שטח, אלא שליטה באוכלוסייה ובתמיכתה.</li>
+                    </ul>
+
+                    <div class="highlight hl-example">
+                        <h4><i class="fas fa-lightbulb"></i> דוגמאות מהשיעור</h4>
+                        <ul>
+                            <li><strong>אלג'יריה:</strong> המאבק של ה-FLN נגד השלטון הקולוניאלי הצרפתי.</li>
+                            <li><strong>וייטנאם:</strong> מלחמת הגרילה נגד ארה"ב.</li>
+                            <li><strong>סין:</strong> עליית המפלגה הקומוניסטית בהנהגת מאו מול הכוחות הלאומניים.</li>
+                        </ul>
+                    </div>
+                </div>
+            </details>
+
+            <!-- Topic 2 -->
+            <details>
+                <summary>2. הגדרת התקוממות (Insurgency) והתמודדות (COIN)</summary>
+                <div class="acc-body">
+                    <p>קיימות הגדרות רבות למונח, אך בשיעור זה אנו מאמצים את ההגדרה המקובלת ב-Field Manual האמריקאי (בהובלת הגנרל פטראוס), המדגישה את המורכבות הפוליטית של התופעה.</p>
+                    
+                    <div class="highlight hl-success">
+                        <h4>הגדרה מרכזית: התקוממות (Insurgency)</h4>
+                        <p>"תנועה מאורגנת שמטרתה הפלת ממשלה מכוננת באמצעות שימוש ב<span class="term" data-def="פעילות חשאית שנועדה לערער את הסמכות, המורל והלגיטימציה של המשטר.">חתרנות (Subversion)</span> ומאבק מזוין... מאבק פוליטי-צבאי מאורגן וממושך, שמטרתו להחליש את השליטה והלגיטימיות של ממשלה מבוססת."</p>
+                    </div>
+
+                    <p><strong>ניתוח ההגדרה:</strong></p>
+                    <ol>
+                        <li><strong>תנועה מאורגנת:</strong> זהו לא אירוע ספונטני או כאוס רגעי. נדרש ארגון, היררכיה ותכנון.</li>
+                        <li><strong>שימוש משולב:</strong> לא רק נשק (קינטי), אלא שילוב של כלים פוליטיים, תעמולה וחתרנות.</li>
+                        <li><strong>ממושך (Protracted):</strong> אסטרטגיה של התשה. למשל, המתקוממים בסין או בווייטנאם נלחמו במשך עשורים.</li>
+                        <li><strong>מטרה פוליטית:</strong> המטרה הסופית היא החלפת השלטון או יצירת אוטונומיה, ולא רק הרג.</li>
+                    </ol>
+
+                    <div class="highlight hl-external">
+                        <h4><i class="fas fa-book-open"></i> הרחבה: דוקטרינת ה-COIN</h4>
+                        <p>המונח <span class="term" data-def="Counter-Insurgency: האסטרטגיה והפעולות שהמדינה נוקטת כדי להביס התקוממות.">COIN</span> מתייחס למאמצי המדינה. לפי המדריך של פטראוס (FM 3-24), המדינה לא יכולה לנצח רק בכוח הזרוע, אלא חייבת לספק ביטחון לאוכלוסייה, לשפר משילות ולרכוש לגיטימציה ("Hearts and Minds").</p>
+                    </div>
+                </div>
+            </details>
+
+            <!-- Topic 3 -->
+            <details>
+                <summary>3. הבחנה מושגית: התקוממות, הפיכה ומהפכה</summary>
+                <div class="acc-body">
+                    <p>כדי לדייק את הניתוח, עלינו להבדיל בין התקוממות לבין תופעות אלימות אחרות לערעור המדינה. המרצה הציגה שלושה מושגים מרכזיים על הרצף:</p>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>מאפיין</th>
+                                <th>הפיכה (Coup d'etat)</th>
+                                <th>מהפכה (Revolution)</th>
+                                <th>התקוממות (Insurgency)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>כיוון הפעולה</strong></td>
+                                <td>מלמעלה למטה (Top-Down). לרוב ע"י אליטות/צבא.</td>
+                                <td>מלמטה למעלה (Bottom-Up). תנועה עממית.</td>
+                                <td>מלמטה למעלה (אך מאורגן מאוד).</td>
+                            </tr>
+                            <tr>
+                                <td><strong>משך הזמן</strong></td>
+                                <td>קצר מאוד (ימים/שעות).</td>
+                                <td>משתנה (יכול להיות מהיר או מתמשך).</td>
+                                <td>ממושך מאוד (אסטרטגיה של התשה).</td>
+                            </tr>
+                            <tr>
+                                <td><strong>רמת החשאיות</strong></td>
+                                <td>סודית לחלוטין עד רגע הביצוע ("קונספירציה").</td>
+                                <td>גלויה (מחאות המונים), פחות סודית בשלבים מתקדמים.</td>
+                                <td>שילוב של מחתרת חשאית ופעילות גלויה.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>השתתפות</strong></td>
+                                <td>קבוצה קטנה (חונטה צבאית, מקורבים).</td>
+                                <td>המונים (Mass participation).</td>
+                                <td>ארגון גרעיני המנסה לגייס את ההמונים.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="highlight hl-example">
+                        <h4><i class="fas fa-lightbulb"></i> דוגמאות ליישום ההבחנה</h4>
+                        <ul>
+                            <li><strong>הפיכה:</strong> ניסיון ההפיכה בטורקיה נגד ארדואן (2016), הפיכת הקצינים במצרים (1952). המאפיין: אלמנט של סוד והפתעה מתוך המערכת.</li>
+                            <li><strong>מהפכה:</strong> האביב הערבי (תוניסיה - מוחמד בועזיזי), המהפכה האסלאמית באיראן (1979). המאפיין: המונים יוצאים לרחובות, לא בהכרח מאורגנים צבאית בהתחלה.</li>
+                            <li><strong>התקוממות:</strong> הטליבאן באפגניסטן, ה-FARC בקולומביה. המאפיין: ארגון היררכי שמנהל לחימה ומאבק פוליטי לאורך שנים.</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="highlight hl-fail">
+                        <h4><i class="fas fa-exclamation-triangle"></i> הגבולות המטושטשים</h4>
+                        <p>המרצה מדגישה כי במציאות, ההפרדה אינה דיכוטומית. מהפכה יכולה להפוך להתקוממות (כמו בסוריה), והתקוממות יכולה לכלול אלמנטים של טרור. חמאס וחזבאללה, למשל, הם היברידיים: פועלים כארגוני טרור, כארגוני גרילה וגם כמעין "מדינות" בשטחן.</p>
+                    </div>
+                </div>
+            </details>
+        </div>
+
+        <!-- Tab: QA -->
+        <div id="qa" class="tab-content">
+            <div class="card">
+                <h3>שאלות ותשובות מהכיתה</h3>
+                
+                <h5>שאלה: האם טרור ופיגועים נחשבים להתקוממות?</h5>
+                <p><strong>תשובה:</strong> הטרור הוא <em>טקטיקה</em> בתוך האסטרטגיה הרחבה של התקוממות. התקוממות היא המהלך הכולל (פוליטי וצבאי), בעוד שפיגוע הוא כלי ספציפי בתוך הארגז של המתקוממים להשגת פחד והחלשת המדינה. לא כל טרור הוא התקוממות (למשל טרור גלובלי מנותק טריטוריה), אך רוב ההתקוממויות משתמשות בטרור.</p>
+                <hr>
+
+                <h5>שאלה: האם ניסיון להפלת שלטון כמו ב"אביב הערבי" הוא התקוממות?</h5>
+                <p><strong>תשובה:</strong> במקרים רבים, כמו בתוניסיה, מדובר ב<em>מהפכה</em> ולא בהתקוממות קלאסית, מכיוון שהיא הייתה ספונטנית יותר, מבוססת המונים ולא נוהלה על ידי ארגון צבאי-פוליטי היררכי לאורך זמן ממושך (כמוגדר אצל גלולה). עם זאת, בסוריה המחאה הפכה להתקוממות מזוינת וממושכת.</p>
+                <hr>
+
+                <h5>שאלה: האם "שכירי החרב" של רוסיה (כוח וגנר) הם התקוממות?</h5>
+                <p><strong>תשובה:</strong> לא בהכרח. כוח וגנר הוא זרוע (לעתים) של המדינה או קבלן ביצוע. התקוממות, בהגדרה, פועלת <em>נגד</em> הממשלה המכוננת כדי להחליפה או להתנתק ממנה. אם הם פועלים בשירות המדינה, הם לא מתקוממים. המרד של פריגוז'ין, לעומת זאת, הראה סממנים של ניסיון הפיכה/מרד.</p>
+            </div>
+        </div>
+
+        <!-- Tab: Glossary -->
+        <div id="glossary" class="tab-content">
+            <div class="card">
+                <h3>מונחי יסוד</h3>
+                <ol class="glossary-list">
+                    <li><strong>Insurgency (התקוממות):</strong> מאבק פוליטי-צבאי מאורגן וממושך שנועד להחליש או להפיל שלטון קיים באמצעות שילוב של חתרנות ואלימות.</li>
+                    <li><strong>Counter-Insurgency (COIN):</strong> מכלול הפעולות הצבאיות, האזרחיות והפוליטיות שמדינה נוקטת כדי להביס התקוממות (דוקטרינת פטראוס).</li>
+                    <li><strong>Revolutionary Warfare (לוחמה מהפכנית):</strong> המונח של דוד גלולה למלחמה פנימית שמטרתה שינוי הסדר הפוליטי, המאופיינת בא-סימטריה וביוזמה של הצד החלש.</li>
+                    <li><strong>Coup d'etat (הפיכה):</strong> תפיסת שלטון מהירה, לרוב חשאית ואלימה, המובלת על ידי קבוצה קטנה מתוך מוקדי הכוח (כמו הצבא), מלמעלה למטה.</li>
+                    <li><strong>Subversion (חתרנות):</strong> פעולות שנועדו לערער את הסמכות המוסרית והפוליטית של המשטר, חלק בלתי נפרד מארגז הכלים של המתקומם.</li>
+                    <li><strong>Asymmetric Warfare (לוחמה א-סימטרית):</strong> עימות בין צדדים בעלי כוח צבאי לא שווה (מדינה מול ארגון), בו הצד החלש מנצל את חולשות המדינה במקום להתמודד חזיתית.</li>
+                </ol>
+            </div>
+            <div class="card">
+                <h3>מקורות והרחבה</h3>
+                <ul id="sources-list">
+                    <li>Galula, David. <em>Counterinsurgency Warfare: Theory and Practice</em>. Praeger, 1964.</li>
+                    <li>U.S. Army & Marine Corps. <em>Counterinsurgency Field Manual (FM 3-24)</em>. University of Chicago Press, 2007.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div id="tasks" class="tab-content">
+            <div class="card hl-fail">
+                <h3>מטלות לשיעור הבא</h3>
+                <p>המרצה לא ציינה מטלות ספציפיות בסוף קטע זה, אך מומלץ לחזור על ההבחנה בין הפיכה, מהפכה והתקוממות לקראת הדיון על ארגוני טרור וגרילה בהמשך.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Scripts match the master template -->
+    <script>
+        function switchTab(tabId, element) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            
+            if(element) {
+                document.querySelectorAll('.tab-link').forEach(link => link.classList.remove('active'));
+                element.classList.add('active');
+            }
+        }
+    </script>
+</body>
+</html>

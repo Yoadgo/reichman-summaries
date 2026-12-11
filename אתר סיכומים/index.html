@@ -1,0 +1,3006 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="he">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>תואר ראשון בממשל - מסלול מצטיינים באסטרטגיה וקבלת החלטות | שנה ראשונה - סימסטר א׳</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet"/>
+<style>
+        /* --- מערכת עיצוב --- */
+        :root {
+            /* ערכי ברירת מחדל (מצב בהיר) */
+            --bg: #f6f8fa; /* רקע דף בהיר */
+            --surface: #ffffff; /* רקע כרטיסייה לבן */
+            --text: #202124;
+            --muted: #5f6368;
+            --primary: #3b82f6; 
+            --primary-ink: #174ea6;
+            --border: #e5e7eb;
+            --highlight: #e8f0fe;
+            --shadow: 0 10px 30px rgba(0, 0, 0, .06);
+            --header-bg: rgba(255, 255, 255, .8);
+            
+            --s1: 8px;
+            --s2: 12px;
+            --s3: 16px;
+            --s4: 24px;
+            --s5: 36px;
+            --content-width: 980px;
+        }
+
+        /* --- מצב לילה (מופעל על ידי JS או הגדרות מערכת) --- */
+        
+        /* 1. דריסה של מצב בהיר אם מערכת ההפעלה במצב כהה */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #333333; /* רקע אפור כהה חדש */
+                --surface: #444444; /* רקע כרטיסייה אפור חדש */
+                --text: #eeeeee;
+                --muted: #bbbbbb;
+                --primary: #4b9bff;
+                --border: #555555; /* גבול אפור חדש */
+                --highlight: #2a3a52;
+                --shadow: 0 0 0 1px var(--border);
+                --header-bg: rgba(51, 51, 51, .8); /* רקע כותרת אפור שקוף חדש */
+            }
+        }
+        
+        /* 2. דריסה ידנית (אם המשתמש לוחץ על כפתור ה-Toggle) */
+        /* קלאסים אלו ניתנים על ידי JS ודוחפים את הגדרות ה-theme הרצויות */
+        /* אם קלאס זה נמצא, הוא דורס את הגדרות המדיה קווארי (כפי שתוכנן) */
+        
+        /* דריסה ידנית - מצב בהיר */
+        :root.light-mode {
+            --bg: #f6f8fa;
+            --surface: #ffffff;
+            --text: #202124;
+            --muted: #5f6368;
+            --primary: #3b82f6; 
+            --border: #e5e7eb;
+            --highlight: #e8f0fe;
+            --shadow: 0 10px 30px rgba(0, 0, 0, .06);
+            --header-bg: rgba(255, 255, 255, .8);
+        }
+        
+        /* דריסה ידנית - מצב כהה (הסרנו את הכפילות, הפתרון ב-JS יסמוך על המדיה קווארי אם לא נשמר מצב) */
+        /* אם המשתמש לוחץ על כפתור, ה-JS יחיל dark-mode והמערכת תיקח את ההגדרות של prefers-color-scheme: dark */
+
+
+        /* --- איפוס בסיסי ועיצוב גלובלי --- */
+        
+        * {
+            box-sizing: border-box;
+        }
+        
+        html {
+             /* מאפשר גלילה חלקה במעבר בין עמודים */
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: "Noto Sans Hebrew", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            font-weight: 400; 
+            line-height: 1.7;
+            text-align: right; /* שינוי: מיישר הכל לימין כברירת מחדל */
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* --- טיפוגרפיה --- */
+        
+        h1, h2, h3, h4, h5, h6 {
+            margin-top: 0;
+            margin-bottom: var(--s3);
+            font-weight: 600; 
+        }
+        
+        h1 { 
+            font-size: 1.0rem; 
+            font-weight: 600;
+            margin: 0;
+            line-height: 1.4; 
+        }
+        h2 { 
+            font-size: 1.75rem; 
+            text-align: center; /* כותרת ראשית ממורכזת */
+            margin-bottom: var(--s5); 
+        }
+        h3 { 
+            font-size: 1.25rem; 
+            margin: 0 0 var(--s2) 0;
+            padding-bottom: var(--s2);
+        }
+        
+        /* בעמודי קורס, H3 מקבל קו תחתון. בדף הראשי לא */
+        .page-card h3 {
+             border-bottom: 1px solid var(--border);
+             transition: border-color 0.3s;
+        }
+
+        h4 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-top: var(--s4);
+            margin-bottom: var(--s2);
+        }
+        
+        h5 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-top: var(--s3);
+            margin-bottom: var(--s1);
+        }
+
+        p {
+            margin-top: 0;
+            margin-bottom: var(--s3); /* רווח אחיד לפסקאות */
+        }
+        
+        /* יישור פסקאות בדף הראשי למרכז (מהמקור) */
+        #page-main p {
+            text-align: center;
+        }
+        
+        /* יישור פסקאות בעמודי קורס לימין (מהתבנית) */
+        .page-container:not(#page-main) p {
+            text-align: right;
+            margin-bottom: var(--s3);
+        }
+
+
+        a {
+            color: var(--primary);
+            text-decoration: none;
+            transition: color 0.2s, background-color 0.2s;
+        }
+        
+        h1 a {
+            color: var(--text);
+            transition: color 0.3s;
+        }
+        
+        h1 a:hover {
+            color: var(--primary);
+            text-decoration: underline;
+        }
+        
+        /* עיצוב קישור בכרטיס קורס (דף ראשי) */
+        h3 a {
+            color: var(--text);
+            transition: color 0.3s;
+        }
+        
+        h3 a:hover {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .course-card-details a:hover {
+            text-decoration: underline;
+        }
+
+        /* --- מבנה וקומפוננטות --- */
+        
+        /* כותרת עליונה */
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            backdrop-filter: blur(10px);
+            background: var(--header-bg);
+            border-bottom: 1px solid var(--border);
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between; 
+            max-width: var(--content-width);
+            margin: 0 auto;
+            padding: var(--s3) var(--s4);
+        }
+
+        .brand {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            text-align: right; 
+        }
+
+        .brand .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--primary);
+            transition: background-color 0.3s;
+        }
+
+        /* קונטיינר ראשי */
+        .container {
+            max-width: var(--content-width);
+            margin: 0 auto;
+            padding: var(--s5) var(--s4);
+        }
+        
+        /* רשימת קורסים (Grid) - מהדף הראשי */
+        .course-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            gap: var(--s4);
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+        }
+
+        /* הגדרה לפריט הרשימה (LI) - מהדף הראשי */
+        .course-list li {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* כרטיס קורס - מהדף הראשי */
+        .course-card {
+            display: flex; 
+            flex-direction: column; 
+            flex-grow: 1; /* תמיד ימלא את ה-LI */
+            background: var(--surface);
+            border-top: 4px solid var(--primary);
+            border-radius: 18px;
+            box-shadow: var(--shadow);
+            padding: var(--s3);
+            transition: transform 0.2s ease, box-shadow 0.3s, background-color 0.3s, border-color 0.3s;
+            color: var(--text);
+            text-align: center;
+            border-bottom: none; 
+            border-left: none;
+            border-right: none;
+        }
+
+        .course-card:hover {
+             transform: translateY(-4px);
+             box-shadow: 0 12px 35px rgba(0,0,0,.08);
+        }
+        
+        :root.dark-mode .course-card:hover {
+            /* השתמש ב-CSS Variable שנוצר בעת דריסת מצב כהה */
+            box-shadow: 0 0 0 2px var(--primary); 
+        }
+
+        .course-card-details {
+            font-size: 0.85rem;
+            margin-top: auto; 
+            border-top: 1px solid var(--border); 
+            padding-top: var(--s2);
+            color: var(--muted);
+            transition: border-color 0.3s, color 0.3s;
+        }
+        
+        .course-card-details p {
+            margin: var(--s1) 0 0;
+            line-height: 1.5;
+        }
+        
+        .course-card-details span {
+            font-weight: 600;
+            color: var(--text);
+            transition: color 0.3s;
+        }
+
+        /* --- כפתור החלפת מצב (Toggle) - אוחדו הסלקטורים ב-JS --- */
+        .theme-switch-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .theme-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px; 
+            height: 28px; 
+        }
+
+        /* הכפתור ה-checkbox הוסר מה-HTML עבור עמודי המשנה, וה-ID אוחד ל-theme-toggle */
+        #theme-toggle {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px; 
+            width: 20px; 
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        #theme-toggle:checked + .slider {
+            background-color: var(--primary);
+        }
+
+        #theme-toggle:checked + .slider:before {
+            transform: translateX(22px); 
+        }
+        
+        :root.dark-mode .slider,
+        @media (prefers-color-scheme: dark) {
+            .slider {
+                background-color: #555; /* רקע כפתור במצב לילה */
+            }
+        }
+
+
+        /* -------------------------------------------
+        --- עיצובים ספציפיים לעמודי קורס ---
+        -------------------------------------------
+        */
+
+        /* --- עיצוב כרטיסיות (Tabs) --- */
+        .tab-navigation {
+            display: flex;
+            gap: var(--s1);
+            border-bottom: 2px solid var(--border);
+            margin-bottom: var(--s4);
+            transition: border-color 0.3s;
+        }
+
+        .tab-btn {
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--muted);
+            background: none;
+            border: none;
+            padding: var(--s2) var(--s3);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: color 0.3s, border-color 0.3s;
+            margin-bottom: -2px; /* כדי שהגבול התחתון יחפוף */
+        }
+
+        .tab-btn:hover {
+            color: var(--text);
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-pane {
+            display: none; /* מוסתר כברירת מחדל */
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tab-pane.active {
+            display: block; /* מוצג כשהוא פעיל */
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* --- כרטיס תוכן פנימי (לרקע, ציון וכו') --- */
+        .page-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            box-shadow: var(--shadow);
+            padding: var(--s4);
+            margin-bottom: var(--s4);
+            transition: background-color 0.3s, border-color 0.3s, box-shadow 0.3s;
+        }
+
+        ul, ol {
+            padding-right: var(--s4); /* ריווח פנימי לרשימות */
+        }
+        
+        ul li, ol li {
+            margin-bottom: var(--s2);
+            padding-right: var(--s2);
+        }
+        
+        /* סגנון ספציפי לרשימת שיעורים (בטאב 1) */
+        .lesson-list li {
+            padding: var(--s2) 0; /* שינוי: ריווח מוקטן (s3 -> s2) */
+            border-bottom: 1px solid var(--border);
+            /* --- שינויים ליישור ומרכוז --- */
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap; /* למקרה שהטקסט ארוך מאוד */
+        }
+        .lesson-list li:last-child {
+            border-bottom: none;
+        }
+        .lesson-list strong {
+            font-size: 1.1rem;
+            color: var(--text);
+            flex-grow: 1; /* מאפשר לטקסט לגדול */
+            padding-left: var(--s3); /* ריווח מהכפתור */
+            line-height: 1.5; /* שינוי: גובה שורה הדוק יותר */
+        }
+
+        /* --- כפתור ורשימת חומרי קריאה --- */
+        .reading-toggle-btn {
+            background-color: var(--highlight);
+            color: var(--primary-ink);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 6px 10px; 
+            font-family: inherit;
+            font-size: 0.8rem; 
+            font-weight: 500; 
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+            flex-shrink: 0; /* מונע מהכפתור להתכווץ */
+        }
+
+        .reading-toggle-btn:hover {
+            background-color: var(--border);
+        }
+
+        :root.dark-mode .reading-toggle-btn,
+        @media (prefers-color-scheme: dark) {
+            .reading-toggle-btn {
+                background-color: #2a3a52;
+                color: #a3c7ff;
+                border-color: #555;
+            }
+        }
+        
+        :root.dark-mode .reading-toggle-btn:hover,
+        @media (prefers-color-scheme: dark) {
+            .reading-toggle-btn:hover {
+                background-color: #3e5880;
+            }
+        }
+
+        .reading-toggle-btn .icon {
+            margin-left: var(--s1);
+            transition: transform 0.2s ease-out;
+            display: inline-block;
+        }
+
+        .reading-list-collapsible {
+            display: none; /* מוסתר כברירת מחדל */
+            background-color: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: var(--s3);
+            margin-top: var(--s2);
+            font-size: 0.9rem;
+            animation: fadeIn 0.3s ease;
+            flex-basis: 100%; /* שינוי: תמיד ירד שורה */
+        }
+        
+        .reading-list-collapsible ul {
+            padding-right: var(--s3);
+            margin: 0;
+        }
+        
+        .reading-list-collapsible li {
+            padding-right: 0;
+            margin-bottom: var(--s2);
+        }
+
+        .reading-list-collapsible.visible {
+            display: block; /* מוצג בלחיצה */
+        }
+        /* --- סוף סגנון חומרי קריאה --- */
+
+
+        /* רשימת מרכיבי הציון */
+        .grade-list {
+            list-style: none;
+            padding: 0;
+            font-size: 1.1rem;
+        }
+        .grade-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--s3) 0;
+            border-bottom: 1px dashed var(--border);
+            transition: border-color 0.3s;
+            flex-wrap: wrap; /* נוסף למקרה שהטקסט ארוך */
+        }
+        .grade-list li:last-child {
+            border-bottom: none;
+        }
+        .grade-list span {
+            font-weight: 600;
+        }
+        .grade-list .percentage {
+            color: var(--primary);
+            font-weight: 700;
+            flex-shrink: 0;
+            margin-right: var(--s4);
+        }
+
+        .grade-details {
+            font-size: 0.95rem;
+            color: var(--muted);
+            border-top: 1px solid var(--border);
+            padding-top: var(--s3);
+            margin-top: var(--s3);
+        }
+        .grade-details ul {
+            padding-right: var(--s3);
+        }
+
+        /* --- רשת כרטיסי שיעור (בטאב 2) --- */
+        .lesson-grid {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            gap: var(--s4);
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); /* כרטיסים קטנים יותר */
+        }
+
+        /* כרטיס שיעור (בטאב 2) */
+        .lesson-card {
+            display: block; /* כדי שכל הכרטיס יהיה קישור */
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            box-shadow: var(--shadow);
+            padding: var(--s3);
+            transition: transform 0.2s ease, box-shadow 0.3s, background-color 0.3s, border-color 0.3s;
+            color: var(--text);
+            text-align: right;
+        }
+
+        .lesson-card:hover {
+             transform: translateY(-4px);
+             box-shadow: 0 12px 35px rgba(0,0,0,.08);
+             /* הדגשה עדינה יותר מהדף הראשי */
+             border-color: var(--primary);
+        }
+
+        :root.dark-mode .lesson-card:hover {
+            box-shadow: 0 0 0 2px var(--primary); 
+        }
+        
+        .lesson-card h4 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary); /* כותרת בכחול */
+            margin: 0 0 var(--s2) 0;
+            padding: 0;
+            border: none;
+        }
+        
+        .lesson-card-details {
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+        
+        .lesson-card-details p {
+            margin: var(--s1) 0 0;
+            line-height: 1.5;
+            text-align: right; /* מוודא יישור לימין */
+        }
+        
+        .lesson-card-details span {
+            font-weight: 600;
+            color: var(--text); /* הדגשת המרצה/תאריך */
+        }
+        
+        
+        /* -------------------------------------------
+        --- בקרת ניווט (הצג/הסתר עמודים) ---
+        -------------------------------------------
+        */
+
+        .page-container {
+            display: none; /* כל העמודים מוסתרים כברירת מחדל */
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .page-container.active {
+            display: block; /* העמוד הפעיל מוצג */
+        }
+
+    /* === SA Controls – clean header controls (v14) === */
+.sa-actions{
+  display:flex;
+  gap:12px;
+  align-items:center;
+  direction:ltr;
+  flex-wrap:wrap;
+}
+.sa-actions .sa-divider{
+  width:1px;
+  height:24px;
+  background:#d0d5dd;
+}
+.sa-btn{
+  font:inherit;
+  line-height:1;
+  border:1px solid #d0d5dd;
+  background:#ffffff;
+  color:#0f172a;
+  padding:10px 12px;
+  border-radius:12px;
+  cursor:pointer;
+  display:inline-flex;
+  gap:10px;
+  align-items:center;
+  font-size:15px;
+}
+.sa-btn.primary{
+  background:#0ea5e9;
+  color:#00131d;
+  border-color:transparent;
+}
+.sa-btn svg{
+  width:20px;
+  height:20px;
+  display:block;
+}
+@media (max-width:640px){
+  .sa-actions{gap:8px}
+  .sa-actions .sa-divider{height:20px}
+  .sa-btn{padding:8px 10px;font-size:14px}
+  .sa-btn svg{width:18px;height:18px}
+}
+/* dark mode effect for html.sa-dark */
+html.sa-dark{
+  filter: invert(1) hue-rotate(180deg);
+  background:#000;
+}
+html.sa-dark img,
+html.sa-dark video,
+html.sa-dark canvas,
+html.sa-dark svg image{
+  filter: invert(1) hue-rotate(180deg);
+}
+/* print sheet base */
+#print-sheet{
+  background:#ffffff !important;
+  color:#111111 !important;
+}
+#print-sheet *{
+  color:#111111 !important;
+  -webkit-text-fill-color:#111111 !important;
+}
+@media print{
+  html{font-size:66.6667% !important}
+  body{
+    print-color-adjust:exact;
+    -webkit-print-color-adjust:exact;
+  }
+}
+</style>
+
+<!-- קוד הגנה של Firebase (להדביק ב-<head> של כל דף מוגן) -->
+<script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+        // 1. אותו Config בדיוק כמו בדף הכניסה
+        const firebaseConfig = {
+          apiKey: "AIzaSyDqxxf434N0wnn6C6AglEEIaqj5TVtoYLQ",
+          authDomain: "memshalaa.firebaseapp.com",
+          projectId: "memshalaa",
+          storageBucket: "memshalaa.firebasestorage.app",
+          messagingSenderId: "324187090365",
+          appId: "1:324187090365:web:8e4956d0d1370b5aab36d4",
+          measurementId: "G-2QHJF3SSJQ"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        // 2. ה"שומר" - בודק אם יש משתמש מחובר
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                // משתמש מחובר - הכל בסדר, מציגים את הדף
+                console.log("משתמש מורשה:", user.email);
+                
+                // --- אופציונלי: עדכון UI ---
+                // הקוד הזה יחפש אלמנטים עם ה-ID שכתוב ויעדכן אותם.
+                // אם אין לך אלמנטים כאלה, הוא פשוט ידלג.
+                const userInfo = document.getElementById('userInfo');
+                const loginLink = document.getElementById('loginLink');
+                const logoutButton = document.getElementById('logoutButton');
+
+                if (userInfo) userInfo.innerText = `מחובר כ: ${user.email}`;
+                if (loginLink) loginLink.style.display = 'none';
+                if (logoutButton) logoutButton.style.display = 'block';
+                // -------------------------
+
+                document.body.style.display = 'block'; // מציג את הגוף רק אחרי אימות
+            } else {
+                // אין משתמש מחובר - זרוק אותו לדף הכניסה
+                window.location.href = 'login.html'; 
+            }
+        });
+        
+        // פונקציית התנתקות גלובלית
+        window.logout = function() {
+            signOut(auth).then(() => {
+                window.location.href = 'login.html'; 
+            });
+        }
+    </script>
+    
+    <!-- הסתרת הדף עד שהבדיקה מסתיימת כדי למנוע הבהוב -->
+    <style> 
+        body { display: none; } 
+        /* הסתרת כפתור התנתקות כברירת מחדל */
+        #logoutButton { display: none; } 
+    </style>
+        
+</head>
+<body>
+<div class="page-container active" id="page-main">
+<header class="site-header">
+<div class="nav">
+<div class="brand">
+<span aria-hidden="true" class="dot"></span>
+<h1>תואר ראשון בממשל - מסלול מצטיינים באסטרטגיה וקבלת החלטות | שנה ראשונה - סימסטר א׳</h1>
+</div>
+
+</div>
+</header>
+<main class="container">
+<section id="courses">
+<h2>הקורסים שלי (סמסטר א')</h2>
+<ul class="course-list">
+<li>
+<article class="course-card">
+<h3><a href="#course-5620">מבוא ללימודי אסטרטגיה</a></h3>
+<div class="course-card-details">
+<p><span>מרצה:</span>
+<a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=dadamsky@runi.ac.il" rel="noopener noreferrer" target="_blank" title="מייל: Prof. Dmitry Adamsky">Prof. Dmitry Adamsky</a>
+</p>
+<p><span>מתרגלת:</span>
+<a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=yuval.sofer@post.runi.ac.il" rel="noopener noreferrer" target="_blank" title="מייל: Ms. Yuval Sofer">Ms. Yuval Sofer</a>
+</p>
+</div>
+</article>
+</li>
+<li>
+<article class="course-card">
+<h3><a href="#course-3746">מבוא ללימודי ביטחון ולוחמה בטרור</a></h3>
+<div class="course-card-details">
+<p><span>מרצים:</span>
+<a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=shay.har-zvi@runi.ac.il" rel="noopener noreferrer" target="_blank" title='מייל: ד"ר שי הר'>ד"ר שי הר</a>,
+                                    <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=latiyas@runi.ac.il" rel="noopener noreferrer" target="_blank" title="מייל: גב' לורנה אטיאס-לבובסקי">גב' לורנה אטיאס-לבובסקי</a>
+</p>
+<p><span>מתרגלת:</span>
+<a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=latiyas@runi.ac.il" rel="noopener noreferrer" target="_blank" title="מייל: גב' לורנה אטיאס-לבובסקי">גב' לורנה אטיאס-לבובסקי</a>
+</p>
+</div>
+</article>
+</li>
+<li>
+<article class="course-card">
+<h3><a href="#course-3985">מבוא למנהל ומדיניות ציבורית</a></h3>
+<div class="course-card-details">
+<p><span>מרצים:</span>
+<a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=hadas.lorber@post.runi.ac.il" rel="noopener noreferrer" target="_blank" title="מייל: גב' הדס לורבר">גב' הדס לורבר</a>,
+                                    <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=moshe.maor@runi.ac.il" rel="noopener noreferrer" target="_blank" title="מייל: פרופ' משה מאור">פרופ' משה מאור</a>
+</p>
+<p><span>מתרגלים:</span>
+<a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=omer.bashari@post.runi.ac.il" rel="noopener noreferrer" target="_blank" title="מייל: מר עומר בשארי">מר עומר בשארי</a>,
+                                    <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=noa.gur@post.runi.ac.il" rel="noopener noreferrer" target="_blank" title="מייל: גב' נעה גור">גב' נעה גור</a>
+</p>
+</div>
+</article>
+</li>
+<li>
+<article class="course-card">
+<h3><a href="#course-5542">תיאוריות פוליטיות</a></h3>
+<div class="course-card-details">
+<p><span>מרצה:</span>
+<a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=lsaban@runi.ac.il" rel="noopener noreferrer" target="_blank" title="מייל: פרופ' ליזה סבן">פרופ' ליזה סבן</a>
+</p>
+<p><span>מתרגלת:</span>
+<a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=Inbar.m.borohovich@gmail.com" rel="noopener noreferrer" target="_blank" title="מייל: ד&quot;ר ענבר מזרחי-בורוכוביץ'">ד"ר ענבר מזרחי-בורוכוביץ'</a>
+</p>
+</div>
+</article>
+</li>
+<li>
+<article class="course-card">
+<h3><a href="#course-3986">מושגי יסוד בממשל ופוליטיקה</a></h3>
+<div class="course-card-details">
+<p><span>מרצים:</span>
+<a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=gariely@runi.ac.il" rel="noopener noreferrer" target="_blank" title='מייל: ד"ר גיל - עד אריאלי'>ד"ר גיל - עד אריאלי</a>,
+                                    <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=lsaban@runi.ac.il" rel="noopener noreferrer" target="_blank" title="מייל: פרופ' ליזה סבן">פרופ' ליזה סבן</a>,
+                                    <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=wchaim@runi.ac.il" rel="noopener noreferrer" target="_blank" title='מייל: ד"ר חיים בן צי וייצמן'>ד"ר חיים בן צי וייצמן</a>
+</p>
+<p><span>מתרגלים:</span>
+<a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=victor.aviram@post.runi.ac.il" rel="noopener noreferrer" target="_blank" title="מייל: מר ויקטור אבירם">מר ויקטור אבירם</a>,
+                                    <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=orijosef.weiss@post.runi.ac.il" rel="noopener noreferrer" target="_blank" title="מייל: מר אורי יוסף ויס">מר אורי יוסף ויס</a>,
+                                    <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=gal.halper@post.runi.ac.il" rel="noopener noreferrer" target="_blank" title="מייל: גב' גל הלפר">גב' גל הלפר</a>
+</p>
+</div>
+</article>
+</li>
+<li>
+<article class="course-card">
+<h3><a href="#course-6953">הציונות המודרנית לאור מגילת העצמאות</a></h3>
+<div class="course-card-details">
+<p><span>מרצה:</span>
+<a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=lior.lotan@runi.ac.il" rel="noopener noreferrer" target="_blank" title='מייל: אל"מ ליאור לוטן'>אל"מ ליאור לוטן</a>
+</p>
+<p><span>מתרגל:</span>
+<a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=ori.barzel@runi.ac.il" rel="noopener noreferrer" target="_blank" title="מייל: אורי ברזל">אורי ברזל</a>
+</p>
+</div>
+</article>
+</li>
+<li>
+<article class="course-card">
+<h3><a href="#course-kriaa-ve-ktiva">מיומנויות כתיבה וקריאה אקדמית</a></h3>
+<div class="course-card-details">
+<p><span>מרצה:</span>
+<a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=sivan@runi.ac.il" rel="noopener noreferrer" target="_blank" title="מייל: פרופ' סיון הירש-הפלר">פרופ' סיון הירש-הפלר</a>
+</p>
+<p><span>מתרגל:</span>
+<a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=tshaanan@gmail.com" rel="noopener noreferrer" target="_blank" title="מייל: מר טל שאנן">מר טל שאנן</a>
+</p>
+</div>
+</article>
+</li>
+<li>
+<article class="course-card">
+<h3><a href="#course-6954">מנהיגות חדשנות ויזמות</a></h3>
+<div class="course-card-details">
+<p><span>מרצה:</span>
+<a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=ravit.barniv@post.runi.ac.il" rel="noopener noreferrer" target="_blank" title="מייל: גב' רוית ברניב">גב' רוית ברניב</a>
+</p>
+<p><span>חונך:</span>
+<a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=ori.barzel@runi.ac.il" rel="noopener noreferrer" target="_blank" title="מייל: אורי ברזל">אורי ברזל</a>
+</p>
+</div>
+</article>
+</li>
+<li>
+<article class="course-card">
+<h3><a href="#course-5544">שיטות מחקר</a></h3>
+<div class="course-card-details">
+<p><span>מרצה:</span>
+<a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=leah.mandler@post.runi.ac.il" rel="noopener noreferrer" target="_blank" title='מייל: ד"ר לאה מנדלר'>ד"ר לאה מנדלר</a>
+</p>
+<p><span>מתרגלת:</span>
+<a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=leah.mandler@post.runi.ac.il" rel="noopener noreferrer" target="_blank" title='מייל: ד"ר לאה מנדלר'>ד"ר לאה מנדלר</a>
+</p>
+</div>
+</article>
+</li>
+</ul>
+</section>
+</main>
+</div> <div class="page-container" id="page-course-5620">
+<header class="site-header">
+<div class="nav">
+<div class="brand">
+<span aria-hidden="true" class="dot"></span>
+<h1>
+<a href="#main">חזרה לאתר הראשי</a> / 
+                        מבוא ללימודי אסטרטגיה
+                    </h1>
+</div>
+
+</div>
+</header>
+<main class="container">
+<nav class="tab-navigation">
+<button class="tab-btn active" data-tab="overview">סקירה ומערך שיעורים</button>
+<button class="tab-btn" data-tab="lessons">סיכומי שיעורים</button>
+</nav>
+<div class="tab-content">
+<section class="tab-pane active" id="overview">
+<article class="page-card">
+<h3>סקירה כללית</h3>
+<h4>נושאי הקורס (תמצית)</h4>
+<p>הקורס מספק סקירה של תחום "לימודי האסטרטגיה" בהקשר של היסטוריה צבאית ודיפלומטית מודרנית.</p>
+<h4>מטרות הקורס</h4>
+<p>בקורס זה אנו:</p>
+<ul>
+<li>נחקור את הסיבות והתוצאות של מלחמה ביחסים בינלאומיים.</li>
+<li>נתמקד באבולוציה של תיאוריה אסטרטגית ומחשבה צבאית בתחומים קונבנציונליים, בלתי סדירים וגרעיניים.</li>
+<li>נבחן כלים אנליטיים בסיסיים התומכים בקבלת החלטות בביטחון לאומי (כגון: ניתוח מודיעין, הערכה נטו ותכנון אסטרטגי).</li>
+</ul>
+</article>
+<article class="page-card">
+<h3>מבנה ציון הקורס</h3>
+<p>הציון בקורס יורכב מהמרכיבים הבאים (A+ Grading):</p>
+<ul class="grade-list">
+<li>
+<span>Assignment (מטלה)</span>
+<span class="percentage">10%</span>
+</li>
+<li>
+<span>Final paper (עבודה מסכמת)</span>
+<span class="percentage">90%</span>
+</li>
+</ul>
+<div class="grade-details">
+<h4>מדיניות AI בקורס (מתוך הסילבוס):</h4>
+<p>Allowing AI use with specific limitations. AI use is permitted in accordance with the university's policy on AI and with the specific guidelines outlined for each assignment.</p>
+</div>
+</article>
+<article class="page-card">
+<h3>מערך שיעורים מתוכנן (לפי הסילבוס)</h3>
+<ol class="lesson-list">
+<li>
+<strong>שיעור 1: What is Strategy? Clausewitz and his legacy</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<ul>
+<li>Clausewitz, On War, Book I, ch. 1, 2, 3; Book III, ch 1; Book VIII, ch 6.</li>
+<li>Freedman, Strategy: A History, pp. 74-90.</li>
+<li>Peter Paret, "Clausewitz," in P. Paret, ed. Makers of Modern Strategy (Princeton UP, 1986), 186-213.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 2: Thucydides and the Timeless Wisdom on War</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<ul>
+<li>Robert Gilpin, "The Theory of Hegemonic War," Journal of Interdisciplinary History, Vol. 18, No. 4 (Spring 1988), 591-613.</li>
+<li>Freedman, Strategy: A History, pp. 23-38.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 3: Geopolitics and Grand Strategy</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<ul>
+<li>Freedman, Strategy: A History, pp. 115-126.</li>
+<li>Colin Gray, "In Defence of Geopolitics," Geopolitics, 1996.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 4: Land Power</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<ul>
+<li>John Mearsheimer, "Assessing the Conventional Balance," International Security, Spring 1990.</li>
+<li>Freedman, Strategy: A History, pp. 91-100.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 5: Sea Power</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<ul>
+<li>Julian Corbett, Some Principles of Maritime Strategy (London: Brassey's, 1996), pp. 15-38.</li>
+<li>Freedman, Strategy: A History, pp. 101-114.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 6: Air, Space and Cyber Power</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<ul>
+<li>Freedman, Strategy: A History, pp. 101-114 (Air); pp. 509-528 (Cyber).</li>
+<li>Karl Mueller, "Air power," in Strategy in the Contemporary World (Oxford UP, 2007), pp. 119-136.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 7: Irregular warfare and COIN</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<ul>
+<li>Freedman, Strategy: A History, pp. 161-175; 366-382.</li>
+<li>Colin Gray, Irregular Warfare: One Nature, Many Characters, Strategic Studies Quarterly, Winter 2007.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 8: Nuclear strategy</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<ul>
+<li>Freedman, Strategy: A History, pp. 219-252.</li>
+<li>Thomas Schelling, Arms and Influence (Yale UP, 1966), pp. 1-35.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 9: Intelligence - Theory and Practice</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<ul>
+<li>"The intelligence cycle and the search for information," in Loch Johnson, Handbook of Intelligence Studies (Routledge, 2009), pp. 105-148.</li>
+<li>Lowenthal, "Collection and Collection Disciplines," pp. 69-108 and "Analysis," pp. 111-151.</li>
+<li>Uri Bar-Joseph and Jack S. Levy, "Conscious Action and the Study of Intelligence Failure," Political Science Quarterly, summer 2009, Vol. 124, No.3, 461-88.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 10: Net Assessment - History, Tools and Methodology</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<ul>
+<li>Paul Bracken, "Net Assessment: A Practical Guide," Parameters (Spring 2006), pp. 90-100.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 11: Strategic Culture</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<ul>
+<li>Jeffrey S. Lantis and Darryl Howlett, "Strategic Culture," in Strategy (2007), pp. 82-99.</li>
+</ul>
+</div>
+</li>
+</ol>
+</article>
+</section>
+<section class="tab-pane" id="lessons">
+<article class="page-card">
+<h3>סיכומי שיעורים</h3>
+<p>כאן יופיעו קישורים לסיכומים מפורטים של כל שיעור לאחר שהוא התקיים.</p>
+<ul class="lesson-grid" id="lesson-list-5620">
+<li>
+<a class="lesson-card" href="#lesson-5620-1">
+<h4>שיעור 1: What is Strategy?</h4>
+<div class="lesson-card-details">
+<p><span>תאריך:</span> [XX.XX.XX]</p>
+<p><span>מרצה:</span> פרופ' דמיטרי אדמסקי</p>
+</div>
+</a>
+</li>
+</ul><div class="admin-tools admin-tools-5620" style="display:block; margin:8px 0"><a rel="noopener" target="_blank">העלה שיעור חדש ↗</a></div><script>__mountLessonsForCourse('5620');</script>
+</article>
+</section>
+</div>
+</main>
+</div> <div class="page-container" id="page-course-3746">
+<header class="site-header">
+<div class="nav">
+<div class="brand">
+<span aria-hidden="true" class="dot"></span>
+<h1>
+<a href="#main">חזרה לאתר הראשי</a> / 
+                        מבוא ללימודי ביטחון ולוחמה בטרור
+                    </h1>
+</div>
+
+</div>
+</header>
+<main class="container">
+<nav class="tab-navigation">
+<button class="tab-btn active" data-tab="overview">סקירה ומערך שיעורים</button>
+<button class="tab-btn" data-tab="lessons">סיכומי שיעורים</button>
+</nav>
+<div class="tab-content">
+<section class="tab-pane active" id="overview">
+<article class="page-card">
+<h3>סקירה כללית</h3>
+<h4>נושאי הקורס (תמצית)</h4>
+<p>הקורס יעסוק בשני תחומים מרכזיים - לימודי ביטחון וסוגיות בטרור ולוחמה בטרור. הקורס מורכב מסוגיות תיאורטיות שיאפשרו להבין את מיקום לימודי הביטחון בהקשר הרחב של תיאוריות יחסים בינלאומיים.</p>
+</article>
+<article class="page-card">
+<h3>מבנה ציון הקורס</h3>
+<p>הציון בקורס יורכב מהמרכיבים הבאים:</p>
+<ul class="grade-list">
+<li>
+<span>עבודה מסכמת</span>
+<span class="percentage">100%</span>
+</li>
+</ul>
+<p style="color: var(--muted); margin-top: var(--s3);">
+                            העבודה תוגש בזוגות.<br/>
+                            הנחיות מדויקות תועלנה לאתר הקורס.
+                        </p>
+<div class="grade-details">
+<h4>מדיניות AI בקורס (מתוך הסילבוס):</h4>
+<p>התרת שימוש ב-AI עם מגבלות מוגדרות. שימוש בכלי GAI בניגוד להוראות אלו עלול להוות עבירת משמעת.</p>
+</div>
+</article>
+<article class="page-card">
+<h3>מערך שיעורים מתוכנן (לפי הסילבוס)</h3>
+<ol class="lesson-list">
+<li>
+<strong>שיעור 1: מבוא: מהם לימודי ביטחון?</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>Posen, Barry R. "The Security Dilemma and Ethnic Conflict." Survival 35 (1) (Spring 1993): 27-47.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 2: לימודי ביטחון: תיאוריות מרכזיות (חלק א')</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>Walt, Stephen M. "The Renaissance of Security Studies." International Studies Quarterly 35 (2) (June 1991): 211-239.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 3: לימודי ביטחון: תיאוריות מרכזיות (חלק ב')</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>Waltz, Kenneth N. "The Origins of War in Neorealist Theory." Journal of Interdisciplinary History 18 (4) (Spring 1988): 615-628.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 4: אסטרטגיה: מושגי יסוד</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>של, ת. "אסטרטגיה וביטחון לאומי: מבוא ומושגי יסוד". בתוך: ביטחון לאומי: מבוא ללימודי ביטחון (עורכים: ש. שלום, א. קובר, י. ורצברגר), האוניברסיטה הפתוחה (2007), עמ' 29-57.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 5: המלחמה (חלק א'): מדוע נלחמים?</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>Van Evera, Stephen. "Offense, Defense, and the Causes of War." International Security 22 (4) (Spring 1998): 5-43.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 6: המלחמה (חלק ב'): כיצד נלחמים?</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>כהן, אליוט. "טכנולוגיה וחדשנות צבאית". בתוך: ביטחון לאומי: מבוא ללימודי ביטחון (2007), עמ' 181-209.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 7: הרתעה</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>ורצברגר, י. "הרתעה קונבנציונלית וגרעינית". בתוך: ביטחון לאומי: מבוא ללימודי ביטחון (2007), עמ' 231-255.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 8: בקרת נשק</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>שלו, א. "פיקוח נשק וביטחון בינלאומי". בתוך: ביטחון לאומי: מבוא ללימודי ביטחון (2007), עמ' 257-285.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 9: בריתות וביטחון קולקטיבי</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>Walt, Stephen M. "Why Alliances Endure or Collapse." Survival 39 (1) (Spring 1997): 156-179.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 10: מודיעין</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>בר-יוסף, אורי. "מודיעין וביטחון לאומי". בתוך: ביטחון לאומי: מבוא ללימודי ביטחון (2007), עמ' 286-309.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 11: הטרור - הגדרה ומאפיינים</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>Gan-Or, B. "Defining Terrorism - Is One Man's Terrorist Another Man's Freedom Fighter?", Police Practice and Research, 3 (4), 2002, pp. 287-304.</li>
+</ul>
+<h5>קריאת רשות:</h5>
+<ul>
+<li>Rapoport, David C. "Four Waves of Rebel Terror and September 11." Anthropoetics 8 (1) (Spring 2002).</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 12: מבוא ללוחמה בטרור</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>Crenshaw, Martha. "The Causes of Terrorism." Comparative Politics 13 (4) (July 1981): 379-399.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 13: אסטרטגיית הטרור - "היגיון" ו"אפקטיביות"</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>Abrahms, Max. "Why Terrorism Does Not Work." International Security 31 (2) (Fall 2006): 42-78.</li>
+</ul>
+<h5>קריאת רשות:</h5>
+<ul>
+<li>Pape, Robert A. "The Strategic Logic of Suicide Terrorism." American Political Science Review 97 (3) (August 2003): 343-361.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 14-18: [נושאים לא פורטו בסילבוס]</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<p>אין חומרי קריאה ייעודיים לשיעורים אלו בסילבוס.</p>
+</div>
+</li>
+<li>
+<strong>שיעור 19: סוגיית ירושלים</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>הר-צבי, שי. ירושלים - נפיצות גבוהה - הערכת מצב אסטרטגית בזירה הפלסטינית... אוניברסיטת תל אביב (2014).</li>
+</ul>
+<h5>קריאת רשות:</h5>
+<ul>
+<li>קליין, מנחם. שוברים טאבו - המגעים להסדר קבע בירושלים 1994-2001. מכון ירושלים לחקר ישראל (2001).</li>
+<li>ברקוביץ, שמואל. מלחמות המקומות הקדושים. הד ארצי (2000).</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 20: אסטרטגיית הטרור - פיגועי התאבדות</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>Crenshaw, Martha. "Explaining Suicide Terrorism: A Review Essay." Security Studies, Volume 16, Issue 1, January 2007.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 21: שנה לנשיאות טראמפ</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>מילר, בני. ממלחמות ליברליות לשלום א־ליברלי: האם וכיצד ישנה הממשל החדש בוושינגטון את העולם? מרכז דדו (יוני 2025).</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 22: איום הג'האד הגלובאלי</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>Lorena Atiyas-Lvovsky, Eitan Azani, Michael Barak and Assaf Moghadam, "In Word and Deed? Global Jihad and the Threat to Israel and the Jewish Community", September 2023, Volume 16, Issue 9.</li>
+</ul>
+</div>
+</li>
+</ol>
+</article>
+</section>
+<section class="tab-pane" id="lessons">
+<article class="page-card">
+<h3>סיכומי שיעורים</h3>
+<p>כאן יופיעו קישורים לסיכומים מפורטים של כל שיעור לאחר שהוא התקיים.</p>
+<ul class="lesson-grid" id="lesson-list-3746">
+<li>
+<a class="lesson-card" href="#lesson-3746-1">
+<h4>שיעור 1: [שם השיעור]</h4>
+<div class="lesson-card-details">
+<p><span>תאריך:</span> [XX.XX.XX]</p>
+<p><span>מרצה:</span> [ד"ר שי הר-צבי / גב' לורנה אטיאס-לבובסקי]</p>
+</div>
+</a>
+</li>
+</ul><div class="admin-tools admin-tools-3746" style="display:block; margin:8px 0"><a rel="noopener" target="_blank">העלה שיעור חדש ↗</a></div><script>__mountLessonsForCourse('3746');</script>
+</article>
+</section>
+</div>
+</main>
+</div> <div class="page-container" id="page-course-3986">
+<header class="site-header">
+<div class="nav">
+<div class="brand">
+<span aria-hidden="true" class="dot"></span>
+<h1>
+<a href="#main">חזרה לאתר הראשי</a> / 
+                        מושגי יסוד בממשל ופוליטיקה
+                    </h1>
+</div>
+
+</div>
+</header>
+<main class="container">
+<nav class="tab-navigation">
+<button class="tab-btn active" data-tab="overview">סקירה ומערך שיעורים</button>
+<button class="tab-btn" data-tab="lessons">סיכומי שיעורים</button>
+</nav>
+<div class="tab-content">
+<section class="tab-pane active" id="overview">
+<article class="page-card">
+<h3>סקירה כללית</h3>
+<h4>מטרות הקורס (תמצית)</h4>
+<p>הקורס יחשוף את הסטודנטים למושגים, סוגיות ותיאוריות הקשורים בממשל, בפוליטיקה ובניהול המדינה הדמוקרטית. יושם דגש על האידאולוגיות המרכזיות וסוגי המשטרים השונים, תוך התייחסות מעמיקה למשטר הדמוקרטי. הקורס מתבצע במתכונת היברידית (פרונטלית ולמידה עצמית).</p>
+<h4>תפוקות למידה</h4>
+<p>בסיום הקורס הסטודנטים:</p>
+<ul>
+<li>יכירו מושגי יסוד ומושגים מרכזיים בתחום מדע המדינה.</li>
+<li>ידעו להבחין בין סוגי משטרים שונים.</li>
+<li>יבינו את יסודות המשטר הדמוקרטי, יתרונותיו ומגבלותיו.</li>
+<li>יכירו את המושגים 'מדינה' ו'ביורוקרטיה' והשפעתם.</li>
+<li>יפתחו יכולת לחשיבה ביקורתית וניתוח סוגיות פוליטיות.</li>
+</ul>
+</article>
+<article class="page-card">
+<h3>מבנה ציון הקורס</h3>
+<p>הציון בקורס יורכב מהמרכיבים הבאים:</p>
+<ul class="grade-list">
+<li>
+<span>בחני סיכום יחידות (למידה-עצמית)</span>
+<span class="percentage">20%</span>
+</li>
+<li>
+<span>מטלת כתיבה (עבודה מסכמת)</span>
+<span class="percentage">80%</span>
+</li>
+</ul>
+<div class="grade-details">
+<h4>פירוט המטלות (מתוך הסילבוס):</h4>
+<ul>
+<li>יש לבצע כל בוחן מקוון במהלך השבוע בו נלמדת היחידה בלמידה-עצמית.</li>
+<li>העבודה המסכמת מבוססת על שאלות מנחות. במפגש האחרון יינתן תדריך מפורט.</li>
+</ul>
+<h4>מדיניות AI בקורס (מתוך הסילבוס):</h4>
+<p>התרת שימוש ב-AI עם מגבלות מוגדרות. בבחנים המקוונים – השימוש אסור. בעבודת הסיכום – יינתן הסבר פרטני ("רמזור") באילו חלקים מותר להשתמש וכיצד. יש לדווח על כל שימוש.</p>
+</div>
+</article>
+<article class="page-card">
+<h3>מערך שיעורים מתוכנן (לפי הסילבוס)</h3>
+<ol class="lesson-list">
+<li>
+<strong>שיעור 1 (פרונטלי): מהו מדע? מהו מדע המדינה?</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>זיסר, ברוך (עורך). (1993). מדע המדינה לגווניו. ע"ע 5-22, 149-212</li>
+<li>מארש, דייויד וג'רי סטוקר. (2005). מבוא. בתוך: תיאוריות וגישות במדע המדינה. ע"ע 19-35</li>
+<li>טאלב, ניסים. (2009). הברבור השחור. ע"ע 17-33, 105-111</li>
+<li>Popper, Karl. (1963). Science Conjectures and Refutations. Pages 32-35</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 2 (למידה-עצמית): מושגי יסוד</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>Dahl, Robert A. &amp; Stinebrickner, Bruce. (2002). Modern political analysis, 6th Edition. pp. 22-33.</li>
+<li>ובר, מכס. (1947). הטיפוסים של סמכות ותיאום מחייב. בתוך: מדינה וחברה, כרך א'. (1978), 34-48</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 3 (פרונטלי): הגלובליזציה והשפעתה על הממשל</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>נין, ד. (2007). גלובליזציה. פרק א', ע"ע 7-15; פרקים ה'-ח', ע"ע 52-83</li>
+<li>שטיגליץ, ג'וזף א. (2005). אי-נחת בגלובליזציה. פרקים א, ב, ג, ו.</li>
+<li>טאלב, ניסים. (2009). הברבור השחור. עמודים 68-69</li>
+<li>נחמיאס, דוד ואסף מידני. (2019). מדיניות ציבורית. עמודים 21-52.</li>
+<li>Keohane, Robert O, &amp; Joseph S. Nye Jr. (2000). Globalization: What's new? What's not? Foreign Policy, 118: 104-119.</li>
+<li>Dye, Thomas. (2011). Understanding Public Policy. Pp 1-3 and 11-27</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 4 (למידה-עצמית): לאומיות</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>אנדרסון, בנדיקט. (תשנ"ט). קהילות מדומיינות. ע"ע 69-80</li>
+<li>גלנר, ארנסט. (תשנ"ד). לאומים ולאומיות. ע"ע 62-90</li>
+<li>בן ישראל, חדוה. (2004). על טבעה של הלאומיות. בתוך: בשם האומה. ע"ע 451-491.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 5 (פרונטלי): לאומיות כאידאולוגיה</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>Schwarzmantel, J. (2008). Ideology and politics. pp. 25-38.</li>
+<li>אינלטון, טרי. (2006). אידיאולוגיה. מבוא ופרק ראשון.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 6 (למידה-עצמית): דיקטטורות</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>הייג, רוד, והרופ, מרטין. (2011). פוליטיקה השוואתית. פרק 4</li>
+<li>נויברגר, בנימין. (2004). דמוקרטיות ודיקטטורות. חלק שני: דיקטטורות. פרק 1,8,9.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 7 (פרונטלי): הרחבה משטרים דיקטטוריים</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>נויברגר, בנימין. (2004). דמוקרטיות ודיקטטורות. חלק שני: דיקטטורות. פרק 1,8,9.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 8 (למידה-עצמית): דמוקרטיות</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>הייג, רוד, והרופ, מרטין. (2011). פוליטיקה השוואתית. פרק 3.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 9 (פרונטלי): הרחבה משטרים דמוקרטיים</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>נויברגר, בנימין. (2004). דמוקרטיות ודיקטטורות. חלק ראשון: דמוקרטיות. פרק 5-6.</li>
+<li>Norris, Pippa. (2017). Is western democracy backsliding? Journal of Democracy Web Exchange, March.</li>
+<li>Levitsky, S., &amp; Ziblatt, D. (2018). How democracies die. pp. 11-30</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 10 (למידה-עצמית): מפלגות וקבוצות אינטרס</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>הייג, רוד, והרופ, מרטין. (2011). פוליטיקה השוואתית. פרק 11-12.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 11 (פרונטלי): ממדינה וביורוקרטיה לחדשנות בממשל</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>וובר, מקס. (1973). הביורוקרטיה. בתוך: סוגיות בסוציולוגיה. ע"ע 247-252</li>
+<li>דרי, דוד ונאור, אריה. (1997). יסודות המנהל הציבורי: יח' מס' 3. עמ' 11-31</li>
+<li>דרוקר פיטר. (2005) אתגרי הניהול במאה ה-21. פרק 1, עמ' 9-37</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 12 (למידה-עצמית): קונפליקט הבירוקרטיה והדמוקרטיה</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>ויגודה-גדות, ערן. (2007). תמורות ואתגרים ניהוליים... המרחב הציבורי, 1: 57-88.</li>
+<li>המשילות הציבורית החדשה (ג'וינט אלכא ומשרד האוצר, 2014)</li>
+</ul>
+<h5>קריאת רשות:</h5>
+<ul>
+<li>מדריך הערכת השפעות רגולציה RIA, משרד ראש הממשלה, פברואר 2015</li>
+<li>United Nations Economic and Social Commission for Asia and the Pacific (2009) What is Good Governance?</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 13 (פרונטלי): חדשנות בתפיסות בממשל / תדריך עבודה מסכמת</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>אנסל, כריס וגש, אליסון (2015) משילות משולבת הלכה למעשה. מעשי משפט, כרך ז.</li>
+<li>Arnstein, Sherry R. (1969) A ladder of citizen participation. JAIP 35(4).</li>
+</ul>
+<h5>קריאת רשות:</h5>
+<ul>
+<li>פריטי רשות מפורטים בסילבוס...</li>
+</ul>
+</div>
+</li>
+</ol>
+</article>
+</section>
+<section class="tab-pane" id="lessons">
+<article class="page-card">
+<h3>סיכומי שיעורים</h3>
+<p>כאן יופיעו קישורים לסיכומים מפורטים של כל שיעור לאחר שהוא התקיים.</p>
+<ul class="lesson-grid" id="lesson-list-3986">
+<li>
+<a class="lesson-card" href="#lesson-3986-1">
+<h4>שיעור 1: [שם השיעור]</h4>
+<div class="lesson-card-details">
+<p><span>תאריך:</span> [XX.XX.XX]</p>
+<p><span>מרצה:</span> [ד"ר גיל-עד אריאלי / פרופ' ליזה סבן / ד"ר חיים וייצמן]</p>
+</div>
+</a>
+</li>
+</ul><div class="admin-tools admin-tools-3986" style="display:block; margin:8px 0"><a rel="noopener" target="_blank">העלה שיעור חדש ↗</a></div><script>__mountLessonsForCourse('3986');</script>
+</article>
+</section>
+</div>
+</main>
+</div> <div class="page-container" id="page-course-3985">
+<header class="site-header">
+<div class="nav">
+<div class="brand">
+<span aria-hidden="true" class="dot"></span>
+<h1>
+<a href="#main">חזרה לאתר הראשי</a> / 
+                        מבוא למנהל ומדיניות ציבורית
+                    </h1>
+</div>
+
+</div>
+</header>
+<main class="container">
+<nav class="tab-navigation">
+<button class="tab-btn active" data-tab="overview">סקירה ומערך שיעורים</button>
+<button class="tab-btn" data-tab="lessons">סיכומי שיעורים</button>
+</nav>
+<div class="tab-content">
+<section class="tab-pane active" id="overview">
+<article class="page-card">
+<h3>סקירה כללית</h3>
+<h4>נושאי הקורס (תמצית)</h4>
+<p>התחום של תהליך המדיניות מתייחס ללימוד מדיניות ציבורית (כל מה שהממשלה בוחרת לעשות ולא לעשות). התחום של מנהל ציבורי מתייחס למבנים ותהליכים המתרחשים בזרוע הביצועית של הממשלה.</p>
+<h4>מטרות הקורס</h4>
+<p>החלק הראשון יקנה מושגי יסוד ומודלים תיאורטיים לניתוח והבנה של מדיניות ציבורית. החלק השני יקנה מושגי יסוד ומודלים תיאורטיים לניתוח והבנה של מבנים ותהליכים במנהל הציבורי.</p>
+<h4>תפוקות למידה</h4>
+<p>בסיומו של קורס זה, סטודנטים יהיו מסוגלים להגדיר מונחים מרכזיים, להבין סוגיות ודילמות, להכיר מבנים ותהליכים, ולזהות גורמים המשפיעים על יציבות ושינוי במדיניות ומנהל ציבורי.</p>
+</article>
+<article class="page-card">
+<h3>מבנה ציון הקורס</h3>
+<p>הציון בקורס יורכב מהמרכיבים הבאים:</p>
+<ul class="grade-list">
+<li>
+<span>השתתפות בשיעורים</span>
+<span class="percentage">10%</span>
+</li>
+<li>
+<span>הצגת מצגת (חלק א': מדיניות)</span>
+<span class="percentage">20%</span>
+</li>
+<li>
+<span>עבודה סופית (חלק א': מדיניות)</span>
+<span class="percentage">25%</span>
+</li>
+<li>
+<span>הצגת מצגת (חלק ב': מנהל)</span>
+<span class="percentage">20%</span>
+</li>
+<li>
+<span>עבודה סופית (חלק ב': מנהל)</span>
+<span class="percentage">25%</span>
+</li>
+</ul>
+<div class="grade-details">
+<h4>פירוט המטלות (מתוך הסילבוס):</h4>
+<ul>
+<li>הסטודנטים יתחלקו לקבוצות של ארבעה משתתפים, והעבודות יוגשו לפי קבוצות אלו.</li>
+<li>כל מצגת תכלול לכל היותר 5 שקפים, ומשך ההצגה 8 דקות.</li>
+</ul>
+<h4>מדיניות AI בקורס (מתוך הסילבוס):</h4>
+<p>התרת שימוש ב-AI עם מגבלות מוגדרות. יש לציין בעבודה הסופית האם נעשה שימוש בכלי AI. שימוש בכלי AI אינו גורע מאחריות הסטודנט לאיכות המסמך (לרבות מקורות מסולפים).</p>
+</div>
+</article>
+<article class="page-card">
+<h3>מערך שיעורים מתוכנן (לפי הסילבוס)</h3>
+<ol class="lesson-list">
+<li>
+<strong>שיעור 1: מבוא: מהי מדיניות ציבורית</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>ליטור, ל, לוי, י, ו- קרסין, א. (2004). מדיניות ציבורית ב- 360 מעלות. פרק 1.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 2: עיצוב מדיניות והצדקות למדיניות ציבורית</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>ליטור, ל, לוי, י, ו- קרסין, א. (2024). מדיניות ציבורית ב-360 מעלות. 1.7; פרק 2, פרק 3 (חלקים 3.2 ו-3.3).</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 3: תהליכים, שחקנים ומוסדות בזירת המדיניות</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>ליטור, ל., לוי, י., ו- קרסין, א. (2004). מדיניות ציבורית ב- 360 מעלות. פרק 4.</li>
+</ul>
+</div>
+</li>
+<li><strong>שיעור 4: הרצאת אורח</strong></li>
+<li>
+<strong>שיעור 5: גישות תיאורטיות: תאוריית האינטרס הציבורי</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>ליטור,  , לוי, י, ו- קרסין, א. (2024). מדיניות ציבורית ב-360 מעלות. פרק 5, חלקים 5.1 ו-5.2.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 6: גישות תיאורטיות: תאוריית הבחירה הציבורית</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>ליטור, ל., לוי, י., ו- קרסין, א. (2004). מדיניות ציבורית ב- 360 מעלות. פרק 5, חלק 5.3.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 7: הגישה המוסדית ומדיניות ציבורית</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>ליטור,   , לוי, י , ו- קרסין, א. (2024). מדיניות ציבורית ב- 360 מעלות. פרק 6.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 8: גישות של כלכלה פוליטית וגלובליזציה</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>ליטור, ל, לוי, י, ו- קרסין, א. (2004). מדיניות ציבורית ב- 360 מעלות. פרק 8.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 9: כלי מדיניות</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>ליטור, ל., לוי, י., ו- קרסין, א. (2004). מדיניות ציבורית ב- 360 מעלות. פרק 9.</li>
+</ul>
+</div>
+</li>
+<li><strong>שיעור 10: הצגת עבודות</strong></li>
+<li>
+<strong>שיעור 11: יישום מדיניות, ניהול תוכניות וכשלי יישום</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>ליטור, ל., לוי, י , ו- קרסין, א. (2024). מדיניות ציבורית ב- 360 מעלות. פרק 10.</li>
+</ul>
+</div>
+</li>
+<li><strong>שיעור 12: הרצאת אורח</strong></li>
+<li>
+<strong>שיעור 13: הערכת המדיניות</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>ליטור, ל, לוי, י, ו- קרסין, א. (בקרוב, 2024). מדיניות ציבורית ב-360 מעלות. פרק 12.</li>
+</ul>
+</div>
+</li>
+<li><strong>שיעור 14: הצגת עבודות</strong></li>
+<li>
+<strong>שיעור 15: המנהל הציבורי: מטרות ותיחום</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>כהן, נ., ומזרחי, ש. (2017) מבוא למנהל וניהול ציבורי. כרך א'. פרק 1.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 16: פוליטיקה ומנהל</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>כהן, נ., ומזרחי, ש. (2017) מבוא למנהל וניהול ציבורי. כרך א'. פרק 2.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 17: הארגון הבירוקרטי</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>כהן, נ., ומזרחי, ש. (2017) מבוא למנהל וניהול ציבורי. כרך א'. פרק 3.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 18: ניהול ציבורי</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>כהן, נ., ומזרחי, ש. (2017) מבוא למנהל וניהול ציבורי. כרך א'. פרק 4.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 19: קבלת החלטות</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>כהן, נ., ומזרחי, ש. (2017) מבוא למנהל וניהול ציבורי. כרך א'. פרק 5.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 20: תרבות ארגונים ואתיקה</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>כהן, נ., ומזרחי, ש. (2017) מבוא למנהל וניהול ציבורי. כרך א'. פרק 6.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 21: תקצוב ציבורי, פיקוח ביקורת ובקרה</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>כהן, נ., ומזרחי, ש. (2017) מבוא למנהל וניהול ציבורי. כרך ב'. פרק 7.</li>
+<li>כהן, נ., ומזרחי, ש. (2017) מבוא למנהל וניהול ציבורי. כרך ב'. פרק 8.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 22: רגולציה</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>גל נור, י., וא. טבת. (2019). מבוא: הרגולציה פנים רבות לה. אצל: טבת, א. ו-י. גל-נור (עורכים) רגולציה בישראל... עמ' 9-40.</li>
+<li>כהן, נ. (2019). רגולציה במערכת הבריאות... אצל: טבת, א. ו-י. גל-נור (עורכים) רגולציה בישראל... עמ' 225-260</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 23: מנהל ציבורי בעידן ה-AI: איך מנווטים נכון</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>Newman, J. Mintrom, M. and O'Neill D. (2022). Digital technologies, artificial intelligence, and bureaucratic transformation. Futures, 136: 102886</li>
+<li>עקרונות, מדיניות, רגולציה ואתיקה בתחום הבינה המלאכותית 2023 (gov.il)</li>
+<li>מדריך לשימוש אחראי בבינה מלאכותית (AI) במגזר הציבורי (2025) (gov.il)</li>
+</ul>
+</div>
+</li>
+<li><strong>שיעור 24: הצגת עבודות</strong></li>
+<li><strong>שיעור 25: הצגת עבודות</strong></li>
+</ol>
+</article>
+</section>
+<section class="tab-pane" id="lessons">
+<article class="page-card">
+<h3>סיכומי שיעורים</h3>
+<p>כאן יופיעו קישורים לסיכומים מפורטים של כל שיעור לאחר שהוא התקיים.</p>
+<ul class="lesson-grid" id="lesson-list-3985">
+<li>
+<a class="lesson-card" href="#lesson-3985-1">
+<h4>שיעור 1: [שם השיעור]</h4>
+<div class="lesson-card-details">
+<p><span>תאריך:</span> [XX.XX.XX]</p>
+<p><span>מרצה:</span> [גב' הדס לורבר / פרופ' משה מאור]</p>
+</div>
+</a>
+</li>
+</ul><div class="admin-tools admin-tools-3985" style="display:block; margin:8px 0"><a rel="noopener" target="_blank">העלה שיעור חדש ↗</a></div><script>__mountLessonsForCourse('3985');</script>
+</article>
+</section>
+</div>
+</main>
+</div> <div class="page-container" id="page-course-5542">
+<header class="site-header">
+<div class="nav">
+<div class="brand">
+<span aria-hidden="true" class="dot"></span>
+<h1>
+<a href="#main">חזרה לאתר הראשי</a> / 
+                        תיאוריות פוליטיות
+                    </h1>
+</div>
+
+</div>
+</header>
+<main class="container">
+<nav class="tab-navigation">
+<button class="tab-btn active" data-tab="overview">סקירה ומערך שיעורים</button>
+<button class="tab-btn" data-tab="lessons">סיכומי שיעורים</button>
+</nav>
+<div class="tab-content">
+<section class="tab-pane active" id="overview">
+<article class="page-card">
+<h3>סקירה כללית</h3>
+<h4>נושאי הקורס (תמצית)</h4>
+<p>הקורס נועד להציג בפני הסטודנטים את התפתחות המחשבה המדינית מהתקופה הקלאסית ועד ימינו, שעסקה ועדיין עוסקת בבירור תכליות המדינה והפוליטיקה ושל זיקתן למתח בין האדם לבין מוסדות חברתיים-מדיניים ומערכות העוצמה האופייניות לתקופה.</p>
+<h4>מטרות הקורס</h4>
+<p>במסגרת הקורס ייחשפו הסטודנטים למגוון רחב של טקסטים פילוסופיים וספרותיים במטרה לפתח כלים לחשיבה ביקורתית לבחינת הסוגיות המאפיינות את הדיון הפוליטי (צורות שלטון, עוצמה, צדק, זכויות, ציות, אזרחות ופוליטיקה).</p>
+</article>
+<article class="page-card">
+<h3>מבנה ציון הקורס</h3>
+<p>הציון בקורס יורכב מהמרכיבים הבאים:</p>
+<ul class="grade-list">
+<li>
+<span>הגשת מצגת (ניתוח פילוסופי של פרסומת)</span>
+<span class="percentage">עובר/לא עובר</span>
+</li>
+<li>
+<span>בחינה סופית</span>
+<span class="percentage">100%</span>
+</li>
+</ul>
+<div class="grade-details">
+<h4>פירוט המטלות (מתוך הסילבוס):</h4>
+<ul>
+<li>נוכחות והשתתפות בשיעורים היא חובה.</li>
+<li>המצגת תכלול ניתוח פרסומת תוך היסמכות על 3 הוגים מתוך הקורס.</li>
+<li>ציון מיטיב של 3 נקודות לצוות מנצח בפעילות תחרותית בכיתה.</li>
+</ul>
+<h4>מדיניות AI בקורס (מתוך הסילבוס):</h4>
+<p>התרת שימוש ב-AI עם מגבלות מוגדרות. בבחינה הסופית - השימוש אסור. בהכנת המצגת - יינתן הסבר פרטני כיצד ניתן להשתמש.</p>
+</div>
+</article>
+<article class="page-card">
+<h3>מערך שיעורים מתוכנן (לפי הסילבוס)</h3>
+<ol class="lesson-list">
+<li>
+<strong>שיעור 1: יסודות הדמוקרטיה והפוליטיקה בפוליס היוונית</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>1.1 אפלטון, המדינה, כתבי אפלטון, שוקן, חלק שני (עמודים מפורטים בסילבוס)</li>
+<li>1.2 אריסטו, הפוליטיקה, מגנס (עמודים מפורטים בסילבוס)</li>
+<li>1.3 איין ראנד - Ayn Rand(1964) The Virtue of Selfishness: A New Concept of Egoism, pp 10-31</li>
+<li>1.4 הרמב"ם - מורה נבוכים, חלק שני פרקים ב-ח.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 2: הוגי האמנה החברתית וראשית ההגות הליברלית</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>2.1 תומס הובס, לוויתן (פרקים ועמודים מפורטים בסילבוס)</li>
+<li>2.2 ג'ון לוק, על הממשל המדיני (פרקים ועמודים מפורטים בסילבוס)</li>
+<li>2.3 ז'אן ז'אק רוסו, 'על אי השוויון בין בני האדם' ו'על האמנה החברתית' (עמודים מפורטים בסילבוס)</li>
+<li>2.4 סימון דה בובאר (1952) המין השני, מבוא.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 3: כוח, מוסר וריאליזם פוליטי</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>ניקולו מקיאבלי, כתבים פוליטיים, שוקן: הנסיך, פרקים 7, 15-18</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 4: תועלנות ודאונטולוגיה</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>4.1 ג'רמי בנתהם: הקדמה לעקרונות המוסר והחקיקה, פרקים א, ג</li>
+<li>4.2 ג'ון סטיוארט מיל: על חירות המחשבה, פרק ב</li>
+<li>4.3 עמנואל קאנט: כשר נעמי, תורת המוסר-מבוא, פרקים ט', י"ב</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 5: מרקסיזם, מדינה ומגדר</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>5.1 קרל מרקס, 'המניפסט הקומוניסטי', מבחר כתבים פוליטיים, 161-199</li>
+<li>כתבי יד כלכליים- פילוסופיים' מבחר כתבים פוליטיים 123-135</li>
+<li>5.2 פמיניזם רדיקלי: קתרין מקינון - MacKinnon Catherine (1982) 'Feminism, Marxism, Method, and the State: An Agenda for Theory'</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 6: פוסט מודרניזם וביופוליטיקה</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>6.1 פוקו, מישל. (1972). ספינת השוטים. תולדות השיגעון בעידן התבונה. עמ' 11-37</li>
+<li>Foucault, Michael, Discipline &amp; Punish: The Birth of the Prison (1995) pp. 195-228</li>
+<li>6.2 ביקורת על פוסט מודרניזם: ג'ורדון פיטרסון</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 7: העל אדם ומות האלוהים</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>ניטשה, מעבר לטוב ולרע, מאמר שלישי, מאמר חמישי</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 8: צדק כהוגנות</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>רולס ג'ון, "הרעיון העיקרי של תיאוריית הצדק" בתוך: תולדות המחשבה המדינית (2001), 499-505</li>
+<li>וולצר מייקל. ספירות של צדק. Michael Walzer, Spheres of justice (1983): 3-30.</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 9: פלורליזם, חירות ואחריות בעולם המודרני</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>Gandhi Mahatma (1945) Non-Violence</li>
+<li>חנה ארדנט, אייכמן בירושלים - דו"ח על הבנאליות של הרוע (2000)</li>
+<li>קרל יאספרס - מירון רוני, קרל יאספרס: מהעצמיות אל ההוויה (20וג)</li>
+</ul>
+</div>
+</li>
+</ol>
+</article>
+</section>
+<section class="tab-pane" id="lessons">
+<article class="page-card">
+<h3>סיכומי שיעורים</h3>
+<p>כאן יופיעו קישורים לסיכומים מפורטים של כל שיעור לאחר שהוא התקיים.</p>
+<ul class="lesson-grid" id="lesson-list-5542">
+<li>
+<a class="lesson-card" href="#lesson-5542-1">
+<h4>שיעור 1: [שם השיעור]</h4>
+<div class="lesson-card-details">
+<p><span>תאריך:</span> [XX.XX.XX]</p>
+<p><span>מרצה:</span> פרופ' ליזה סבן</p>
+</div>
+</a>
+</li>
+</ul><div class="admin-tools admin-tools-5542" style="display:block; margin:8px 0"><a rel="noopener" target="_blank">העלה שיעור חדש ↗</a></div><script>__mountLessonsForCourse('5542');</script>
+</article>
+</section>
+</div>
+</main>
+</div> <div class="page-container" id="page-course-5544">
+<header class="site-header">
+<div class="nav">
+<div class="brand">
+<span aria-hidden="true" class="dot"></span>
+<h1>
+<a href="#main">חזרה לאתר הראשי</a> / 
+                        שיטות מחקר
+                    </h1>
+</div>
+
+</div>
+</header>
+<main class="container">
+<nav class="tab-navigation">
+<button class="tab-btn active" data-tab="overview">סקירה וקריאה</button>
+<button class="tab-btn" data-tab="lessons">סיכומי שיעורים</button>
+</nav>
+<div class="tab-content">
+<section class="tab-pane active" id="overview">
+<article class="page-card">
+<h3>סקירה כללית</h3>
+<h4>נושאי הקורס (תמצית)</h4>
+<p>הקורס יעסוק במגוון נושאים תיאורטיים ובכלים המעשיים להבנה וביצוע של מחקר מדעי במדעי החברה בכלל ובמדעי המדינה בפרט. הסטודנטים יכירו את השלבים השונים המרכיבים את תהליך המחקר המדעי, שיטות וסגנונות שונים של מחקר, וידונו באתגרים המאפיינים את תהליך המחקר.</p>
+<h4>מטרות הקורס</h4>
+<p>מטרת הקורס היא להכשיר את הסטודנטים לצרוך ולפתח ידע מחקרי באופן ביקורתי ומושכל, ולבסס תשתית מתודולוגית. הסטודנטים יכירו עקרונות של המחקר המדעי, יזהו סוגי מחקרים, יבינו מרכיבי תהליך, ויפתחו כישורי חשיבה ביקורתית. הסטודנטים ירכשו יכולת לנסח שאלות מחקר, להגדיר ולמדוד משתנים, לתכנן מחקר בסיסי ולעבוד עם מקורות ספרות.</p>
+</article>
+<article class="page-card">
+<h3>מבנה ציון הקורס</h3>
+<p>הציון בקורס יורכב מהמרכיבים הבאים:</p>
+<ul class="grade-list">
+<li>
+<span>עבודת סיכום</span>
+<span class="percentage">100%</span>
+</li>
+</ul>
+<div class="grade-details">
+<p>נוכחות בשיעורים - חובה.</p>
+<h4>מדיניות AI בקורס (מתוך הסילבוס):</h4>
+<p>התרת שימוש ב-AI באופן חופשי, בהתאם למדיניות האוניברסיטה. כאשר נעשה שימוש בכלים של GAIבמטלות או בבחינות, על הסטודנטים לדווח על כך במסגרת המטלה או הבחינה ולציין מהו סוג השימוש שנעשה בהם.</p>
+</div>
+</article>
+<article class="page-card">
+<h3>מערך שיעורים מתוכנן (לפי הסילבוס)</h3>
+<p>(מערך השיעורים לא פורסם בסילבוס. יש להשלים בהמשך.)</p>
+</article>
+<article class="page-card">
+<h3>רשימת קריאה כללית</h3>
+<p>להלן רשימת הקריאה כפי שמופיעה בסילבוס (לא משויכת לשיעורים ספציפיים):</p>
+<h5>קריאת חובה:</h5>
+<ul>
+<li>בייס-מרום, ר (1990) שיטות מחקר במדעי החברה:עקרונות המחקר וסגנונותיו. תל-אביב: האוניברסיטה הפתוחה [יחידות: 3, 5, 6]</li>
+<li>חיות, (2004) מדריך למחקר ולכתיבה מדעית:מהלכה למעשה. תל אביב: האוניברסיטה הפתוחה.</li>
+<li>זיסר, ב' (עורך) (1993) מדע המדינה לגווניו -אסכולות וגישות בחקר הפוליטיקה. תל אביב: האוניברסיטה הפתוחה.</li>
+<li>נחמיאס, די ונחמיאס,  '.(1992) שיטות מחקר במדעי החברה ת"א: עם עובד.</li>
+<li>Franco, J., Lee, C., Vue, K., Bozonelos, D., Omae, M., &amp; Cauchon, S. (2021). Introduction to political science research methods (1st ed.).</li>
+</ul>
+<h5>קריאת רשות:</h5>
+<ul>
+<li>מרש, דוד, סטוקר, ג'רי, &amp; הרמן, תמר (2005) תיאוריות וגישות במדע המדינה (מהד' ב( האוניברסיטה הפתוחה</li>
+<li>שקדי, א' (2003) מילים המנסות לגעת:מחקר איכותני -תיאוריה ויישום. תל אביב: רמות.</li>
+<li>Howard, C. (2017). Thinking like a political scientist: A practical guide to research methods. University of Chicago Press.</li>
+<li>Manheim, Jarol B. Empirical Political Analysis: Quantitative and Qualitative Research Methods. 7th ed. New York: Pearson/Longman, 2008.</li>
+<li>King, Gary, Robert O. Keohane, and Sidney Verba. (1994). Designing Social Inquiry: Scientific Inference inQualitative Research. Princeton University Press.</li>
+</ul>
+</article>
+</section>
+<section class="tab-pane" id="lessons">
+<article class="page-card">
+<h3>סיכומי שיעורים</h3>
+<p>כאן יופיעו קישורים לסיכומים מפורטים של כל שיעור לאחר שהוא התקיים.</p>
+<ul class="lesson-grid" id="lesson-list-5544">
+<li>
+<a class="lesson-card" href="#lesson-5544-1">
+<h4>שיעור 1: [שם השיעור]</h4>
+<div class="lesson-card-details">
+<p><span>תאריך:</span> [XX.XX.XX]</p>
+<p><span>מרצה:</span> ד"ר לאה מנדלר</p>
+</div>
+</a>
+</li>
+</ul><div class="admin-tools admin-tools-5544" style="display:block; margin:8px 0"><a rel="noopener" target="_blank">העלה שיעור חדש ↗</a></div><script>__mountLessonsForCourse('5544');</script>
+</article>
+</section>
+</div>
+</main>
+</div> <div class="page-container" id="page-course-6953">
+<header class="site-header">
+<div class="nav">
+<div class="brand">
+<span aria-hidden="true" class="dot"></span>
+<h1>
+<a href="#main">חזרה לאתר הראשי</a> / 
+                        הציונות המודרנית לאור מגילת העצמאות
+                    </h1>
+</div>
+
+</div>
+</header>
+<main class="container">
+<nav class="tab-navigation">
+<button class="tab-btn active" data-tab="overview">סקירה וקריאה</button>
+<button class="tab-btn" data-tab="lessons">סיכומי שיעורים</button>
+</nav>
+<div class="tab-content">
+<section class="tab-pane active" id="overview">
+<article class="page-card">
+<h3>סקירה כללית</h3>
+<h4>נושאי הקורס (תמצית)</h4>
+<p>הקורס דן במגילת העצמאות של מדינת ישראל לא רק כמסמך היסטורי, אלא כטקסט חי הממשיך לעצב את זהותה של המדינה ואת דמותה החברתית, המדינית והערכית. נדון כיצד הרעיונות שהונחו במגילה מבטאים את יסודות הציונות, וכיצד הינם מתממשים ולעיתים מתנגשים במציאות הישראלית של ימינו. הקורס יכלול הרצאות אורח ודיון בנושאים כמו הזיקה לארץ ישראל, מעמד המגילה, שואה, ישראל והתפוצות, שבטי החברה הישראלית, יחסי חוץ, ביטחון לאומי ועתיד המדינה.</p>
+<h4>מטרות הקורס</h4>
+<p>הקורס מזמין לשיח פתוח, ביקורתי ומעורר מחשבה על הציונות המודרנית, זהותה של מדינת ישראל והמצפן הערכי המכוון אותה. מטרת הקורס לספק לסטודנטים תשתית ידע, רעיונות והשראה להמשך פיתוח המחשבה והדיון בנושאים אלו.</p>
+</article>
+<article class="page-card">
+<h3>מבנה ציון הקורס</h3>
+<p>הציון בקורס יורכב מהמרכיבים הבאים:</p>
+<ul class="grade-list">
+<li>
+<span>מטלה סופית</span>
+<span class="percentage">100%</span>
+</li>
+</ul>
+<p style="color: var(--muted); margin-top: var(--s3);">
+                            הנחיות מפורטות יועלו לאתר הקורס בהמשך הסמסטר.
+                        </p>
+<div class="grade-details">
+<h4>מדיניות AI בקורס (מתוך הסילבוס):</h4>
+<p>התרת שימוש ב-AI באופן חופשי, בהתאם למדיניות האוניברסיטה. כאשר נעשה שימוש בכלים של GAIבמטלות או בבחינות, על הסטודנטים לדווח על כך במסגרת המטלה או הבחינה ולציין מהו סוג השימוש שנעשה בהם.</p>
+</div>
+</article>
+<article class="page-card">
+<h3>מערך שיעורים מתוכנן (לפי הסילבוס)</h3>
+<p>(מערך השיעורים לא פורסם בסילבוס. יש להשלים בהמשך.)</p>
+</article>
+<article class="page-card">
+<h3>רשימת קריאה כללית</h3>
+<p>להלן רשימת הקריאה כפי שמופיעה בסילבוס (לא משויכת לשיעורים ספציפיים):</p>
+<ul>
+<li>צייטלין, אלכס. (2024, 21 באוקטובר). הציונות היא מרד ביהדות או מהפכה יהודית? (וידאו). יוטיוב.</li>
+<li>שפירא, אניטה, השואה: זכרון פרטי וזכרון ציבורי. זמנים: רבעון להיסטוריה, 57, 1996, עמ 4-13.</li>
+<li>שחר, יורם. 2021. כבוד, חירות ועמל-ישרים: סיפור חיבורה של הכרזת העצמאות. מכון בן-גוריון...</li>
+<li>אלבוים, דב (עורך ויוצר). תלמוד ישראלי: מסכת עצמאות, הפסקה השביעית. בינ"ה; בית - ידיעות ספרים.</li>
+<li>בית אבי חי. 2025. "מגילת העצמאות: פתאום קם עם". מקור להשראה, פרק 207, 29 באפריל.</li>
+<li>זיגלר, דב ו-ניל רונצ'בסקי. 2023. היא מדינת ישראל: כיצד נוצרה מגילת העצמאות? סלע מאיר: ירושלים.</li>
+<li>ברק, אהרן. 2023. הסמכות המכוננת הראשונית וההגבלות המוטלות עליה. משפט ועסקים כח, 123-149.</li>
+<li>הלברטל, משה. 2024. "כיצד היהדות רואה את העתיד וכיצד זה משפיע על עתידה". האקדמיה הלאומית הישראלית למדעים, 2 בינואר.</li>
+<li>קנר, ירון, שחר ליפשיץ ו-אריאל בנדור (עורכים). 2023. אמנה ישראלית: 75 הרהורים על עתיד מדינת ישראל.</li>
+<li>שרביט, גלעד. (2025, 7 בספטמבר). ציונות לוחמת: ז'בוטינסקי וקיר הברזל/דן מרידור. (וידאו). יוטיוב.</li>
+<li>שרביט, גלעד. (2025, 26 באוקטובר). ציונות כזהות יהודית / תומר פרסיקו. (וידאו). יוטיוב.</li>
+<li>סכוליון מתנאל. (2021, 2 ביוני). פרופ' משה הלברטל - לאומיות, דת וליברליזם - הרצאה 1. (וידאו). יוטיוב.</li>
+<li>אקשטיין, צבי ובוטיציאני מריסטלה, המיעוט הנבחר: כיצד עיצב הלימוד את ההיסטוריה הכלכלית של היהודים, 2013.</li>
+<li>בער, יצחק. גדות, מוסד ביאליק, ירושלים, 1980.</li>
+<li>גולדין, שמחה. הייחוד והיחד: חידת השרדותן של הקבוצות היהודיות בימי הביניים. 1997.</li>
+<li>לברכט, נורמן. 2020. נאונות וחרדה: כיצד שינו היהודים את העולם 1947-1847.</li>
+<li>Penslar, Derek Jonathan. Jews and the Military: A History. Princeton University Press, 2013.</li>
+</ul>
+</article>
+</section>
+<section class="tab-pane" id="lessons">
+<article class="page-card">
+<h3>סיכומי שיעורים</h3>
+<p>כאן יופיעו קישורים לסיכומים מפורטים של כל שיעור לאחר שהוא התקיים.</p>
+<ul class="lesson-grid" id="lesson-list-6953">
+<li>
+<a class="lesson-card" href="#lesson-6953-1">
+<h4>שיעור 1: [שם השיעור]</h4>
+<div class="lesson-card-details">
+<p><span>תאריך:</span> [XX.XX.XX]</p>
+<p><span>מרצה:</span> אל"מ (מיל') ליאור לוטן</p>
+</div>
+</a>
+</li>
+</ul><div class="admin-tools admin-tools-6953" style="display:block; margin:8px 0"><a rel="noopener" target="_blank">העלה שיעור חדש ↗</a></div><script>__mountLessonsForCourse('6953');</script>
+</article>
+</section>
+</div>
+</main>
+</div> <div class="page-container" id="page-course-6954">
+<header class="site-header">
+<div class="nav">
+<div class="brand">
+<span aria-hidden="true" class="dot"></span>
+<h1>
+<a href="#main">חזרה לאתר הראשי</a> / 
+                        מנהיגות חדשנות ויזמות
+                    </h1>
+</div>
+
+</div>
+</header>
+<main class="container">
+<nav class="tab-navigation">
+<button class="tab-btn active" data-tab="overview">סקירה ומערך שיעורים</button>
+<button class="tab-btn" data-tab="lessons">סיכומי שיעורים</button>
+</nav>
+<div class="tab-content">
+<section class="tab-pane active" id="overview">
+<article class="page-card">
+<h3>סקירה כללית</h3>
+<h4>נושאי הקורס (תמצית)</h4>
+<p><strong>מנהיגות (Leadership):</strong> יכולתו של אדם להשפיע, לכוון ולקדם אנשים ותהליכים לעבר מטרה משותפת.</p>
+<p><strong>יזמות (Entrepreneurship):</strong> זיהוי צרכים והזדמנויות, יצירת ערך חדש ויישום פתרונות יצירתיים.</p>
+<p><strong>חדשנות (Innovation):</strong> תהליך של פיתוח חשיבה חדשנית ושבירת דפוסים קיימים.</p>
+<h4>מטרות הקורס</h4>
+<p>להעניק ידע וכלים לחשיבה ביקורתית, לחבר את העולם האקדמי לפרקטיקה, ולהעניק חשיפה למגוון נושאים בראיה בינתחומית. בסוף הקורס, הסטודנטים יבינו את העקרונות המרכזיים של מנהיגות, חדשנות ויזמות.</p>
+</article>
+<article class="page-card">
+<h3>מבנה ציון הקורס</h3>
+<p>הציון בקורס יורכב מהמרכיבים הבאים:</p>
+<ul class="grade-list">
+<li>
+<span>מטלת סיום</span>
+<span class="percentage">100%</span>
+</li>
+</ul>
+<div class="grade-details">
+<h4>פירוט המטלות (מתוך הסילבוס):</h4>
+<p>בחרו אחת משתי המטלות הבאות (יוגש בקבוצות של 5):</p>
+<ul>
+<li>1. Pitch של עד 3 דקות (מצולם, וידיאו). מזיהוי צורך לפתרון.</li>
+<li>2. Pitch מסכם על ראיון עם מנהיג שערכתם - מה הופך אותו למנהיג?</li>
+</ul>
+<p>נוכחות חובה.</p>
+<h4>מדיניות AI בקורס (מתוך הסילבוס):</h4>
+<p>התרת שימוש ב-AI באופן חופשי, בהתאם למדיניות האוניברסיטה. כאשר נעשה שימוש, על הסטודנטים לדווח על כך ולציין את סוג השימוש.</p>
+</div>
+</article>
+<article class="page-card">
+<h3>מערך שיעורים מתוכנן (לפי הסילבוס)</h3>
+<ol class="lesson-list">
+<li>
+<strong>שיעור 1 (28/10/2025): מבוא לחשיבה מדעית ותהליך המחקר</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>בייט-מרום: יחידה 1</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 2 (4/11/2025): סקירת ספרות וניסוח שאלת המחקר</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>בייט-מרום: יחידה 2, יחידה 5.2.3</li>
+<li>חיות – פרק 11</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 3 (11/11/2025): פרדיגמות, תיאוריות, השערות</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>בייט-מרום - יחידה 1 (1.4)</li>
+<li>זיסר – פרק 2</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 4 (18/11/2025): משתנים: המשגה, תפעול, מדידה</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>בייט-מרום: יחידה 1.3.2, יחידה 3.1, יחידה 5.6.3</li>
+<li>חיות – פרק 3</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 5 (24/11/2025 - בזום): מודלים תיאורטיים וקשרים בין המשתנים</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>בייט-מרום: יחידה 2</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 6 (2/12/2025): מערכי מחקר השונים והתאמתם לשאלת המחקר</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>חיות – פרק 7</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 7 (9/12/2025): דגימה</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>בייט-מרום: יחידה 2.4, יחידה 3.2, יחידה 3.3, יחידה 5.3</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 8 (16/12/2025): שיטות מחקר איכותניות א': חקר מקרה, מחקר השוואתי, מחקר אתנוגרפי</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>בייט-מרום: יחידה 2.6</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 9 (23/12/2024): איסוף נתונים למחקר איכותני: ראיון, שאלון איכותני, מעקב תהליך, מחקר ארכיוני, ניתוח תוכן</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>בייט-מרום: יחידה 2.5, יחידה 5.4.3</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 10 (30/12/2025): שיטות כמותיות: מחקר מתאמי, סיבתי וניסויי</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>בייט-מרום: יחידה 2.3, יחידה 2.6.3, יחידה 6 - ניסוי</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 11 (6/1/2025): איסוף נתונים למחקר כמותני: שאלונים וסקרים, ניסויים</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>בייט-מרום: יחידה 2.6.2, יחידה 5.1.2, יחידה 5.4.3, יחידה 5.5</li>
+<li>חיות – פרק 4</li>
+</ul>
+</div>
+</li>
+<li>
+<strong>שיעור 12 (13/1/2025): מערך מחקר התנסות בכתיבה - סיכום ותרגול</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<p>אין חומרי קריאה לשיעור זה.</p>
+</div>
+</li>
+<li>
+<strong>שיעור 13 (20/1/2025): בינה מלאכותית בשירות שיטות מחקר, סיכום הקורס</strong>
+<button class="reading-toggle-btn" data-text-hide="הסתר חומרי קריאה" data-text-show="הצג חומרי קריאה">הצג חומרי קריאה <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<p>אין חומרי קריאה לשיעור זה.</p>
+</div>
+</li>
+</ol>
+</article>
+</section>
+<section class="tab-pane" id="lessons">
+<article class="page-card">
+<h3>סיכומי שיעורים</h3>
+<p>כאן יופיעו קישורים לסיכומים מפורטים של כל שיעור לאחר שהוא התקיים.</p>
+<ul class="lesson-grid" id="lesson-list-6954">
+<li>
+<a class="lesson-card" href="#lesson-6954-1">
+<h4>שיעור 1: [שם השיעור]</h4>
+<div class="lesson-card-details">
+<p><span>תאריך:</span> [XX.XX.XX]</p>
+<p><span>מרצה:</span> גב' רוית ברניב</p>
+</div>
+</a>
+</li>
+</ul><div class="admin-tools admin-tools-6954" style="display:block; margin:8px 0"><a rel="noopener" target="_blank">העלה שיעור חדש ↗</a></div><script>__mountLessonsForCourse('6954');</script>
+</article>
+</section>
+</div>
+</main>
+</div> <div class="page-container" id="page-course-kriaa-ve-ktiva">
+<header class="site-header">
+<div class="nav">
+<div class="brand">
+<span aria-hidden="true" class="dot"></span>
+<h1>
+<a href="#main">חזרה לאתר הראשי</a> / 
+                        מיומנויות כתיבה וקריאה אקדמית
+                    </h1>
+</div>
+
+</div>
+</header>
+<main class="container">
+<nav class="tab-navigation">
+<button class="tab-btn active" data-tab="overview">סקירה ומערך שיעורים</button>
+<button class="tab-btn" data-tab="lessons">סיכומי שיעורים</button>
+</nav>
+<div class="tab-content">
+<section class="tab-pane active" id="overview">
+<article class="page-card">
+<h3>סקירה כללית</h3>
+<h4>תיאור הקורס (תמצית)</h4>
+<p>מטרת הקורס היא להקנות לסטודנטים מיומנויות קריאה וכתיבה אקדמית, ולספק להם כלים להתמודד עם קריאה וכתיבת טקסטים מדעיים והערכתם. הקורס מתמקד בפיתוח אוריינות מדעית ויכולת קריאה ביקורתית.</p>
+<h4>מטרות הקורס ותפוקות למידה</h4>
+<p>היכרות עם כללי הכתיבה האקדמית, התנסות מעשית, ופיתוח קריאה ביקורתית. בסיום הקורס הסטודנטים יבינו את כללי הכתיבה המדעית, יכירו מבנה מאמר, ידעו טכניקות קריאה וסיכום, וירכשו כלים לאזכור וכתיבת עבודות.</p>
+</article>
+<article class="page-card">
+<h3>מבנה ציון הקורס</h3>
+<p>הציון בקורס יורכב מהמרכיבים הבאים:</p>
+<ul class="grade-list">
+<li>
+<span>מטלות כיתה</span>
+<span class="percentage">30%</span>
+</li>
+<li>
+<span>מטלה מסכמת</span>
+<span class="percentage">70%</span>
+</li>
+</ul>
+<div class="grade-details">
+<h4>פירוט המטלות (מתוך הסילבוס):</h4>
+<ul>
+<li><strong>דרישות הקורס:</strong> השתתפות פעילה, מטלות כיתה, מטלה מסכמת.</li>
+<li>יש להגיש את כל המטלות במועד. איחור יגרור הורדת 10 נקודות ליום.</li>
+<li>אי-הגשת מטלה ימנע אפשרות לקבל ציון עובר.</li>
+<li><strong>נוכחות:</strong> חובה (80%).</li>
+<li><strong>מטלות כיתה (דוגמאות):</strong> כתיבת פסקה, ניתוח מאמר אקדמי, חיפוש במאגרי מידע.</li>
+<li><strong>מטלה מסכמת:</strong> הגשת עבודה (עד 4 עמודים) הכוללת מקרי בוחן ורשימת מקורות.</li>
+</ul>
+<h4>מדיניות AI בקורס (מתוך הסילבוס):</h4>
+<p>יש להקפיד על אתיקה ויושרה. שימוש מותר לצורך חיפוש, עיבוד, טיוטות והשראה, אך אסור להציג קטעים שלמים כעבודה מקורית. יש לשמור על שקיפות ולציין שימוש בנספח. חל איסור להזין חומרי קורס מוגנים (מאמרים, מצגות) לכלי AI.</p>
+</div>
+</article>
+<article class="page-card">
+<h3>מערך שיעורים מתוכנן (לפי הסילבוס)</h3>
+<p>(חומרי הקריאה לקורס זה מפורטים בביבליוגרפיה כללית ואינם משויכים לשיעורים ספציפיים)</p>
+<ol class="lesson-list">
+<li>
+<strong>שיעור 1: מבוא לכתיבה אקדמית: מה? למה? איך?</strong>
+</li>
+<li>
+<strong>שיעור 2: הבסיס לכתיבה בהירה ורהוטה: המשפט</strong>
+</li>
+<li>
+<strong>שיעור 3: הבסיס לכתיבה רהוטה: הפסקה</strong>
+</li>
+<li>
+<strong>שיעור 4: הרצאת אורח: כלי AI ועבודה אקדמית</strong>
+</li>
+<li>
+<strong>שיעור 5: מקורות ידע וחיפוש במאגרי מידע</strong>
+</li>
+<li>
+<strong>שיעור 6: [תרגול חיפוש במאגרי מידע]</strong>
+</li>
+<li>
+<strong>שיעור 7: כללי הציטוט האקדמיים וגניבה ספרותית</strong>
+</li>
+<li>
+<strong>שיעור 8: עקרונות הקריאה בספרות המחקרית</strong>
+</li>
+<li>
+<strong>שיעור 9: הרצאת אורח: Story telling in science</strong>
+</li>
+<li>
+<strong>שיעור 10: [תרגול קריאת מאמר אקדמי]</strong>
+</li>
+<li>
+<strong>שיעור 11: מיזוג מקורות מידע</strong>
+</li>
+<li>
+<strong>שיעור 12: עבודה אקדמית: מבוא, סקירת ספרות והשערות מחקר</strong>
+</li>
+<li>
+<strong>שיעור 13: עבודה אקדמית: שיטת המחקר, תוצאות וסיכום</strong>
+</li>
+</ol>
+<button class="reading-toggle-btn" data-text-hide="הסתר ביבליוגרפיה כללית" data-text-show="הצג ביבליוגרפיה כללית">הצג ביבליוגרפיה כללית <span class="icon">&gt;</span></button>
+<div class="reading-list-collapsible">
+<h5>קריאת חובה:</h5>
+<ul>
+<li>גרפינקל, א. (2018). איך כותבים: מדריך לכתיבה אקדמית ועיונית. ידיעות אחרונות - ספרי חמד. עמ' 137-149.</li>
+<li>אורקיבי, ה. (2020). כללי כתיבה עפ"י APA style 7th Edition.</li>
+</ul>
+<h5>קריאת רשות:</h5>
+<ul>
+<li>APA Style Reference Guide for Journal Articles, Books and Edited Book Chapters APA Style 7th Edition.</li>
+</ul>
+</div>
+</article>
+</section>
+<section class="tab-pane" id="lessons">
+<article class="page-card">
+<h3>סיכומי שיעורים</h3>
+<p>כאן יופיעו קישורים לסיכומים מפורטים של כל שיעור לאחר שהוא התקיים.</p>
+<ul class="lesson-grid" id="lesson-list-kriaa-ve-ktiva">
+<li>
+<a class="lesson-card" href="#lesson-kriaa-1">
+<h4>שיעור 1: חשיבות הכתיבה</h4>
+<div class="lesson-card-details">
+<p><span>תאריך:</span> [XX.XX.XX]</p>
+<p><span>מרצה:</span> פרופ' סיון הירש-הפלר</p>
+</div>
+</a>
+</li>
+</ul><div class="admin-tools admin-tools-kriaa-ve-ktiva" style="display:block; margin:8px 0"><a rel="noopener" target="_blank">העלה שיעור חדש ↗</a></div><script>__mountLessonsForCourse('kriaa-ve-ktiva');</script>
+</article>
+</section>
+</div>
+</main>
+</div> <script>
+        (function() {
+            // אוחדו כל כפתורי ה-toggle לכפתור אחד ב-HTML
+            const themeToggle = document.getElementById('theme-toggle');
+            const rootEl = document.documentElement; 
+            
+            function applyTheme(theme) {
+                // שמור את הבחירה
+                localStorage.setItem('theme', theme);
+                
+                // החל את הקלאס המתאים
+                if (theme === 'dark') {
+                    rootEl.classList.remove('light-mode');
+                    rootEl.classList.add('dark-mode');
+                } else if (theme === 'light') {
+                    rootEl.classList.remove('dark-mode');
+                    rootEl.classList.add('light-mode');
+                } else {
+                    // הסר דריסה ידנית ואפשר למערכת להחליט (prefers-color-scheme)
+                    rootEl.classList.remove('dark-mode', 'light-mode');
+                }
+                
+                // סנכרן את מצב ה-checkbox על פי התוצאה הסופית
+                const finalThemeIsDark = rootEl.classList.contains('dark-mode') || 
+                                         (!rootEl.classList.contains('light-mode') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                if (themeToggle) {
+                    themeToggle.checked = finalThemeIsDark;
+                }
+            }
+
+            if (themeToggle) {
+                themeToggle.addEventListener('change', function() {
+                    // אם מסומן -> dark, אחרת -> light
+                    applyTheme(this.checked ? 'dark' : 'light');
+                });
+            }
+
+            // בדיקה בטעינה ראשונית
+            const savedTheme = localStorage.getItem('theme');
+            
+            // אם יש ערך שמור, השתמש בו
+            if (savedTheme) {
+                applyTheme(savedTheme);
+            } else {
+                // אם אין, אפשר למערכת להחליט.
+                // הפונקציה applyTheme ללא פרמטר תסיר קלאסים
+                // וקוד ה-CSS יעשה את שלו.
+                applyTheme(null);
+            }
+            
+        })();
+    </script>
+<script>
+        function handleHashChange() {
+            // קבל את ה-hash, ברירת מחדל ל-#main
+            const hash = window.location.hash || '#main';
+            let pageId = 'page-main'; // ברירת מחדל
+
+            if (hash !== '#main') {
+                // המר #course-XXXX ל- page-course-XXXX
+                pageId = `page-${hash.substring(1)}`; 
+            }
+
+            const pages = document.querySelectorAll('.page-container');
+            let pageFound = false;
+
+            pages.forEach(page => {
+                if (page.id === pageId) {
+                    page.classList.add('active');
+                    pageFound = true;
+                } else {
+                    page.classList.remove('active');
+                }
+            });
+
+            // אם ה-hash לא תקין, חזור לעמוד הראשי
+            if (!pageFound) {
+                document.getElementById('page-main').classList.add('active');
+                if (hash !== '#main') {
+                    window.location.hash = '#main'; // אפס את ה-hash
+                }
+            }
+            
+            // גלול לראש העמוד החדש
+            window.scrollTo(0, 0);
+        }
+
+        // האזנה לשינויי hash (לחיצה על קישורים)
+        window.addEventListener('hashchange', handleHashChange);
+    </script>
+<script>
+        // פונקציה לאתחול מערכת טאבים ספציפית
+        function initializeTabs(pageElement) {
+            const tabNavigation = pageElement.querySelector('.tab-navigation');
+            if (!tabNavigation) return; // דלג אם אין טאבים בעמוד זה
+
+            const tabButtons = pageElement.querySelectorAll('.tab-btn');
+            const tabPanes = pageElement.querySelectorAll('.tab-pane');
+
+            tabNavigation.addEventListener('click', function(event) {
+                const clickedButton = event.target.closest('.tab-btn');
+                
+                if (!clickedButton) return;
+                event.preventDefault();
+
+                // הסתר את כל הטאבים והכפתורים *בתוך העמוד הנוכחי*
+                tabButtons.forEach(btn => btn.classList.remove('active'));
+                tabPanes.forEach(pane => pane.classList.remove('active'));
+
+                // הצג את הטאב הנבחר
+                clickedButton.classList.add('active');
+                const tabId = clickedButton.getAttribute('data-tab');
+                
+                // מצא את ה-pane המתאים *בתוך העמוד הנוכחי*
+                const activePane = pageElement.querySelector(`.tab-pane[id="${tabId}"]`);
+                if (activePane) {
+                    activePane.classList.add('active');
+                }
+            });
+        }
+        
+        // --- פונקציה לאתחול כפתורי חומרי קריאה (פשטנו את שינוי הטקסט) ---
+        function initializeReadingToggles() {
+            document.body.addEventListener('click', function(event) {
+                const toggleButton = event.target.closest('.reading-toggle-btn');
+                if (!toggleButton) return;
+
+                event.preventDefault();
+                
+                // מצא את רשימת הקריאה שנמצאת מיד אחרי הכפתור
+                const collapsibleList = toggleButton.nextElementSibling;
+                const icon = toggleButton.querySelector('.icon');
+                
+                if (collapsibleList && collapsibleList.classList.contains('reading-list-collapsible')) {
+                    // החלף את מצב הכפתור והרשימה
+                    toggleButton.classList.toggle('open');
+                    collapsibleList.classList.toggle('visible');
+                    
+                    // שינוי הטקסט והאייקון בצורה פשוטה יותר ע"י data-attributes
+                    const isOpen = toggleButton.classList.contains('open');
+                    const newText = isOpen ? toggleButton.getAttribute('data-text-hide') : toggleButton.getAttribute('data-text-show');
+                    
+                    // מוצאים את ה-text node הראשון ומעדכנים אותו
+                    const textNode = Array.from(toggleButton.childNodes).find(node => node.nodeType === 3); // Node.TEXT_NODE
+                    if (textNode) {
+                        textNode.nodeValue = newText + ' '; // הוסף רווח לפני האייקון
+                    }
+                    
+                    if(icon) {
+                        icon.style.transform = isOpen ? 'rotate(90deg)' : 'rotate(0deg)';
+                    }
+                }
+            });
+        }
+
+        // הפעלה בטעינת ה-DOM
+        document.addEventListener('DOMContentLoaded', function() {
+            // אתחל את הטאבים עבור כל עמוד קורס
+            document.querySelectorAll('.page-container[id^="page-course-"]').forEach(page => {
+                initializeTabs(page);
+            });
+            
+            // הפעל את בקר הניווט הראשי
+            handleHashChange();
+            
+            // --- הפעל את הכפתורים של חומרי הקריאה ---
+            initializeReadingToggles();
+        });
+    </script>
+<script>// === Semester A: global config (GitHub Pages) ===
+window.SEMESTER_CONFIG = window.SEMESTER_CONFIG || {
+  owner: 'Yoadgo',
+  repo:  'memshalAA',
+  branch:'main'
+};</script><script>// === Auto-mount lessons list from GitHub (supports Hebrew IDs + mapping) ===
+window.__mountLessonsForCourse = async function(courseId){
+  const list = document.getElementById('lesson-list-' + courseId);
+  if (!list) return;
+
+  const container = document.getElementById('page-course-' + courseId);
+  const lessonsFolder = (container && container.getAttribute('data-lessons-folder')) || courseId;
+  const encId = encodeURIComponent(lessonsFolder);
+
+  const cfg    = window.SEMESTER_CONFIG || {};
+  const owner  = cfg.owner  || 'Yoadgo';
+  const repo   = cfg.repo   || 'memshalAA';
+  const branch = cfg.branch || 'main';
+
+  const api = `https://api.github.com/repos/${owner}/${repo}/contents/lessons/${encId}?ref=${branch}`;
+
+  try {
+    const res = await fetch(api);
+    if (!res.ok) throw new Error('GitHub API ' + res.status);
+    let files = await res.json();
+    if (!Array.isArray(files)) return;
+
+    files = files
+      .filter(f => f.type === 'file' && /\.(html?|pdf)$/i.test(f.name))
+      .sort((a,b)=> a.name.localeCompare(b.name, undefined, {numeric:true}));
+
+    list.innerHTML = '';
+
+    for (const f of files) {
+      const href = `lessons/${encId}/${f.name}`;
+
+      let title = f.name.replace(/\.[^.]+$/, '');
+      let date='', teacher='', summary='';
+
+      if (/\.html?$/i.test(f.name)) {
+        try {
+          const tRes = await fetch(f.download_url);
+          const html = await tRes.text();
+          const meta = (name) => {
+            const m = html.match(new RegExp(`<meta\\s+name=["']${name}["']\\s+content=["']([^"']+)["']\\s*/?>`, 'i'));
+            return m ? m[1] : '';
+          };
+          title   = meta('lesson-title')   || title;
+          date    = meta('lesson-date')    || date;
+          teacher = meta('lesson-teacher') || teacher;
+          summary = meta('lesson-summary') || summary;
+        } catch(e) {}
+      }
+
+      const details = [date, teacher && ('מרצה: ' + teacher)].filter(Boolean).join(' · ');
+      const extra   = summary ? `<p class="lesson-card-details" style="margin-top:8px">${summary}</p>` : '';
+
+      list.insertAdjacentHTML('beforeend', `
+        <li>
+          <a href="${href}" class="lesson-card" target="_blank" rel="noopener">
+            <h4>${title}</h4>
+            <div class="lesson-card-details">
+              ${details ? `<p>${details}</p>` : ''}
+            </div>
+            ${extra}
+          </a>
+        </li>
+      `);
+    }
+  } catch (err) {
+    console.error(err);
+  }
+};</script><script>// === Initialize admin upload links (visible buttons already in DOM) ===
+(function initAdminUploadLinks(){
+  const cfg = window.SEMESTER_CONFIG || {};
+  if (!cfg.owner || !cfg.repo || !cfg.branch) return;
+  document.querySelectorAll('[id^="page-course-"]').forEach(container => {
+    const courseId = container.id.replace('page-course-','');
+    const lessonsFolder = container.getAttribute('data-lessons-folder') || courseId;
+    const enc = encodeURIComponent(lessonsFolder);
+    const adminBox = container.querySelector('.admin-tools');
+    if (!adminBox) return;
+    const a = adminBox.querySelector('a');
+    if (!a) return;
+    a.href = `https://github.com/${cfg.owner}/${cfg.repo}/upload/${cfg.branch}/lessons/${enc}/`;
+  });
+})();</script><script>
+// --- HARDENED ADMIN BUTTON + DIAGNOSTICS ---
+(function(){
+  const log = (...args)=>console.log('%c[Lessons Admin]', 'color:#0a7', ...args);
+
+  function ensureConfig(){
+    const cfg = window.SEMESTER_CONFIG || {};
+    if(!cfg.owner || !cfg.repo || !cfg.branch){
+      log('Missing SEMESTER_CONFIG. Using fallback placeholders.');
+    } else {
+      log('SEMESTER_CONFIG OK:', cfg);
+    }
+    return cfg;
+  }
+
+  function wireCourse(container){
+    const courseId = container.id.replace('page-course-','');
+    const lessonsFolder = container.getAttribute('data-lessons-folder') || courseId;
+    const enc = encodeURIComponent(lessonsFolder);
+
+    // find lessons grid
+    const ul = container.querySelector('ul.lesson-grid');
+    if(!ul){
+      log('No lesson-grid found for', courseId);
+      return;
+    }
+    // ensure list id exists for mount
+    if(!ul.id) ul.id = 'lesson-list-' + courseId;
+
+    // ensure admin box
+    let admin = container.querySelector('.admin-tools');
+    if(!admin){
+      admin = document.createElement('div');
+      admin.className = 'admin-tools admin-tools-' + courseId;
+      admin.style.display = 'block';
+      admin.style.margin = '8px 0';
+      ul.insertAdjacentElement('afterend', admin);
+      log('Created admin-tools for', courseId);
+    } else {
+      admin.style.display = 'block';
+    }
+
+    // ensure link
+    let a = admin.querySelector('a');
+    if(!a){
+      a = document.createElement('a');
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = 'העלה שיעור חדש ↗';
+      admin.appendChild(a);
+      log('Created upload link for', courseId);
+    }
+    // set href from config
+    const cfg = ensureConfig();
+    if(cfg.owner && cfg.repo && cfg.branch){
+      a.href = `https://github.com/${cfg.owner}/${cfg.repo}/upload/${cfg.branch}/lessons/${enc}/`;
+    }
+
+    // auto-mount lessons list if the function exists
+    if(typeof window.__mountLessonsForCourse === 'function'){
+      try { window.__mountLessonsForCourse(courseId); } catch(e){ console.error(e); }
+    }
+  }
+
+  function run(){
+    document.querySelectorAll('[id^="page-course-"]').forEach(wireCourse);
+  }
+
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', run);
+  } else {
+    run();
+  }
+
+  // expose a quick self-test
+  window.__lessonsAdminSelfTest = function(){
+    const results = [];
+    document.querySelectorAll('[id^="page-course-"]').forEach(container=>{
+      const courseId = container.id.replace('page-course-','');
+      const admin = container.querySelector('.admin-tools a');
+      results.push([courseId, !!admin, admin && admin.href]);
+    });
+    console.table(results.map(([id, ok, href])=>({course:id, hasButton:ok, href})));
+    return results;
+  };
+})();
+</script><div id="print-sheet" aria-hidden="true"></div>
+
+<script>
+// === SA header controls (v14: simple, no Google changes) ===
+(function(){
+  function onReady(fn){
+    if(document.readyState === 'loading'){
+      document.addEventListener('DOMContentLoaded', fn);
+    } else {
+      fn();
+    }
+  }
+
+  var SUN  = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4V1h0v3zm0 19v-3h0v3zM4 12H1v0h3zm22 0h-3v0h3zM5.64 5.64L3.51 3.51l0 0 2.13 2.13zM20.49 20.49l-2.13-2.13 0 0 2.13 2.13zM18.36 5.64l2.13-2.13 0 0-2.13 2.13zM3.51 20.49l2.13-2.13 0 0-2.13 2.13zM12 7a5 5 0 100 10 5 5 0 000-10z" fill="currentColor"/></svg>';
+  var MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 0111.21 3 7 7 0 1021 12.79z" fill="currentColor"/></svg>';
+  var PRINT= '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8H5a3 3 0 0 0-3 3v6h4v4h12v-4h4v-6a3 3 0 0 0-3-3zm-4 11H9v-3h6zm1-15H8v3h8z" fill="currentColor"/></svg>';
+
+  function setupHeader(headerNav){
+    if(!headerNav) return;
+    // avoid duplicates
+    if(headerNav.querySelector('.sa-actions')) return;
+
+    // create buttons bar
+    var bar = document.createElement('div');
+    bar.className = 'sa-actions';
+
+    var themeBtn = document.createElement('button');
+    themeBtn.type = 'button';
+    themeBtn.className = 'sa-btn';
+    themeBtn.title = 'מצב יום/לילה';
+
+    var divider = document.createElement('div');
+    divider.className = 'sa-divider';
+
+    var printBtn = document.createElement('button');
+    printBtn.type = 'button';
+    printBtn.className = 'sa-btn primary';
+    printBtn.title = 'הדפס';
+    printBtn.innerHTML = PRINT;
+
+    bar.appendChild(themeBtn);
+    bar.appendChild(divider);
+    bar.appendChild(printBtn);
+
+    headerNav.appendChild(bar);
+
+    var root = document.documentElement;
+    function isDark(){ return root.classList.contains('sa-dark'); }
+    function icon(){ return isDark() ? MOON : SUN; }
+
+    // initial state from localStorage
+    var pref = null;
+    try { pref = localStorage.getItem('sa-theme'); } catch(e){}
+    if(pref === 'dark'){
+      root.classList.add('sa-dark');
+    } else {
+      root.classList.remove('sa-dark');
+    }
+    themeBtn.innerHTML = icon();
+
+    themeBtn.addEventListener('click', function(){
+      var dark = root.classList.toggle('sa-dark');
+      themeBtn.innerHTML = dark ? MOON : SUN;
+      try { localStorage.setItem('sa-theme', dark ? 'dark' : 'light'); } catch(e){}
+    });
+
+    // Print: עבור פשטות כרגע משתמשים ב-window.print על העמוד כפי שהוא
+    printBtn.addEventListener('click', function(){
+      window.print();
+    });
+  }
+
+  function init(){
+    // לכל header של קורס יש .site-header .nav בתוך .page-container
+    var navs = document.querySelectorAll('.site-header .nav, header .nav');
+    if(!navs.length){
+      // ניסיון fallback – למשל דף ראשי ללא .nav
+      var header = document.querySelector('.site-header') || document.querySelector('header');
+      if(header){
+        var nav = document.createElement('div');
+        nav.className = 'nav';
+        header.appendChild(nav);
+        setupHeader(nav);
+        return;
+      }
+    }
+    for(var i=0; i<navs.length; i++){
+      setupHeader(navs[i]);
+    }
+  }
+
+  onReady(init);
+})();
+</script>
+
+</body>
+</html>

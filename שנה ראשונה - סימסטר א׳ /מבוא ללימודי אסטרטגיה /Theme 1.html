@@ -1,0 +1,696 @@
+<html lang="he" dir="rtl"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Theme 1</title>
+    
+    <!-- Meta Tags -->
+    <meta name="lesson-title" content="Theme 1">
+    <meta name="lesson-date" content="2025-12-08">
+    <meta name="lesson-teacher" content="צוות הקורס">
+
+    <!-- Firebase -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        const firebaseConfig = {apiKey: "AIzaSyDqxxf434N0wnn6C6AglEEIaqj5TVtoYLQ",authDomain: "memshalaa.firebaseapp.com",projectId: "memshalaa",storageBucket: "memshalaa.firebasestorage.app",messagingSenderId: "324187090365",appId: "1:324187090365:web:8e4956d0d1370b5aab36d4",measurementId: "G-2QHJF3SSJQ"};
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        onAuthStateChanged(auth, (user) => {
+            if (user) { document.body.style.display = 'block'; if(document.getElementById('logoutButton')) document.getElementById('logoutButton').style.display = 'inline-flex'; window.initMetaData(); } 
+            else { document.body.style.display = 'block'; window.initMetaData(); }
+        });
+        window.logout = function() { signOut(auth).then(() => { window.location.href = 'login.html'; }); }
+    </script>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@300;400;500;700;900&amp;display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #f0f2f5; --surface: #ffffff; --text-main: #1c1e21; --text-sec: #606770;
+            --primary: #1877f2; --accent: #e7f3ff; --border: #dadde1; --shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            --w: 800px; --nav-height: 60px;
+
+            /* Semantic Colors */
+            --hl-yellow-bg: #fff9c4; --hl-yellow-br: #fdd835;
+            --hl-blue-bg: #e3f2fd; --hl-blue-br: #2196f3;
+            --hl-green-bg: #e8f5e9; --hl-green-br: #4caf50; 
+            --hl-red-bg: #ffebee; --hl-red-br: #ef5350;
+            --hl-orange-bg: #fff3e0; --hl-orange-br: #ff9800;
+        }
+
+        body.dark-mode {
+            --bg: #000000; --surface: #121212; --text-main: #e0e0e0; --text-sec: #b0b3b8;
+            --primary: #4a90e2; --accent: #1f2a36; --border: #333333;
+            --hl-yellow-bg: #3e3b20; --hl-blue-bg: #1a2836; --hl-green-bg: #1a2e1b; --hl-red-bg: #381e1e;
+            --hl-orange-bg: #3e2723;
+        }
+
+        * { box-sizing: border-box; font-family: 'Noto Sans Hebrew', sans-serif !important; }
+        .fas, .far, .fab, .fa { font-family: "Font Awesome 6 Free" !important; }
+        
+        body { background-color: var(--bg); color: var(--text-main); margin: 0; line-height: 1.6; font-size: 14px; padding-bottom: var(--nav-height); display: none; }
+
+        /* Header */
+        header { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 1000; padding: 0.6rem 0; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .header-content { max-width: var(--w); margin: 0 auto; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; position: relative;}
+        .header-content h1 { font-size: 1.1rem; margin: 0; display:flex; align-items:center; gap:10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 50vw; }
+        
+        .search-container { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--surface); align-items: center; padding: 0 10px; z-index: 10; }
+        .search-container.active { display: flex; }
+        .search-input { flex-grow: 1; border: none; background: var(--bg); padding: 8px 12px; border-radius: 20px; color: var(--text-main); outline: none; font-size: 16px; margin-right: 10px; }
+        .search-close { background: none; border: none; cursor: pointer; color: var(--text-sec); font-size: 1.2rem; }
+        .found-mark { background-color: #ffeb3b; color: black; border-radius: 2px; box-shadow: 0 0 5px yellow; animation: pulseMark 1s infinite alternate; }
+        @keyframes pulseMark { from { background-color: #ffeb3b; } to { background-color: #ffcc00; } }
+
+        .btn-action { background: var(--accent); border: none; border-radius: 50%; width: 34px; height: 34px; color: var(--primary); cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; margin-left: 5px; font-size: 14px; flex-shrink: 0; }
+        .btn-action.active { background: var(--primary); color: white; }
+        .btn-save-file { background: #4caf50; color: white; } 
+
+        /* Tabs */
+        .main-wrap { max-width: var(--w); margin: 20px auto; padding: 0 20px 80px; }
+        .tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; border-bottom: 2px solid var(--border); margin-bottom: 20px; padding-bottom: 5px;}
+        .tab-link { background: none; border: none; padding: 8px 12px; font-size: 0.95rem; font-weight: 500; color: var(--text-sec); cursor: pointer; border-bottom: 3px solid transparent; transition: 0.3s; margin-bottom: -7px; }
+        .tab-link.active { color: var(--primary); border-bottom-color: var(--primary); }
+        .bottom-nav { display: none; position: fixed; bottom: 0; left: 0; width: 100%; height: var(--nav-height); background: var(--surface); border-top: 1px solid var(--border); z-index: 9000; justify-content: space-around; align-items: center; box-shadow: 0 -2px 10px rgba(0,0,0,0.1); }
+        .nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-sec); font-size: 10px; background: none; border: none; width: 20%; padding: 5px 0; cursor: pointer;}
+        .nav-item.active { color: var(--primary); }
+        .tab-content { display: none; animation: fadeIn 0.3s; }
+        .tab-content.active { display: block; }
+
+        /* Content */
+        .card { background: var(--surface); border-radius: 12px; box-shadow: var(--shadow); padding: 20px; margin-bottom: 20px; position: relative; min-height: 80px; }
+        
+        .highlight { 
+            padding: 6px 12px 10px; margin: 10px 0; border-radius: 6px; border-right: 4px solid transparent; position: relative; 
+            font-size: 0.92em !important; 
+        }
+        .highlight > *:first-child { margin-top: 0; }
+        .highlight h4 { margin: 0 0 4px 0; font-weight: 700; font-size: 1.1em; }
+        
+        .hl-example { background-color: var(--hl-yellow-bg); border-color: var(--hl-yellow-br); }
+        .hl-external { background-color: var(--hl-blue-bg); border-color: var(--hl-blue-br); }
+        .hl-success { background-color: var(--hl-green-bg); border-color: var(--hl-green-br); } 
+        .hl-fail { background-color: var(--hl-red-bg); border-color: var(--hl-red-br); }
+        .hl-context { background-color: var(--hl-orange-bg); border-color: var(--hl-orange-br); }
+
+        h3 { border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 15px; font-size: 1.2rem; color: var(--text-main); }
+        p, li { margin-bottom: 10px; line-height: 1.7; }
+
+        .meta-row { display: flex; justify-content: flex-start; align-items: center; border-bottom: 1px dashed var(--border); padding: 10px 0; width: 100%; }
+        .meta-label { font-weight: 700; color: var(--text-sec); margin-left: 15px; min-width: 60px; }
+        .meta-value { font-weight: 400; color: var(--text-main); flex-grow: 1; text-align: right; outline: none; border-bottom: 1px solid transparent; min-height: 24px; }
+        .meta-value:focus { border-bottom: 1px solid var(--primary); background: rgba(24,119,242,0.05); }
+        input[type="date"] { border: none; background: transparent; color: var(--text-main); width: auto; flex-grow: 1; text-align: right; outline: none; }
+
+        ol.glossary-list { padding-right: 25px; margin: 0; list-style: none; counter-reset: gloss-counter; }
+        ol.glossary-list li { position: relative; margin-bottom: 12px; padding-right: 5px; }
+        ol.glossary-list li::before { content: counter(gloss-counter) "."; counter-increment: gloss-counter; position: absolute; right: -20px; color: var(--primary); font-weight: 800; }
+        .term { color: var(--primary) !important; font-weight: 700; cursor: help; border-bottom: 1px dotted var(--primary); position: relative; display: inline-block; }
+        .term:hover { background-color: var(--accent); }
+        .term:hover::after { content: attr(data-def); position: absolute; bottom: 125%; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 10px; border-radius: 8px; width: max-content; max-width: 260px; font-size: 13px; z-index: 99999; white-space: normal; text-align: center; box-shadow: 0 5px 20px rgba(0,0,0,0.3); pointer-events: none; }
+        .term:hover::before { content:''; position:absolute; bottom:115%; left:50%; margin-left:-6px; border-width:6px; border-style:solid; border-color:#333 transparent transparent transparent; z-index:99999; }
+
+        details { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 10px; overflow: visible; background: var(--surface); position: relative; }
+        summary { padding: 15px; cursor: pointer; font-weight: 700; font-size: 1.1rem; display: flex; justify-content: space-between; background: var(--surface); position: sticky; top: 64px; z-index: 90; border-bottom: 1px solid transparent; transition: 0.2s; border-radius: 8px; }
+        details[open] summary { border-bottom: 1px solid var(--border); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+        .acc-body { padding: 15px; border-top: none; min-height: 50px; font-size: 14px; }
+
+        .edit-wrapper { position: relative; margin-bottom: 8px; width: 100%; }
+        body.editing-mode .edit-wrapper { border: 1px dashed rgba(0,0,0,0.15); padding-top: 40px; border-radius: 6px; background: rgba(255,255,255,0.3); }
+        .wrapper-toolbar { display: none; position: absolute; top: 5px; right: 5px; gap: 5px; z-index: 100; direction: ltr; }
+        body.editing-mode .wrapper-toolbar { display: flex; }
+        .w-btn { width: 30px; height: 30px; background: #fff; border: 1px solid var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #555; font-size: 13px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); transition: 0.2s; }
+        .w-btn:hover { transform: scale(1.1); background: var(--primary); color: white; border-color: var(--primary); }
+        .w-btn.del:hover { background: #ef5350; border-color: #ef5350; }
+        .w-btn.term { color: var(--primary); font-weight:bold; border-color: var(--accent); }
+        .editable-content[contenteditable="true"] { outline: none; cursor: text; min-height: 1.2em; }
+
+        .fab-btn { position: fixed; bottom: 25px; left: 25px; width: 60px; height: 60px; background: var(--primary); color: white; border-radius: 50%; box-shadow: 0 4px 15px rgba(0,0,0,0.3); border: none; cursor: pointer; font-size: 26px; z-index: 2000; transition: transform 0.2s; display: flex; align-items: center; justify-content: center; }
+        .fab-btn:hover { transform: scale(1.1); }
+        .editor-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 3000; justify-content: center; align-items: center; }
+        .editor-box { background: var(--surface); padding: 25px; border-radius: 12px; width: 90%; height: 85%; max-width: 900px; box-shadow: 0 10px 40px rgba(0,0,0,0.4); display: flex; flex-direction: column; cursor: default; pointer-events: auto; }
+        .type-scroll { display: flex; gap: 10px; overflow-x: auto; padding: 10px; margin-bottom: 5px; flex-wrap: wrap; justify-content: center; }
+        .type-btn { padding: 8px 16px; border: 1px solid var(--border); border-radius: 4px; cursor: pointer; font-size: 0.95rem; font-weight: 500; display: flex; align-items: center; gap: 6px; background: var(--surface); color: var(--text-main); transition: 0.2s; }
+        .type-btn.selected { box-shadow: 0 0 0 2px var(--primary); font-weight: 700; transform: translateY(-2px); }
+        
+        .btn-text.selected { background: #eee; border-color: #999; }
+        .btn-acc.selected { background: #333; color: #fff; border-color: #000; }
+        .btn-ext { background: var(--hl-blue-bg); border-color: var(--hl-blue-br); color: #005c69; }
+        .btn-ex { background: var(--hl-yellow-bg); border-color: var(--hl-yellow-br); color: #5f4c00; }
+        .btn-per { background: var(--hl-green-bg); border-color: var(--hl-green-br); color: #1b5e20; }
+        .btn-task { background: var(--hl-red-bg); border-color: var(--hl-red-br); color: #b71c1c; }
+        .btn-ctx { background: var(--hl-orange-bg); border-color: var(--hl-orange-br); color: #e65100; } /* Orange Btn */
+
+        #editorTitleInput { width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid var(--border); border-radius: 6px; font-weight: bold; background: var(--bg); color: var(--text-main); }
+        .editor-toolbar { display: flex; gap: 8px; margin-bottom: 5px; background: #f9f9f9; padding: 8px; border-radius: 6px; flex-wrap: wrap; align-items: center; }
+        .tb-btn { padding: 5px 10px; background: #fff; border: 1px solid #ccc; border-radius: 4px; cursor: pointer; }
+        .palette-row { display: flex; gap: 4px; flex-wrap: wrap; }
+        .color-swatch { width: 20px; height: 20px; border-radius: 4px; cursor: pointer; border: 1px solid #ccc; }
+        .rich-editor { flex: 1; border: 1px solid var(--border); border-radius: 6px; padding: 15px; overflow-y: auto; background: var(--bg); font-size: 16px; color: var(--text-main); user-select: text !important; -webkit-user-select: text !important; outline: none; cursor: text; }
+        .modal-actions { margin-top: 15px; display: flex; justify-content: space-between; }
+        .btn-save { background: var(--primary); color: white; border: none; padding: 10px 24px; border-radius: 6px; cursor: pointer; font-size: 1rem;}
+        .btn-cancel { background: transparent; color: var(--text-sec); border: 1px solid var(--border); padding: 10px 24px; border-radius: 6px; cursor: pointer; font-size: 1rem;}
+
+        body.placing-mode { cursor: crosshair; }
+        body.placing-mode .card, body.placing-mode .acc-body, body.placing-mode .content-zone { outline: 2px dashed var(--primary); min-height: 80px; }
+        body.placing-mode *:hover { box-shadow: inset 0 0 0 1000px rgba(24,119,242,0.1); z-index: 3000; }
+
+        @media (max-width: 768px) { .tabs { display: none; } .bottom-nav { display: flex !important; } .fab-btn { bottom: 75px; } .header-content h1 { font-size: 0.9rem; } }
+        @media print { header, .tabs, .fab-btn, .editor-overlay, .wrapper-toolbar { display: none !important; } body { display: block !important; font-size: 12px; } body.editing-mode { border: none !important; padding: 0 !important; } }
+    </style>
+</head>
+<body class="" style="display: block;">
+
+    <header>
+        <div class="header-content">
+            <div class="search-container" id="searchContainer">
+                <input type="text" class="search-input" id="pageSearch" placeholder="חיפוש חכם..." onkeypress="handleSmartSearch(event)">
+                <button class="search-close" onclick="toggleSearch()">✖</button>
+            </div>
+            <div class="brand">
+                <h1><i class="fas fa-graduation-cap"></i> <span id="header-title-text">Theme 1</span></h1>
+            </div>
+            <div class="actions">
+                <button class="btn-action" onclick="toggleSearch()" title="חיפוש"><i class="fas fa-search"></i></button>
+                <button class="btn-action" onclick="window.close()" title="סגור"><i class="fas fa-arrow-right"></i></button>
+                <button class="btn-action btn-save-file" onclick="downloadSource()" title="שמור קובץ HTML"><i class="fas fa-save"></i></button>
+                <button class="btn-action" id="editToggleBtn" onclick="toggleEditMode()" title="מצב עריכה"><i class="fas fa-pen"></i></button>
+                <button class="btn-action" id="theme-toggle" title="יום/לילה"><i class="fas fa-moon"></i></button>
+                <button class="btn-action" onclick="window.print()" title="הדפס/PDF"><i class="fas fa-print"></i></button>
+                <button class="btn-action" id="logoutButton" onclick="logout()" style="display:none;" title="יציאה"><i class="fas fa-power-off"></i></button>
+            </div>
+        </div>
+    </header>
+
+    <div class="main-wrap">
+        <nav class="tabs">
+            <button class="tab-link active" onclick="switchTab('overview', this)">סקירה</button>
+            <button class="tab-link" onclick="switchTab('content', this)">תוכן</button>
+            <button class="tab-link" onclick="switchTab('qa', this)">שאלות</button>
+            <button class="tab-link" onclick="switchTab('glossary', this)">מונחים ומקורות</button>
+            <button class="tab-link" onclick="switchTab('tasks', this)">מטלות</button>
+        </nav>
+
+        <div id="overview" class="tab-content active">
+            <div class="card" id="meta-card">
+                <h3>פרטי השיעור</h3>
+                <div class="meta-row"><span class="meta-label">נושא:</span><span id="meta-subject" class="meta-value" contenteditable="false">Theme 1</span></div>
+                <div class="meta-row"><span class="meta-label">מרצה:</span><span id="meta-value-teacher" class="meta-value" contenteditable="false">צוות הקורס</span></div>
+                <div class="meta-row"><span class="meta-label">תאריך:</span><input type="date" id="meta-value-date" class="meta-value" disabled="true"></div>
+            </div>
+            <div class="card"><h3>תקציר</h3><div id="summary-text" class="content-zone"><div class="edit-wrapper"><div class="wrapper-toolbar" contenteditable="false"><div class="w-btn" onclick="moveBlock(this,-1)">▲</div><div class="w-btn" onclick="moveBlock(this,1)">▼</div><div class="w-btn term" onmousedown="event.preventDefault();termFromRow(this)"><i class="fas fa-book"></i></div><div class="w-btn del" onclick="deleteBlock(this)">✖</div></div><div class="editable-content" contenteditable="false"><p>בדף זה מרוכזים סיכומים מורחבים של ששה מקורות מרכזיים בתחום האסטרטגיה ולימודי הביטחון. המקורות מכסים את ההגדרות הבסיסיות של אסטרטגיה, הסיבות לפרוץ מלחמות, התיאוריה האסטרטגית הקלאסית (קלאוזביץ וסון דזו), הפער שבין תיאוריה לפרקטיקה, הממשק שבין משפט בינלאומי לשימוש בכוח, והאתגרים בחינוך אסטרטגי במאה ה-21.</p></div></div></div></div>
+        </div>
+
+        <div id="content" class="tab-content content-zone">
+            <!-- Doc 1 -->
+            <div class="edit-wrapper"><div class="wrapper-toolbar" contenteditable="false"><div class="w-btn" onclick="moveBlock(this,-1)">▲</div><div class="w-btn" onclick="moveBlock(this,1)">▼</div><div class="w-btn term" onmousedown="event.preventDefault();termFromRow(this)"><i class="fas fa-book"></i></div><div class="w-btn del" onclick="deleteBlock(this)">✖</div></div><div class="editable-content" contenteditable="false"><details>
+                <summary>1. Introduction: Strategy in the Contemporary World (Baylis &amp; Wirtz)</summary>
+                <div class="acc-body content-zone">
+                    <div class="highlight hl-external">
+                        <h4>1. רקע על הכותב והמסמך</h4>
+                        <div class="editable-content" contenteditable="false">
+                            <p>זהו פרק המבוא לספר הלימוד המקיף "Strategy in the Contemporary World", שנכתב על ידי העורכים <strong>ג'ון בייליס (John Baylis)</strong> ו-<strong>ג'יימס ג'. וירץ (James J. Wirtz)</strong>. הטקסט נכתב על רקע הטלטלה העולמית שלאחר פיגועי ה-11 בספטמבר 2001, אירוע שסתם את הגולל על האופטימיות של "עידן השלום" שלאחר המלחמה הקרה והחזיר את העיסוק בכוח צבאי למרכז הבמה.</p>
+                        </div>
+                    </div>
+
+                    <h3>2. נקודות ופואנטות עיקריות (מורחב)</h3>
+                    <ul>
+                        <li><strong>הגדרות מתחרות לאסטרטגיה:</strong> המחברים מציגים מגוון הגדרות.
+                            <ul>
+                                <li><strong>קלאוזביץ:</strong> השימוש בקרבות למטרת המלחמה.</li>
+                                <li><strong>לידל הארט (Liddell Hart):</strong> האומנות של חלוקה ויישום אמצעים צבאיים להשגת מטרות מדיניות.</li>
+                                <li><strong>גריי (Gray):</strong> התיאוריה והפרקטיקה של השימוש (והאיום בשימוש) בכוח מאורגן למטרות פוליטיות.</li>
+                                <li>ההגדרה המוסכמת בספר היא שאסטרטגיה עוסקת ביישום כוח צבאי להשגת יעדים פוליטיים, והיא מהווה את ה"גשר" בין האמצעים למטרות.</li>
+                            </ul>
+                        </li>
+                        <li><strong>המסורת הריאליסטית:</strong> הלימודים האסטרטגיים נטועים בריאליזם, המניח שהאדם הוא יצור תחרותי ואגרסיבי (הובס), שהמערכת הבינלאומית היא אנרכית (ללא שלטון מרכזי), ושמדינות חייבות להסתמך על כוחן (Self-help) כדי לשרוד.</li>
+                        <li><strong>ביקורת נוקבת על התחום:</strong> מבקרים טוענים שאסטרטגים הם "אובססיביים לאלימות", חסרי רגישות מוסרית ("Moral Neutrality"), ושעצם העיסוק באסטרטגיה יוצר "נבואה המגשימה את עצמה" ומנציח קונפליקטים. המחברים משיבים כי התעלמות מהמלחמה לא תעלים אותה ("You might not have an interest in war, but war has an interest in you" - Trotsky).</li>
+                    </ul>
+
+                    <h3>3. העמקות בנושאים המרכזיים</h3>
+                    <ul>
+                        <li><strong>אסטרטגיה מול לימודי ביטחון:</strong> הספר מבחין בין "לימודים אסטרטגיים" המתמקדים בשימוש בכוח צבאי, לבין "לימודי ביטחון" (Security Studies) שהם רחבים יותר. בשנות ה-90, הגישה המרחיבה טענה שביטחון כולל גם איומים סביבתיים, כלכליים וחברתיים. בייליס ווירץ טוענים כי הרחבת יתר של המושג "ביטחון" הופכת אותו לחסר משמעות אופרטיבית, וכי לא ניתן להזניח את הליבה הצבאית.</li>
+                        <li><strong>חשיבות ההקשר ההיסטורי והטכנולוגי:</strong> המהדורה מדגישה את השינוי מאיומים מדינתיים קלאסיים (המלחמה הקרה) לאיומים א-סימטריים וטרור גלובלי. הספר עוסק בשאלה האם התרחשה "מהפכה בעניינים צבאיים" (RMA) בעקבות התפתחויות טכנולוגיות, והאם הטבע הבסיסי של המלחמה השתנה או רק האופי שלה.</li>
+                        <li><strong>המימדים של גריי:</strong> מוזכר המודל של קולין גריי המפרק את האסטרטגיה ל-17 מימדים ב-3 קטגוריות: "אנשים ופוליטיקה" (מוסר, תרבות), "הכנה למלחמה" (כלכלה, דוקטרינה, טכנולוגיה), ו"מלחמה עצמה" (מבצעים, פיקוד, גיאוגרפיה, חיכוך). המטרה היא להראות שאסטרטגיה היא תחום הוליסטי ורב-תחומי.</li>
+                    </ul>
+                </div>
+            </details></div></div>
+
+            <!-- Doc 2 -->
+            <div class="edit-wrapper"><div class="wrapper-toolbar" contenteditable="false"><div class="w-btn" onclick="moveBlock(this,-1)">▲</div><div class="w-btn" onclick="moveBlock(this,1)">▼</div><div class="w-btn term" onmousedown="event.preventDefault();termFromRow(this)"><i class="fas fa-book"></i></div><div class="w-btn del" onclick="deleteBlock(this)">✖</div></div><div class="editable-content" contenteditable="false"><details open="">
+                <summary>2. The Causes of War and the Conditions of Peace (Garnett)</summary>
+                <div class="acc-body content-zone">
+                    <div class="highlight hl-external">
+                        <h4>1. רקע על הכותב והמסמך</h4>
+                        <div class="editable-content" contenteditable="false">
+                            <p><strong>ג'ון גארנט (John Garnett)</strong> סוקר בפרק זה את הספרות האקדמית הענפה בנושא הסיבות למלחמה. הוא מציג גישה סקפטית לגבי היכולת למצוא "תרופת פלא" למלחמה, וטוען שההבנה של הסיבות היא צעד ראשון והכרחי, אך מורכב מאוד.</p>
+                        </div>
+                    </div>
+
+                    <h3>2. נקודות ופואנטות עיקריות (מורחב)</h3>
+                    <ul>
+                        <li><strong>הבחנות אנליטיות חשובות:</strong>
+                            <ul>
+                                <li><strong>מיידי מול בסיסי (Immediate vs. Underlying):</strong> רצח הארכידוכס ב-1914 הוא סיבה מיידית ("הניצוץ"), אך הסיבות הבסיסיות הן מערכת הבריתות, הלאומנות ומרוץ החימוש ("חבית הנפץ").</li>
+                                <li><strong>יעיל מול מאפשר (Efficient vs. Permissive):</strong> הסיבה ה"יעילה" היא החלטה ספציפית (למשל, החלטת סדאם לפלוש לכווית), בעוד הסיבה ה"מאפשרת" היא האנרכיה הבינלאומית שאין בה כוח שימנע זאת.</li>
+                                <li><strong>הכרחי מול מספיק (Necessary vs. Sufficient):</strong> נשק הוא תנאי <em>הכרחי</em> למלחמה, אך קיומו אינו תנאי <em>מספיק</em> לפרוץ מלחמה (שכן יש מדינות חמושות בשלום). שנאה עזה עשויה להיות סיבה <em>מספיקה</em>, אך לא <em>הכרחית</em> (ניתן להילחם גם ללא שנאה, למשל משיקולי כדאיות).</li>
+                            </ul>
+                        </li>
+                        <li><strong>רמות ניתוח:</strong> גארנט מחלק את ההסברים לשלוש רמות (בעקבות קנת' וולץ): האדם (Human Nature), המדינה (The State), והמערכת הבינלאומית (International System).</li>
+                    </ul>
+
+                    <h3>3. העמקות בנושאים המרכזיים</h3>
+                    <ul>
+                        <li><strong>הטבע האנושי - אינסטינקט מול למידה:</strong>
+                            <ul>
+                                <li><strong>גישת האינסטינקט:</strong> קונרד לורנץ (Lorenz) ורוברט ארדרי (Ardrey) טוענים שהאדם הוא חיה טריטוריאלית ואגרסיבית מטבעה. ריצ'רד דוקינס (Dawkins) מדבר על "הגן האנוכיי". לפי גישה זו, המלחמה היא בלתי נמנעת.</li>
+                                <li><strong>גישת הלמידה/תסכול:</strong> פסיכולוגים טוענים שאגרסיה נובעת מתסכול (Frustration-Aggression theory). אם נצמצם תסכולים חברתיים וכלכליים, נצמצם מלחמות. כמו כן, ניתן "לתעל" אגרסיה לספורט או תחרות.</li>
+                            </ul>
+                        </li>
+                        <li><strong>כשלים קוגניטיביים (Misperception):</strong> רוברט ג'רוויס (Jervis) טוען שמנהיגים פועלים לפי "דימוי" של המציאות ולא המציאות עצמה. מלחמות רבות פורצות בגלל הערכת יתר של כוונות עוינות או הערכת חסר של יכולת האויב. דוגמאות: היטלר זלזל בבריטניה, ארגנטינה לא האמינה שבריטניה תילחם על הפוקלנד.</li>
+                        <li><strong>התיאוריה הדמוקרטית:</strong> הטענה שדמוקרטיות לא נלחמות זו בזו (Democratic Peace Theory). אם זה נכון, הפצת הדמוקרטיה היא המתכון לשלום. עם זאת, גארנט מסייג שדמוקרטיות נלחמות לא מעט במדינות שאינן דמוקרטיות.</li>
+                        <li><strong>מלחמות חדשות:</strong> המעבר ממלחמות בין מדינות למלחמות בתוך מדינות (אתניות, שבטיות). הנטינגטון (Huntington) מציע את "התנגשות הציביליזציות" כמודל לעתיד, שבו קווי השבר יהיו תרבותיים ולא אידיאולוגיים.</li>
+                    </ul>
+                </div>
+            </details></div></div>
+
+            <!-- Doc 3 -->
+            <div class="edit-wrapper"><div class="wrapper-toolbar" contenteditable="false"><div class="w-btn" onclick="moveBlock(this,-1)">▲</div><div class="w-btn" onclick="moveBlock(this,1)">▼</div><div class="w-btn term" onmousedown="event.preventDefault();termFromRow(this)"><i class="fas fa-book"></i></div><div class="w-btn del" onclick="deleteBlock(this)">✖</div></div><div class="editable-content" contenteditable="false"><details open="">
+                <summary>3. Strategic Theory (Mahnken)</summary>
+                <div class="acc-body content-zone">
+                    <div class="highlight hl-external">
+                        <h4>1. רקע על הכותב והמסמך</h4>
+                        <div class="editable-content" contenteditable="false">
+                            <p><strong>תומאס ג'. מהנקן (Thomas G. Mahnken)</strong> מציג בפרק זה את יסודות התיאוריה האסטרטגית. הוא טוען שהתיאוריה אינה מדע מדויק אלא כלי חינוכי לפיתוח חשיבה.</p>
+                        </div>
+                    </div>
+
+                    <h3>2. נקודות ופואנטות עיקריות (מורחב)</h3>
+                    <ul>
+                        <li><strong>קלאוזביץ (Clausewitz) - מושגי יסוד:</strong>
+                            <ul>
+                                <li><strong>המלחמה כהמשך הפוליטיקה:</strong> המלחמה אינה אקט של אלימות חסרת פשר, אלא כלי להשגת מטרה מדינית. אם המטרה המדינית נעלמת, המלחמה צריכה להסתיים.</li>
+                                <li><strong>השילוש (Trinity):</strong> המלחמה מורכבת מאיזון דינמי בין שלושה כוחות: תשוקה/שנאה (העם), אי-ודאות/מזל (הצבא), ותבונה/מדיניות (הממשלה).</li>
+                                <li><strong>חיכוך (Friction):</strong> מה שמבדיל בין מלחמה "על הנייר" למלחמה במציאות. סכנה, מאמץ פיזי, מידע שגוי ותקלות הופכים את הפעולה הפשוטה ביותר לקשה מאוד.</li>
+                                <li><strong>מרכז כובד (Center of Gravity):</strong> מקור העוצמה של האויב (צבא, עיר בירה, מנהיג, דעת קהל) שבו יש לרכז את המאמץ.</li>
+                            </ul>
+                        </li>
+                        <li><strong>סון דזו (Sun Tzu) - גישה משלימה:</strong>
+                            <ul>
+                                <li>האידיאל הוא לנצח ללא קרב ("To subdue the enemy without fighting is the acme of skill").</li>
+                                <li>דגש על הונאה, מודיעין, והכרת האויב והעצמי ("Know the enemy and know yourself").</li>
+                                <li>העדפה לפגיעה באסטרטגיה של האויב ובבריתות שלו לפני פגיעה פיזית בצבאו.</li>
+                            </ul>
+                        </li>
+                    </ul>
+
+                    <h3>3. העמקות בנושאים המרכזיים</h3>
+                    <ul>
+                        <li><strong>השוואה בין קלאוזביץ לסון דזו:</strong> קלאוזביץ סקפטי לגבי מודיעין (רואה בו דבר לא אמין), בעוד סון דזו רואה במודיעין מפתח לניצחון. קלאוזביץ מתמקד בקרב ובהשמדת כוח האויב כאמצעי מרכזי, בעוד סון דזו רואה בקרב מוצא אחרון ומעדיף מניפולציה פסיכולוגית.</li>
+                        <li><strong>מלחמה מוגבלת מול בלתי מוגבלת:</strong> מהנקן מדגיש את ההבחנה של קלאוזביץ בין מלחמה שמטרתה "להפיל את האויב" (Unlimited/Absolute aim) לבין מלחמה שמטרתה השג גבול או נכס (Limited aim). במלחמת המפרץ (1991) המטרה הייתה מוגבלת (שחרור כווית), בעוד ב-2003 המטרה הייתה החלפת משטר (בלתי מוגבלת), מה שהוביל למחויבות שונה לחלוטין.</li>
+                        <li><strong>הוויכוח על רלוונטיות התיאוריה:</strong> מהנקן דוחה את טענתם של חסידי ה-RMA (Revolution in Military Affairs) שהטכנולוגיה (מידע מושלם, נשק מדויק) ביטלה את "ערפל הקרב" ואת ה"חיכוך". הוא טוען שמלחמה היא אינטראקציה בין שני צדדים חיים, ולכן אי-ודאות היא אינהרנטית, וטכנולוגיה לא משנה את <em>טבע</em> המלחמה אלא רק את <em>אופייה</em>.</li>
+                    </ul>
+                </div>
+            </details></div></div>
+
+            <!-- Doc 4 -->
+            <div class="edit-wrapper"><div class="wrapper-toolbar" contenteditable="false"><div class="w-btn" onclick="moveBlock(this,-1)">▲</div><div class="w-btn" onclick="moveBlock(this,1)">▼</div><div class="w-btn term" onmousedown="event.preventDefault();termFromRow(this)"><i class="fas fa-book"></i></div><div class="w-btn del" onclick="deleteBlock(this)">✖</div></div><div class="editable-content" contenteditable="false"><details open="">
+                <summary>4. The Practice of Strategy (Gray &amp; Johnson)</summary>
+                <div class="acc-body content-zone">
+                    <div class="highlight hl-external">
+                        <h4>1. רקע על הכותב והמסמך</h4>
+                        <div class="editable-content" contenteditable="false">
+                            <p><strong>קולין ס. גריי (Colin S. Gray)</strong> ו-<strong>ג'יני ל. ג'ונסון (Jeannie L. Johnson)</strong> דנים בפער שבין התיאוריה לבין הפרקטיקה הקשה של האסטרטגיה. הם מתארים את האתגרים העומדים בפני האסטרטג "בשטח".</p>
+                        </div>
+                    </div>
+
+                    <h3>2. נקודות ופואנטות עיקריות (מורחב)</h3>
+                    <ul>
+                        <li><strong>הגשר האסטרטגי:</strong> התפקיד המרכזי של האסטרטג הוא לגשר בין הפוליטיקה (מטרות) לבין הצבא (אמצעים). לעיתים קרובות יש נתק: פוליטיקאים מחליטים על מדיניות ללא הבנת היכולת הצבאית, או שצבאות פועלים ללא הכוונה מדינית ברורה.</li>
+                        <li><strong>23 הממדים של האסטרטגיה (פירוט מורחב):</strong>
+                            <ul>
+                                <li><strong>אנשים ופוליטיקה:</strong> בני אדם, חברה, תרבות, פוליטיקה, אתיקה. (למשל: הבנת התרבות של היריב חיונית להצלחה בלוחמה נגד התקוממות).</li>
+                                <li><strong>הכנה למלחמה:</strong> כלכלה, לוגיסטיקה, ארגון, מנהל צבאי, מודיעין, דוקטרינה, טכנולוגיה. (לוגיסטיקה וכלכלה קובעות את גבולות האפשרי).</li>
+                                <li><strong>מלחמה עצמה:</strong> מבצעים צבאיים, פיקוד, גיאוגרפיה, חיכוך/מזל, יריב, זמן. (זמן הוא משאב אסטרטגי קריטי, ולעיתים קרובות פועל לטובת הצד החלש במלחמות ממושכות).</li>
+                            </ul>
+                        </li>
+                        <li><strong>הקאנון הקלאסי:</strong> המחברים מזהים 8 תיאורטיקנים שהם "קריאת חובה": קלאוזביץ, סון דזו, תוקידידס, ז'ומיני (Jomini), לידל הארט, ויילי (Wylie), לוטוואק (Luttwak), וברודי (Brodie).</li>
+                    </ul>
+
+                    <h3>3. העמקות בנושאים המרכזיים</h3>
+                    <ul>
+                        <li><strong>אתנוצנטריות ו"נרטיבים אסטרטגיים":</strong> הלימודים האסטרטגיים נשלטים על ידי ארה"ב והמערב. זה יוצר "עיוורון תרבותי". המחברים מביאים דוגמאות לנרטיבים שונים:
+                            <ul>
+                                <li><strong>רוסיה:</strong> דגש על גיאוגרפיה, עומק אסטרטגי, ושימוש בטכנולוגיה כ"מכפיל כוח" למסה ולא כתחליף לה.</li>
+                                <li><strong>אפגניסטן:</strong> מבנה שבטי, סלידה מריכוזיות, ולחימה כאורח חיים ולא כאמצעי להכרעה מהירה.</li>
+                                <li><strong>איראן (שיעה):</strong> תפיסה של סבל והקרבה כערך, ניצחון אינו בהכרח פיזי אלא עמידה בלחץ.</li>
+                            </ul>
+                        </li>
+                        <li><strong>האסטרטג כהיסטוריון:</strong> אסטרטג ללא ידע היסטורי הוא "יתום" מבחינה אינטלקטואלית. הוא יראה כל אירוע כייחודי וחסר תקדים, ויפול קורבן לרעיונות אופנתיים ושטחיים ("דור רביעי של לוחמה", "מבצעים מבוססי אפקטים"). ההיסטוריה מלמדת שיש דפוסים חוזרים.</li>
+                        <li><strong>הערכה מחדש (Reassessment):</strong> אסטרטג טוב חייב לשאול כל הזמן: "האם האסטרטגיה הנוכחית עובדת?", "מהן האלטרנטיבות?", "האם העורף שלנו חזק מספיק?", "מה פספסנו?". ספקנות היא תכונה קריטית.</li>
+                    </ul>
+                </div>
+            </details></div></div>
+
+            <!-- Doc 5 -->
+            <div class="edit-wrapper"><div class="wrapper-toolbar" contenteditable="false"><div class="w-btn" onclick="moveBlock(this,-1)">▲</div><div class="w-btn" onclick="moveBlock(this,1)">▼</div><div class="w-btn term" onmousedown="event.preventDefault();termFromRow(this)"><i class="fas fa-book"></i></div><div class="w-btn del" onclick="deleteBlock(this)">✖</div></div><div class="editable-content" contenteditable="false"><details open="">
+                <summary>5. Law, Politics, and the Use of Force (Morris)</summary>
+                <div class="acc-body content-zone">
+                    <div class="highlight hl-external">
+                        <h4>1. רקע על הכותב והמסמך</h4>
+                        <div class="editable-content" contenteditable="false">
+                            <p><strong>ג'סטין מוריס (Justin Morris)</strong> דן במערכת היחסים המורכבת בין המשפט הבינלאומי לבין השימוש בכוח. הוא יוצא נגד התפיסה הצינית שהחוק הוא "אות מתה" בזמן מלחמה.</p>
+                        </div>
+                    </div>
+
+                    <h3>2. נקודות ופואנטות עיקריות (מורחב)</h3>
+                    <ul>
+                        <li><strong>למה מדינות מצייתות לחוק?</strong>
+                            <ul>
+                                <li><strong>כפייה (Coercion):</strong> פחד מסנקציות או כוח (נדיר יחסית במשפט בינלאומי).</li>
+                                <li><strong>אינטרס עצמי (Self-interest):</strong> רצון לשמור על מוניטין, ציפייה להדדיות (Reciprocity), רצון ביציבות וסדר עולמי שמשרת את המדינה.</li>
+                                <li><strong>לגיטימיות (Legitimacy):</strong> תפיסה פנימית שהחוק הוא צודק ונכון, ושהציות לו הוא חלק מזהות המדינה ("מדינת חוק").</li>
+                            </ul>
+                        </li>
+                        <li><strong>הבחנה בין Jus ad Bellum ל-Jus in Bello:</strong>
+                            <ul>
+                                <li><strong>Jus ad Bellum (הזכות למלחמה):</strong> מתי מותר לצאת למלחמה? מבוסס על סעיף 2(4) למגילת האו"ם האוסר שימוש בכוח, וסעיף 51 המתיר הגנה עצמית. חריג נוסף הוא אישור מועצת הביטחון (פרק 7).</li>
+                                <li><strong>Jus in Bello (דיני המלחמה):</strong> איך נלחמים? הבחנה בין לוחמים לאזרחים, איסור על נשק הגורם סבל מיותר. מבוסס על אמנות ז'נבה (הגנה על קורבנות) ואמנות האג (אמצעי לחימה).</li>
+                            </ul>
+                        </li>
+                    </ul>
+
+                    <h3>3. העמקות בנושאים המרכזיים</h3>
+                    <ul>
+                        <li><strong>האתגר של "המלחמה בטרור":</strong> פיגועי ה-11 בספטמבר אתגרו את ה-Jus ad Bellum. ארה"ב טענה לזכות ל"מכת מנע" (Pre-emptive) ואף "מלחמה מונעת" (Preventive) נגד איומים עתידיים רחוקים (דוקטרינת בוש). מוריס טוען שרוב העולם דחה את הפרשנות המרחיבה הזו ב-2003 (עיראק), מחשש שזה יערער את הסדר העולמי.</li>
+                        <li><strong>בית הדין הפלילי הבינלאומי (ICC):</strong> הקמת ה-ICC ב-2002 מסמנת שינוי דרמטי – המעבר מאכיפה מדינתית לאחריות אישית של מנהיגים וקצינים על פשעי מלחמה. זה מחזק את ה-Jus in Bello אך גם יוצר מתח פוליטי (ארה"ב מתנגדת ל-ICC).</li>
+                        <li><strong>החשיבות הפוליטית של החוק:</strong> גם כשמדינות מפרות חוק, הן משלמות מחיר פוליטי ("Soft Power"). לדוגמה, הטיפול בעצירים בגואנטנמו פגע קשות במוניטין של ארה"ב וביכולתה לגייס קואליציות. החוק הוא "שפה" בינלאומית שדרכה מדינות מצדיקות או תוקפות פעולות.</li>
+                    </ul>
+                </div>
+            </details></div></div>
+
+            <!-- Doc 6 -->
+            <div class="edit-wrapper"><div class="wrapper-toolbar" contenteditable="false"><div class="w-btn" onclick="moveBlock(this,-1)">▲</div><div class="w-btn" onclick="moveBlock(this,1)">▼</div><div class="w-btn term" onmousedown="event.preventDefault();termFromRow(this)"><i class="fas fa-book"></i></div><div class="w-btn del" onclick="deleteBlock(this)">✖</div></div><div class="editable-content" contenteditable="false"><details>
+                <summary>6. Schools for Strategy: Teaching Strategy for 21st Century Conflict (Gray)</summary>
+                <div class="acc-body content-zone">
+                    <div class="highlight hl-external">
+                        <h4>1. רקע על הכותב והמסמך</h4>
+                        <div class="editable-content" contenteditable="false">
+                            <p>מונוגרף של <strong>קולין ס. גריי (Colin S. Gray)</strong>, שנכתב עבור המכון למחקרים אסטרטגיים של צבא ארה"ב (SSI) ב-2009. המסמך הוא מניפסט חינוכי: איך מכשירים את הדור הבא של אסטרטגים?</p>
+                        </div>
+                    </div>
+
+                    <h3>2. נקודות ופואנטות עיקריות (מורחב)</h3>
+                    <ul>
+                        <li><strong>כישרון מול גאונות:</strong> גאונות אסטרטגית (כמו נפוליאון) היא תכונה מולדת ונדירה, המלווה לעיתים קרובות באגו בעייתי. אי אפשר ללמד גאונות. לעומת זאת, "כישרון אסטרטגי" (Talent) קיים אצל רבים וניתן לפיתוח ושיפור באמצעות חינוך. מדינה צריכה מסה קריטית של אסטרטגים מוכשרים ("Good Enough") ולא יכולה להסתמך רק על גאונים.</li>
+                        <li><strong>הגדרת האסטרטג:</strong> אסטרטג הוא לא רק מי שמתכנן תוכניות, אלא מי שמסוגל לבצע אינטגרציה בין מטרות (Ends), דרכים (Ways) ואמצעים (Means) ברמה הגבוהה, ולהמיר הצלחה צבאית להישג פוליטי.</li>
+                        <li><strong>החשיבות של חינוך רחב:</strong> אסטרטג חייב להיות בעל השכלה ליברלית רחבה (היסטוריה, פילוסופיה, מדעי החברה) כדי שיוכל לתקשר עם הדרג המדיני ולהבין את ההקשר הרחב של המלחמה.</li>
+                    </ul>
+
+                    <h3>3. העמקות בנושאים המרכזיים</h3>
+                    <ul>
+                        <li><strong>הסכנה שבלימוד "אקטואליה" (Current Affairs):</strong> גריי מזהיר מפני בתי ספר צבאיים שמתמקדים רק בבעיות העכשוויות (כמו COIN באפגניסטן בזמנו). זה יוצר אסטרטגים שמוכנים רק למלחמה האחרונה. לימוד הקלאסיקות (תוקידידס, קלאוזביץ) נותן כלים להבין <em>כל</em> מלחמה, כי הטבע הבסיסי של המלחמה לא משתנה.</li>
+                        <li><strong>ספקנות (Skepticism) ככלי עבודה:</strong> אסטרטג טוב צריך להיות ספקן (אך לא ציניקן). הוא צריך לפקפק ב"פתרונות קסם", במודיעין, ובתוכניות שנראות טובות מדי. הוא צריך לשאול "מה יכול להשתבש?" ולהבין שתוכניות תמיד נכשלות במפגש עם המציאות והאויב.</li>
+                        <li><strong>המרת המטבע (Currency Conversion):</strong> האתגר הקשה ביותר של האסטרטג הוא "להמיר" מטבע צבאי (ניצחון בקרב, כיבוש שטח) למטבע פוליטי (הסכם שלום, שינוי התנהגות האויב). טקטיקנים מעולים נכשלים לעיתים קרובות באסטרטגיה כי הם לא מבינים שהניצחון הצבאי הוא רק אמצעי, ולא המטרה.</li>
+                    </ul>
+                </div>
+            </details></div></div>
+        </div>
+
+        <div id="qa" class="tab-content"><div class="card"><h3>שאלות ודיון</h3><div id="qa-body" class="content-zone"></div></div></div>
+
+        <div id="glossary" class="tab-content">
+            <div class="card"><h3>מונחים והגדרות</h3><ol class="glossary-list content-zone" id="glossary-list"></ol></div>
+            <div class="card"><h3>מקורות חיצוניים</h3><ul id="sources-list" class="content-zone"></ul></div>
+        </div>
+
+        <div id="tasks" class="tab-content"><div class="card hl-fail"><h3>מטלות</h3><div id="tasks-body" class="content-zone"></div></div></div>
+    </div>
+
+    <div class="bottom-nav">
+        <button class="nav-item active" onclick="switchTab('overview')"><i class="fas fa-home"></i>סקירה</button>
+        <button class="nav-item" onclick="switchTab('content')"><i class="fas fa-layer-group"></i>תוכן</button>
+        <button class="nav-item" onclick="switchTab('qa')"><i class="fas fa-comments"></i>שאלות</button>
+        <button class="nav-item" onclick="switchTab('glossary')"><i class="fas fa-book"></i>מונחים</button>
+        <button class="nav-item" onclick="switchTab('tasks')"><i class="fas fa-tasks"></i>מטלות</button>
+    </div>
+
+    <button class="fab-btn" onclick="openEditor()"><i class="fas fa-plus"></i></button>
+
+    <div class="editor-overlay" id="editorModal" onclick="closeEditor()">
+        <div class="editor-box" onclick="event.stopPropagation()">
+            <h3 style="text-align:center;border:none;margin-bottom:10px;">הוספת תוכן</h3>
+            <div class="type-scroll">
+                <button class="type-btn btn-text selected" onclick="setType(this, 'text')">טקסט</button>
+                <button class="type-btn btn-acc" onclick="setType(this, 'accordion')"><i class="fas fa-list"></i> נושא</button>
+                <button class="type-btn btn-ext" onclick="setType(this, 'external')"><i class="fas fa-book-open"></i> הרחבה</button>
+                <button class="type-btn btn-ctx" onclick="setType(this, 'context')"><i class="fas fa-link"></i> הקשר</button>
+                <button class="type-btn btn-ex" onclick="setType(this, 'example')"><i class="fas fa-lightbulb"></i> דוגמה</button>
+                <button class="type-btn btn-per" onclick="setType(this, 'personal')"><i class="fas fa-pen-fancy"></i> הערה</button>
+                <button class="type-btn btn-task" onclick="setType(this, 'task')"><i class="fas fa-tasks"></i> מטלה</button>
+            </div>
+            <input type="text" id="editorTitleInput" placeholder="כותרת..." style="display:none;">
+
+            <div class="editor-toolbar">
+                <button class="tb-btn" onmousedown="event.preventDefault(); execCmd('bold')"><b>B</b></button>
+                <button class="tb-btn" onmousedown="event.preventDefault(); execCmd('italic')"><i>I</i></button>
+                <button class="tb-btn" onmousedown="event.preventDefault(); execCmd('underline')"><u>U</u></button>
+                <button class="tb-btn" onmousedown="event.preventDefault(); execCmd('insertOrderedList')"><i class="fas fa-list-ol"></i></button>
+                <button class="tb-btn" onmousedown="event.preventDefault(); execCmd('insertUnorderedList')"><i class="fas fa-list-ul"></i></button>
+                <div style="width:1px;background:#ccc;margin:0 5px;"></div>
+                <div class="palette-row">
+                    <div class="color-swatch" style="background:#000000" onmousedown="event.preventDefault(); execCmd('foreColor','#000000')"></div>
+                    <div class="color-swatch" style="background:#d32f2f" onmousedown="event.preventDefault(); execCmd('foreColor','#d32f2f')"></div>
+                    <div class="color-swatch" style="background:#c2185b" onmousedown="event.preventDefault(); execCmd('foreColor','#c2185b')"></div>
+                    <div class="color-swatch" style="background:#7b1fa2" onmousedown="event.preventDefault(); execCmd('foreColor','#7b1fa2')"></div>
+                    <div class="color-swatch" style="background:#303f9f" onmousedown="event.preventDefault(); execCmd('foreColor','#303f9f')"></div>
+                    <div class="color-swatch" style="background:#0288d1" onmousedown="event.preventDefault(); execCmd('foreColor','#0288d1')"></div>
+                    <div class="color-swatch" style="background:#0097a7" onmousedown="event.preventDefault(); execCmd('foreColor','#0097a7')"></div>
+                    <div class="color-swatch" style="background:#388e3c" onmousedown="event.preventDefault(); execCmd('foreColor','#388e3c')"></div>
+                    <div class="color-swatch" style="background:#f57c00" onmousedown="event.preventDefault(); execCmd('foreColor','#f57c00')"></div>
+                    <div class="color-swatch" style="background:linear-gradient(45deg,red,blue)" onclick="document.getElementById('cp').click()"></div>
+                    <input type="color" id="cp" onchange="execCmd('foreColor', this.value)" style="visibility:hidden;width:0;">
+                </div>
+                <div style="width:1px;background:#ccc;margin:0 5px;"></div>
+                <button class="tb-btn" onmousedown="event.preventDefault(); execCmd('fontSize', '2')">T</button>
+                <button class="tb-btn" onmousedown="event.preventDefault(); execCmd('fontSize', '3')">T</button>
+                <button class="tb-btn" onmousedown="event.preventDefault(); execCmd('fontSize', '5')">T</button>
+                <div style="width:1px;background:#ccc;margin:0 5px;"></div>
+                <button class="tb-btn" onmousedown="event.preventDefault(); createTermFromEditor()" title="צור מונח" style="color:var(--primary);"><i class="fas fa-book-open"></i></button>
+            </div>
+            <div id="richEditor" class="rich-editor" contenteditable="false"></div>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeEditor()">ביטול</button>
+                <button class="btn-save" onclick="startPlacement()">בחר מיקום</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isEditMode=false, contentType='text', pendingHTML='', isDirty=false;
+        window.onbeforeunload = function() { if (isDirty) return "שינויים לא נשמרו"; };
+        function markDirty() { isDirty = true; }
+
+        window.initMetaData = function() {
+            const title = document.querySelector("meta[name='lesson-title']").content;
+            const teacher = document.querySelector("meta[name='lesson-teacher']").content;
+            const date = document.querySelector("meta[name='lesson-date']").content;
+            const subEl = document.getElementById('meta-subject');
+            const teachEl = document.getElementById('meta-value-teacher');
+            const dateEl = document.getElementById('meta-value-date');
+            if(!subEl.innerText) subEl.innerText = title;
+            if(!teachEl.innerText) teachEl.innerText = teacher;
+            if(!dateEl.value) dateEl.value = date;
+            updateHeader();
+            subEl.addEventListener('input', () => { markDirty(); updateHeader(); document.querySelector("meta[name='lesson-title']").setAttribute("content", subEl.innerText); });
+            teachEl.addEventListener('input', () => { markDirty(); document.querySelector("meta[name='lesson-teacher']").setAttribute("content", teachEl.innerText); });
+            dateEl.addEventListener('change', () => { markDirty(); document.querySelector("meta[name='lesson-date']").setAttribute("content", dateEl.value); });
+            document.getElementById('glossary-list').addEventListener('input', function(e) {
+                markDirty(); const li = e.target.closest('li');
+                if(li && li.hasAttribute('data-term-id')) {
+                    const tid = li.getAttribute('data-term-id');
+                    const parts = li.innerText.split(':');
+                    if(parts.length>1) {
+                         const newDef = parts.slice(1).join(':').trim();
+                         document.querySelectorAll(`.term[data-term-id="${tid}"]`).forEach(t => t.setAttribute('data-def', newDef));
+                    }
+                }
+            });
+        };
+
+        function updateHeader() {
+            const val = document.getElementById('meta-subject').innerText;
+            document.getElementById('header-title-text').innerText = val || 'סיכום שיעור';
+            document.title = val || 'סיכום שיעור';
+        }
+
+        function toggleSearch() {
+            const el = document.getElementById('searchContainer');
+            el.classList.toggle('active');
+            if(el.classList.contains('active')) {
+                document.getElementById('pageSearch').focus();
+                document.querySelectorAll('mark.found-mark').forEach(m => {
+                    const p = m.parentNode; parent.replaceChild(document.createTextNode(m.innerText), m); parent.normalize();
+                });
+            }
+        }
+
+        function handleSmartSearch(e) {
+            if(e.key !== 'Enter') return;
+            const term = document.getElementById('pageSearch').value.trim();
+            if(!term) return;
+            // Basic highlight removal
+            // Then find and scroll
+            const walker = document.createTreeWalker(document.querySelector('.main-wrap'), NodeFilter.SHOW_TEXT, null, false);
+            let node;
+            while(node = walker.nextNode()) {
+                if(node.parentElement.tagName === 'SCRIPT' || node.parentElement.tagName === 'STYLE') continue;
+                if(node.nodeValue.includes(term)) {
+                    let det = node.parentElement.closest('details');
+                    while(det) { det.open = true; det = det.parentElement.closest('details'); }
+                    const tab = node.parentElement.closest('.tab-content');
+                    if(tab) switchTab(tab.id);
+                    
+                    const range = document.createRange();
+                    const index = node.nodeValue.indexOf(term);
+                    range.setStart(node, index);
+                    range.setEnd(node, index + term.length);
+                    const mark = document.createElement('mark');
+                    mark.className = 'found-mark';
+                    range.surroundContents(mark);
+                    mark.scrollIntoView({behavior: 'smooth', block: 'center'});
+                    return;
+                }
+            }
+            alert('לא נמצא: ' + term);
+        }
+
+        function switchTab(id, btn) {
+            document.querySelectorAll('.tab-content, .tab-link, .nav-item').forEach(e=>e.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            const deskBtn = document.querySelector(`.tab-link[onclick*="'${id}'"]`);
+            if(deskBtn) deskBtn.classList.add('active');
+            const mobBtn = document.querySelector(`.nav-item[onclick*="'${id}'"]`);
+            if(mobBtn) mobBtn.classList.add('active');
+        }
+        function navTo(id, btn) { switchTab(id, btn); }
+
+        function addTermToTab(text, def, id) {
+            const list = document.getElementById('glossary-list');
+            const li = document.createElement('li');
+            li.setAttribute('data-term-id', id);
+            const content = `<strong>${text}:</strong> ${def}`;
+            if(isEditMode) li.appendChild(createWrapper(content)); else li.innerHTML = content;
+            list.appendChild(li); markDirty();
+        }
+        window.createTerm = function() {
+            const sel = window.getSelection();
+            if (!sel.rangeCount || !sel.toString().trim()) return alert('סמן מילה');
+            const text = sel.toString();
+            const def = prompt("הגדרה:"); 
+            if (def) { 
+                const id='tid_'+Math.floor(Math.random()*10000);
+                document.execCommand('insertHTML',false,`<span class="term" data-def="${def}" data-term-id="${id}">${text}</span>`);
+                addTermToTab(text,def,id);
+            }
+        }
+        window.createTermFromEditor = function() { window.createTerm(); }
+
+        function openEditor(){ const ed=document.getElementById('richEditor'); ed.innerHTML=''; document.getElementById('editorTitleInput').value=''; document.getElementById('editorModal').style.display='flex'; ed.setAttribute('contenteditable','true'); setTimeout(()=>ed.focus(),100); }
+        function closeEditor(){document.getElementById('editorModal').style.display='none';}
+        function execCmd(c,v=null){document.execCommand(c,false,v);}
+
+        function setType(btn,type){
+            document.querySelectorAll('.type-btn').forEach(b=>b.classList.remove('selected')); btn.classList.add('selected'); contentType=type;
+            const tInp=document.getElementById('editorTitleInput'); tInp.style.display=(type!=='text')?'block':'none';
+            tInp.placeholder=(type==='accordion')?'כותרת נושא...':(type==='context')?'כותרת ההקשר...':'כותרת...';
+        }
+
+        function startPlacement(){
+            const html=document.getElementById('richEditor').innerHTML; const title=document.getElementById('editorTitleInput').value;
+            if(!html&&contentType!=='accordion')return alert('חסר תוכן');
+            let inner='';
+            if(contentType==='accordion') inner=`<details open><summary>${title||'נושא'}</summary><div class="acc-body content-zone">${html}</div></details>`;
+            else {
+                if(contentType==='text') inner=`<p>${html}</p>`;
+                else {
+                    let cls='',icon='';
+                    if(contentType==='external'){cls='hl-external'; icon='fa-book-open';}
+                    else if(contentType==='example'){cls='hl-example'; icon='fa-lightbulb';}
+                    else if(contentType==='personal'){cls='hl-success'; icon='fa-pen-fancy';}
+                    else if(contentType==='task'){cls='hl-fail'; icon='fa-tasks';}
+                    else if(contentType==='context'){cls='hl-context'; icon='fa-link';} /* Context */
+                    inner=`<div class="highlight ${cls}"><h4><i class="fas ${icon}"></i> ${title||(contentType==='context'?'הקשר':'הרחבה')}</h4><div class="editable-content">${html}</div></div>`;
+                }
+            }
+            pendingHTML=inner;
+            document.getElementById('editorModal').style.display='none';
+            document.body.classList.add('placing-mode');
+            const t=document.createElement('div'); t.innerText="לחץ למקם"; t.style.cssText="position:fixed;top:80px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px;border-radius:20px;z-index:4000;"; document.body.appendChild(t); setTimeout(()=>t.remove(),3000);
+            document.addEventListener('click',placeHandler,true);
+        }
+        function placeHandler(e){
+            e.preventDefault();e.stopPropagation(); markDirty();
+            let target=e.target.closest('.edit-wrapper,details,li,p,.highlight');
+            let container=e.target.closest('.content-zone,.acc-body');
+            let node=document.createElement('div'); node.innerHTML=pendingHTML; let newEl=node.firstElementChild;
+            if(isEditMode && contentType!=='accordion') newEl=createWrapper(newEl);
+            if(target&&target.parentElement.closest('.content-zone,.acc-body')) target.insertAdjacentElement('afterend',newEl);
+            else if(container) container.appendChild(newEl);
+            else document.getElementById('content').appendChild(newEl);
+            document.body.classList.remove('placing-mode');
+            document.removeEventListener('click',placeHandler,true);
+            if(isEditMode){toggleEditMode();toggleEditMode();}
+        }
+
+        function toggleEditMode(){
+            isEditMode=!isEditMode; const btn=document.getElementById('editToggleBtn');
+            if(isEditMode){
+                document.body.classList.add('editing-mode'); btn.classList.add('active');
+                document.getElementById('meta-subject').setAttribute('contenteditable','true');
+                document.getElementById('meta-value-teacher').setAttribute('contenteditable','true');
+                document.getElementById('meta-value-date').removeAttribute('disabled');
+                document.querySelectorAll('.content-zone, .acc-body').forEach(z=>wrapDeep(z));
+                document.querySelectorAll('.editable-content').forEach(e=>{e.setAttribute('contenteditable','true');e.addEventListener('input',markDirty);});
+            } else {
+                document.body.classList.remove('editing-mode'); btn.classList.remove('active');
+                document.querySelectorAll('[contenteditable]').forEach(e=>e.setAttribute('contenteditable','false'));
+                document.getElementById('meta-value-date').setAttribute('disabled','true');
+            }
+        }
+        function wrapDeep(con){
+            Array.from(con.children).forEach(c=>{
+                if(c.classList.contains('highlight')){const i=c.querySelector('div:not(.wrapper-toolbar)');if(i)wrapDeep(i);}
+                if(c.classList.contains('edit-wrapper')||c.tagName==='BR'||c.tagName==='SUMMARY')return;
+                if(con.tagName==='OL'||con.tagName==='UL'){const w=createWrapper(c.innerHTML);c.innerHTML='';c.appendChild(w);}
+                else{const w=createWrapper(c.cloneNode(true));con.replaceChild(w,c);}
+            });
+        }
+        function createWrapper(inner){
+            const w=document.createElement('div');w.className='edit-wrapper';
+            const ctr=document.createElement('div');ctr.className='wrapper-toolbar';ctr.contentEditable="false";
+            ctr.innerHTML=`<div class="w-btn" onclick="moveBlock(this,-1)">▲</div><div class="w-btn" onclick="moveBlock(this,1)">▼</div><div class="w-btn term" onmousedown="event.preventDefault();termFromRow(this)"><i class="fas fa-book"></i></div><div class="w-btn del" onclick="deleteBlock(this)">✖</div>`;
+            const d=document.createElement('div');d.className='editable-content';d.setAttribute('contenteditable','true');d.addEventListener('input',markDirty);
+            if(typeof inner==='string')d.innerHTML=inner;else d.appendChild(inner);
+            w.appendChild(ctr);w.appendChild(d);return w;
+        }
+        window.moveBlock=function(b,d){let k=b.closest('.edit-wrapper');if(k.parentElement.tagName==='LI')k=k.parentElement;markDirty();if(d===-1&&k.previousElementSibling)k.parentNode.insertBefore(k,k.previousElementSibling);if(d===1&&k.nextElementSibling)k.parentNode.insertBefore(k.nextElementSibling,k);};
+        window.deleteBlock=function(b){if(confirm('למחוק?')){markDirty();let k=b.closest('.edit-wrapper');if(k.parentElement.tagName==='LI')k.parentElement.remove();else k.remove();}};
+        window.termFromRow=function(b){b.closest('.edit-wrapper').querySelector('.editable-content').focus();window.createTerm();};
+        document.getElementById('theme-toggle').addEventListener('click', ()=>document.body.classList.toggle('dark-mode'));
+        function downloadSource(){if(isEditMode)toggleEditMode();isDirty=false;const blob=new Blob([document.documentElement.outerHTML],{type:'text/html'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(document.title||'lesson')+'.html';a.click();}
+
+        window.onload = function() {
+            window.initMetaData();
+            // Force content display if something stuck
+            document.body.style.display = 'block';
+            // Ensure tabs work
+            switchTab('overview');
+        };
+    </script>
+
+</body></html>

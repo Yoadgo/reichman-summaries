@@ -1,0 +1,1470 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { 
+  Mic, Send, Volume2, Award, BookOpen, BarChart2, Star, RefreshCw, 
+  ChevronLeft, User, MessageCircle, Layers, Smile, Briefcase, Globe, 
+  Heart, Music, Coffee, GraduationCap, MapPin, Camera, Gamepad2, 
+  PlusCircle, Brain, Target, Sparkles, TrendingUp, History, CheckCircle2, 
+  AlertCircle, X, ChevronRight, Plus, HelpCircle, Activity, Zap, Clock, 
+  Layout, Settings, ThumbsUp, PenTool, Headphones, Lightbulb, Users, FileText, ClipboardList, Glasses, Palette, UserCircle
+} from 'lucide-react';
+
+/**
+ * MOCK DATABASE GENERATOR (EXPANDED TO ~120 TOPICS)
+ */
+const generateTopics = () => {
+  // --- ELEMENTARY SCHOOL (40 Topics) ---
+  const elementary = [
+    // Original
+    { title: 'המשפחה שלי', titleEn: 'My Family', icon: <User />, tags: ['basic', 'family'] },
+    { title: 'צבעים וחיות', titleEn: 'Colors & Animals', icon: <Smile />, tags: ['vocab', 'fun'] },
+    { title: 'בבית הספר', titleEn: 'At School', icon: <BookOpen />, tags: ['school', 'daily'] },
+    { title: 'ארוחת הבוקר שלי', titleEn: 'My Breakfast', icon: <Coffee />, tags: ['food', 'daily'] },
+    { title: 'הצעצוע האהוב עלי', titleEn: 'My Favorite Toy', icon: <Gamepad2 />, tags: ['hobbies', 'fun'] },
+    { title: 'החדר שלי', titleEn: 'My Room', icon: <Layers />, tags: ['home', 'vocab'] },
+    { title: 'בגן המשחקים', titleEn: 'At the Playground', icon: <Smile />, tags: ['outdoors', 'verbs'] },
+    { title: 'ימי השבוע', titleEn: 'Days of the Week', icon: <CalendarIcon />, tags: ['time', 'basic'] },
+    { title: 'בגדים שאני לובש', titleEn: 'Clothes I Wear', icon: <User />, tags: ['clothing', 'vocab'] },
+    { title: 'מזג האוויר היום', titleEn: 'The Weather Today', icon: <CloudIcon />, tags: ['nature', 'daily'] },
+    { title: 'חיות מחמד', titleEn: 'Pets', icon: <Heart />, tags: ['animals', 'love'] },
+    { title: 'יום הולדת', titleEn: 'Birthday Party', icon: <Award />, tags: ['celebration', 'fun'] },
+    { title: 'מספרים וספירה', titleEn: 'Numbers & Counting', icon: <BarChart2 />, tags: ['math', 'basic'] },
+    { title: 'פירות וירקות', titleEn: 'Fruits & Vegetables', icon: <Coffee />, tags: ['food', 'health'] },
+    { title: 'הגוף שלי', titleEn: 'My Body', icon: <User />, tags: ['health', 'vocab'] },
+    { title: 'בחוף הים', titleEn: 'At the Beach', icon: <MapPin />, tags: ['summer', 'fun'] },
+    { title: 'גיבורי על', titleEn: 'Superheroes', icon: <Star />, tags: ['imagination', 'fun'] },
+    { title: 'לפני השינה', titleEn: 'Bedtime Routine', icon: <MoonIcon />, tags: ['daily', 'home'] },
+    // New Additions (+22)
+    { title: 'החג האהוב עלי', titleEn: 'My Favorite Holiday', icon: <Star />, tags: ['culture', 'fun'] },
+    { title: 'טיול בפארק', titleEn: 'Walk in the Park', icon: <MapPin />, tags: ['nature', 'verbs'] },
+    { title: 'איך אני מרגיש?', titleEn: 'How do I feel?', icon: <Heart />, tags: ['emotions', 'basic'] },
+    { title: 'כלי תחבורה', titleEn: 'Transportation', icon: <Layers />, tags: ['city', 'vocab'] },
+    { title: 'הבית שלי', titleEn: 'My House', icon: <User />, tags: ['home', 'vocab'] },
+    { title: 'עונות השנה', titleEn: 'Seasons', icon: <CloudIcon />, tags: ['nature', 'time'] },
+    { title: 'צורות הנדסיות', titleEn: 'Shapes', icon: <Layers />, tags: ['math', 'vocab'] },
+    { title: 'מה יש במקרר?', titleEn: 'In the Fridge', icon: <Coffee />, tags: ['food', 'home'] },
+    { title: 'משחקי כדור', titleEn: 'Ball Games', icon: <Gamepad2 />, tags: ['sports', 'fun'] },
+    { title: 'כלי נגינה', titleEn: 'Musical Instruments', icon: <Music />, tags: ['music', 'art'] },
+    { title: 'מקצועות', titleEn: 'Jobs & Professions', icon: <Briefcase />, tags: ['dream', 'vocab'] },
+    { title: 'בסופרמרקט', titleEn: 'At the Supermarket', icon: <Layers />, tags: ['shopping', 'food'] },
+    { title: 'החבר הכי טוב', titleEn: 'My Best Friend', icon: <User />, tags: ['social', 'love'] },
+    { title: 'שיעור ספורט', titleEn: 'Gym Class', icon: <Activity />, tags: ['school', 'sports'] },
+    { title: 'פיקניק', titleEn: 'Picnic', icon: <MapPin />, tags: ['food', 'outdoors'] },
+    { title: 'בגן חיות', titleEn: 'At the Zoo', icon: <Smile />, tags: ['animals', 'fun'] },
+    { title: 'הסרט הראשון שלי', titleEn: 'My First Movie', icon: <Camera />, tags: ['fun', 'memory'] },
+    { title: 'לצחצח שיניים', titleEn: 'Brushing Teeth', icon: <Smile />, tags: ['daily', 'health'] },
+    { title: 'אצל הרופא', titleEn: 'At the Doctor', icon: <Activity />, tags: ['health', 'roleplay'] },
+    { title: 'מתחת למים', titleEn: 'Under the Water', icon: <Globe />, tags: ['nature', 'imagination'] },
+    { title: 'אני רוצה להיות...', titleEn: 'I want to be...', icon: <Star />, tags: ['dream', 'future'] },
+    { title: 'יום המשפחה', titleEn: 'Family Day', icon: <Heart />, tags: ['family', 'love'] }
+  ].map((t, i) => ({ ...t, id: `elem_${i}`, group: 'elementary', type: i % 4 === 0 ? 'form' : 'chat' }));
+
+  // --- MIDDLE SCHOOL (40 Topics) ---
+  const middle = [
+    // Original
+    { title: 'היכרות ותחביבים', titleEn: 'Intro & Hobbies', icon: <Heart />, tags: ['intro', 'hobbies'] },
+    { title: 'תוכניות לסופ"ש', titleEn: 'Weekend Plans', icon: <Star />, tags: ['future', 'social'] },
+    { title: 'מוזיקה וסרטים', titleEn: 'Music & Movies', icon: <Music />, tags: ['culture', 'opinion'] },
+    { title: 'קניות ובילויים', titleEn: 'Shopping & Fun', icon: <Layers />, tags: ['money', 'social'] },
+    { title: 'החופשה החלומית', titleEn: 'Dream Vacation', icon: <MapPin />, tags: ['travel', 'world'] },
+    { title: 'חברים טובים', titleEn: 'Best Friends', icon: <User />, tags: ['relationships', 'social'] },
+    { title: 'ספורט וכדורגל', titleEn: 'Sports & Soccer', icon: <Award />, tags: ['sports', 'hobbies'] },
+    { title: 'בישול ואוכל', titleEn: 'Cooking & Food', icon: <Coffee />, tags: ['skills', 'food'] },
+    { title: 'טיול שנתי', titleEn: 'School Trip', icon: <MapPin />, tags: ['school', 'memory'] },
+    { title: 'משחקי מחשב', titleEn: 'Video Games', icon: <Gamepad2 />, tags: ['tech', 'fun'] },
+    { title: 'אופנה וסטייל', titleEn: 'Fashion & Style', icon: <Camera />, tags: ['creativity', 'opinion'] },
+    { title: 'התנדבות בקהילה', titleEn: 'Volunteering', icon: <Heart />, tags: ['values', 'society'] },
+    { title: 'סדרות בנטפליקס', titleEn: 'Netflix Shows', icon: <Music />, tags: ['culture', 'current'] },
+    { title: 'תחבורה ציבורית', titleEn: 'Public Transport', icon: <MapPin />, tags: ['city', 'daily'] },
+    { title: 'לימוד שפות', titleEn: 'Learning Languages', icon: <Globe />, tags: ['education', 'skills'] },
+    { title: 'פחדים ואתגרים', titleEn: 'Fears & Challenges', icon: <AlertCircle />, tags: ['emotions', 'deep'] },
+    { title: 'העיר שלי', titleEn: 'My City', icon: <MapPin />, tags: ['home', 'geography'] },
+    { title: 'רשתות חברתיות', titleEn: 'Social Media', icon: <Camera />, tags: ['tech', 'social'] },
+    // New Additions (+22)
+    { title: 'יוטיוברים ומשפיענים', titleEn: 'YouTubers & Influencers', icon: <Camera />, tags: ['tech', 'opinion'] },
+    { title: 'בעיות סביבתיות', titleEn: 'Environmental Issues', icon: <Globe />, tags: ['nature', 'serious'] },
+    { title: 'האפליקציה האהובה עלי', titleEn: 'My Favorite App', icon: <Gamepad2 />, tags: ['tech', 'daily'] },
+    { title: 'להיות מפורסם', titleEn: 'Being Famous', icon: <Star />, tags: ['dream', 'opinion'] },
+    { title: 'עבודות בית', titleEn: 'House Chores', icon: <Layers />, tags: ['home', 'responsibility'] },
+    { title: 'חיים בריאים', titleEn: 'Healthy Lifestyle', icon: <Activity />, tags: ['health', 'food'] },
+    { title: 'ספרים נגד סרטים', titleEn: 'Books vs Movies', icon: <BookOpen />, tags: ['culture', 'debate'] },
+    { title: 'הופעות חיות', titleEn: 'Live Concerts', icon: <Music />, tags: ['fun', 'experience'] },
+    { title: 'המצאות טכנולוגיות', titleEn: 'Tech Inventions', icon: <Zap />, tags: ['tech', 'future'] },
+    { title: 'הגאדג׳ט שלי', titleEn: 'My Gadget', icon: <Gamepad2 />, tags: ['tech', 'daily'] },
+    { title: 'לחץ חברתי', titleEn: 'Peer Pressure', icon: <User />, tags: ['social', 'serious'] },
+    { title: 'דמי כיס', titleEn: 'Pocket Money', icon: <Briefcase />, tags: ['money', 'responsibility'] },
+    { title: 'מחנאות בטבע', titleEn: 'Camping', icon: <MapPin />, tags: ['nature', 'adventure'] },
+    { title: 'מסיבות הפתעה', titleEn: 'Surprise Parties', icon: <Award />, tags: ['social', 'fun'] },
+    { title: 'שקרים לבנים', titleEn: 'White Lies', icon: <Brain />, tags: ['ethics', 'deep'] },
+    { title: 'גידול כלב', titleEn: 'Raising a Dog', icon: <Heart />, tags: ['animals', 'responsibility'] },
+    { title: 'תלבושת אחידה', titleEn: 'School Uniform', icon: <User />, tags: ['school', 'debate'] },
+    { title: 'מזון מהיר', titleEn: 'Fast Food', icon: <Coffee />, tags: ['food', 'health'] },
+    { title: 'חלל וחייזרים', titleEn: 'Space & Aliens', icon: <Globe />, tags: ['science', 'imagination'] },
+    { title: 'היסטוריה משפחתית', titleEn: 'Family History', icon: <History />, tags: ['family', 'past'] },
+    { title: 'לעבור דירה', titleEn: 'Moving House', icon: <Layers />, tags: ['change', 'home'] },
+    { title: 'שעמום בחופש', titleEn: 'Boredom', icon: <CloudIcon />, tags: ['feelings', 'time'] }
+  ].map((t, i) => ({ ...t, id: `mid_${i}`, group: 'middle', type: i % 4 === 0 ? 'form' : 'chat' }));
+
+  // --- HIGH SCHOOL (40 Topics) ---
+  const high = [
+    // Original
+    { title: 'ראיון עבודה', titleEn: 'Job Interview', icon: <Briefcase />, tags: ['career', 'formal'] },
+    { title: 'גיוס לצבא/שירות', titleEn: 'Army Recruitment', icon: <Target />, tags: ['future', 'israel'] },
+    { title: 'תוכניות לעתיד', titleEn: 'Future Plans', icon: <GraduationCap />, tags: ['academic', 'dreams'] },
+    { title: 'טכנולוגיה ו-AI', titleEn: 'Tech & AI', icon: <RefreshCw />, tags: ['tech', 'complex'] },
+    { title: 'שינויי אקלים', titleEn: 'Climate Change', icon: <Globe />, tags: ['global', 'nature'] },
+    { title: 'מנהיגות', titleEn: 'Leadership', icon: <Award />, tags: ['soft_skills', 'values'] },
+    { title: 'ניהול זמן', titleEn: 'Time Management', icon: <Layers />, tags: ['productivity', 'life'] },
+    { title: 'נהיגה ורכב', titleEn: 'Driving & Cars', icon: <MapPin />, tags: ['skills', 'adulting'] },
+    { title: 'פוליטיקה ואקטואליה', titleEn: 'Politics & News', icon: <Globe />, tags: ['complex', 'opinion'] },
+    { title: 'לחץ בלימודים', titleEn: 'Academic Stress', icon: <BookOpen />, tags: ['mental', 'school'] },
+    { title: 'יחסים בינלאומיים', titleEn: 'International Relations', icon: <Globe />, tags: ['formal', 'world'] },
+    { title: 'כסף וכלכלה', titleEn: 'Money & Economics', icon: <Briefcase />, tags: ['finance', 'adulting'] },
+    { title: 'טיול אחרי צבא', titleEn: 'Post-Army Trip', icon: <MapPin />, tags: ['travel', 'dreams'] },
+    { title: 'אמנות ותרבות', titleEn: 'Art & Culture', icon: <Camera />, tags: ['creativity', 'abstract'] },
+    { title: 'דילמות מוסריות', titleEn: 'Moral Dilemmas', icon: <Brain />, tags: ['deep', 'philosophy'] },
+    { title: 'בריאות ותזונה', titleEn: 'Health & Nutrition', icon: <Heart />, tags: ['lifestyle', 'science'] },
+    { title: 'יזמות וסטארטאפ', titleEn: 'Entrepreneurship', icon: <Star />, tags: ['business', 'innovation'] },
+    { title: 'שוויון חברתי', titleEn: 'Social Equality', icon: <User />, tags: ['society', 'values'] },
+    // New Additions (+22)
+    { title: 'חופש הביטוי', titleEn: 'Freedom of Speech', icon: <MessageCircle />, tags: ['civics', 'debate'] },
+    { title: 'פרטיות בעידן הדיגיטלי', titleEn: 'Digital Privacy', icon: <Zap />, tags: ['tech', 'ethics'] },
+    { title: 'יוקר המחיה', titleEn: 'Cost of Living', icon: <Briefcase />, tags: ['economics', 'adulting'] },
+    { title: 'לימודים אקדמיים', titleEn: 'Academic Studies', icon: <GraduationCap />, tags: ['education', 'future'] },
+    { title: 'עבודה מהבית', titleEn: 'Remote Work', icon: <Layers />, tags: ['career', 'trends'] },
+    { title: 'זכויות בעלי חיים', titleEn: 'Animal Rights', icon: <Heart />, tags: ['ethics', 'nature'] },
+    { title: 'גלובליזציה', titleEn: 'Globalization', icon: <Globe />, tags: ['world', 'economics'] },
+    { title: 'פייק ניוז', titleEn: 'Fake News', icon: <AlertCircle />, tags: ['media', 'truth'] },
+    { title: 'התמכרויות', titleEn: 'Addictions', icon: <Activity />, tags: ['health', 'society'] },
+    { title: 'מערכות יחסים וזוגיות', titleEn: 'Relationships & Dating', icon: <Heart />, tags: ['social', 'personal'] },
+    { title: 'תרבות הצריכה', titleEn: 'Consumer Culture', icon: <Layers />, tags: ['society', 'economics'] },
+    { title: 'ביטחון לאומי', titleEn: 'National Security', icon: <Target />, tags: ['politics', 'israel'] },
+    { title: 'השפעת מוזיקה', titleEn: 'Impact of Music', icon: <Music />, tags: ['culture', 'art'] },
+    { title: 'התיישבות בחלל', titleEn: 'Space Colonization', icon: <Star />, tags: ['science', 'future'] },
+    { title: 'קבלת החלטות', titleEn: 'Decision Making', icon: <Brain />, tags: ['soft_skills', 'life'] },
+    { title: 'תיירות בת קיימא', titleEn: 'Sustainable Tourism', icon: <MapPin />, tags: ['travel', 'environment'] },
+    { title: 'צדק חברתי', titleEn: 'Social Justice', icon: <User />, tags: ['values', 'society'] },
+    { title: 'הנדסה גנטית', titleEn: 'Genetic Engineering', icon: <RefreshCw />, tags: ['science', 'ethics'] },
+    { title: 'מיתוג אישי', titleEn: 'Personal Branding', icon: <Camera />, tags: ['career', 'social'] },
+    { title: 'עצמאות כלכלית', titleEn: 'Financial Independence', icon: <Briefcase />, tags: ['money', 'goals'] },
+    { title: 'תרבות הביטול', titleEn: 'Cancel Culture', icon: <X />, tags: ['social', 'debate'] },
+    { title: 'חיים ללא סמארטפון', titleEn: 'Life without Smartphone', icon: <Zap />, tags: ['tech', 'lifestyle'] }
+  ].map((t, i) => ({ ...t, id: `high_${i}`, group: 'high', type: i % 4 === 0 ? 'form' : 'chat' }));
+
+  return [...elementary, ...middle, ...high];
+};
+
+// Icons placeholders
+const CalendarIcon = () => <div className="text-xs">📅</div>;
+const CloudIcon = () => <div className="text-xs">☁️</div>;
+const MoonIcon = () => <div className="text-xs">🌙</div>;
+
+// --- MOCK USER STATE ---
+const INITIAL_USER = {
+  name: "Noa",
+  age: 13, 
+  group: 'middle',
+  level: 'Beginner (A2)',
+  interests: ['music', 'travel', 'tech'],
+  weaknesses: ['past_tense', 'vocabulary_variety'],
+  strengths: ['confidence', 'pronunciation'],
+  
+  // Params - FULL SET RESTORED
+  learningStyle: 'Visual', 
+  motivationGoal: 'Travel', 
+  feedbackStyle: 'Gentle', 
+  dailyPracticeTime: '15 min', 
+  personalityType: 'Introvert', 
+  nativeLanguage: 'Hebrew', 
+  currentMood: 'Focused', 
+  favoriteGenre: 'Sci-Fi', 
+  
+  // AI AVATAR SETTINGS (UPGRADED)
+  aiPersona: {
+    name: 'Emma',
+    style: 'Supportive & Gentle', // Supportive, Challenging, Funny
+    
+    // Detailed Visual Config for DiceBear API
+    config: {
+        base: 'human', // human, robot
+        gender: 'female', // female, male
+        hair: 'long', // long, short, curly
+        glasses: 'none', // none, round, square
+        skinColor: 'f5d0c5'
+    }
+  },
+
+  history: [
+    { 
+      id: 'h1', topic: 'היכרות ותחביבים', date: '2023-10-01', score: 75, 
+      notes: 'Good flow, needs work on past simple.',
+      mistakes: [{ original: "I have 15 years", corrected: "I am 15 years old", type: "grammar" }],
+      words: ["Hobby", "Basketball"]
+    },
+    { 
+        id: 'h2', topic: 'טכנולוגיה ו-AI', date: '2023-10-05', score: 82, 
+        notes: 'Great vocabulary! Watch out for "He/She" forms.',
+        mistakes: [], words: ["Algorithm", "Cyber"]
+    },
+    // 6 Additional Examples
+    {
+        id: 'h3', topic: 'מזג האוויר היום', date: '2023-09-28', score: 88,
+        notes: 'Excellent use of adjectives. A bit slow but accurate.',
+        mistakes: [], words: ["Sunny", "Temperature"]
+    },
+    {
+        id: 'h4', topic: 'מספרים וספירה', date: '2023-09-25', score: 95,
+        notes: 'Perfect! Very fast response time.',
+        mistakes: [], words: ["Thousand", "Calculate"]
+    },
+    {
+        id: 'h5', topic: 'אוכל ובישול', date: '2023-09-20', score: 70,
+        notes: 'Struggled with food vocabulary. Keep practicing.',
+        mistakes: [{original: "I cook bread", corrected: "I bake bread", type: "vocab"}], words: ["Recipe", "Ingredients"]
+    },
+    {
+        id: 'h6', topic: 'בית הספר', date: '2023-09-15', score: 60,
+        notes: 'You seemed distracted. Try shorter sentences.',
+        mistakes: [{original: "Teacher say", corrected: "The teacher said", type: "grammar"}], words: ["Exam", "Lesson"]
+    },
+    {
+        id: 'h7', topic: 'המשפחה שלי', date: '2023-09-10', score: 90,
+        notes: 'Very touching story. Good emotion in voice.',
+        mistakes: [], words: ["Siblings", "Relative"]
+    },
+    {
+        id: 'h8', topic: 'צבעים', date: '2023-09-05', score: 100,
+        notes: 'Flawless!',
+        mistakes: [], words: ["Purple", "Bright"]
+    }
+  ],
+  stats: {
+    grammar: 65,
+    vocabulary: 72,
+    fluency: 58,
+    confidence: 62,
+    pronunciation: 70, 
+    listening: 80,    
+    consistency: 90    
+  }
+};
+
+const SpeakUpEduDemo = () => {
+  const [screen, setScreen] = useState('dashboard'); 
+  const [userRole, setUserRole] = useState('student'); // 'student' or 'teacher'
+  const [user, setUser] = useState(INITIAL_USER);
+  const [selectedTopic, setSelectedTopic] = useState(null);
+  const [selectedHistoryItem, setSelectedHistoryItem] = useState(null);
+  const [allTopics, setAllTopics] = useState([]);
+  const [sessionData, setSessionData] = useState(null);
+  const [showAIModal, setShowAIModal] = useState(false); 
+  const [showCheckInModal, setShowCheckInModal] = useState(false); 
+  const [showVocabTool, setShowVocabTool] = useState(false); 
+
+  useEffect(() => {
+    setAllTopics(generateTopics());
+  }, []);
+
+  const relevantTopics = allTopics.filter(t => t.group === user.group);
+
+  // SMART RECOMMENDATION LOGIC
+  const getRecommendedTopics = () => {
+    return relevantTopics.map(topic => {
+      let score = 0;
+      let reason = "";
+      
+      if (topic.tags.some(tag => user.interests.some(i => i.toLowerCase() === tag.toLowerCase()))) {
+        score += 5;
+        reason = "מתאים לתחומי העניין שלך";
+      }
+      if (user.motivationGoal === 'Career' && topic.tags.includes('career')) score += 8;
+      if (user.motivationGoal === 'Travel' && topic.tags.includes('travel')) score += 8;
+      
+      if (user.currentMood === 'Tired' && topic.tags.includes('fun')) {
+          score += 5;
+          reason = "קליל למצב עייפות";
+      }
+      
+      if (user.weaknesses.includes('past_tense') && topic.tags.includes('memory')) {
+        score += 10;
+        reason = "מומלץ לשיפור זמן עבר";
+      }
+
+      return { ...topic, score, reason };
+    }).sort((a, b) => b.score - a.score).slice(0, 3);
+  };
+
+  const startSession = (topic) => {
+    setSelectedTopic(topic);
+    setScreen('practice');
+  };
+
+  const finishSession = (data) => {
+    setSessionData(data);
+    const newHistory = {
+        id: Date.now(),
+        topic: selectedTopic.title,
+        date: new Date().toLocaleDateString(),
+        score: Math.min(user.stats.confidence + 5, 100),
+        notes: "Improved usage. Keep practicing!",
+        mistakes: data?.mistakes || [],
+        words: data?.wordsLearned || []
+    };
+    setUser(prev => ({
+        ...prev,
+        history: [newHistory, ...prev.history],
+        stats: {
+            ...prev.stats,
+            confidence: Math.min(prev.stats.confidence + 5, 100),
+            grammar: Math.min(prev.stats.grammar + 2, 100)
+        }
+    }));
+    setScreen('summary');
+  };
+
+  // Toggle Role
+  const toggleRole = () => {
+    const newRole = userRole === 'student' ? 'teacher' : 'student';
+    setUserRole(newRole);
+    setScreen('dashboard'); // Reset screen on toggle
+  };
+
+  return (
+    <div className={`min-h-screen flex items-center justify-center font-sans text-slate-800 dir-rtl p-0 sm:p-4 transition-colors duration-500 ${userRole === 'teacher' ? 'bg-indigo-50' : 'bg-slate-200'}`} dir="rtl">
+      
+      <div className="w-full md:max-w-6xl md:h-[90vh] bg-white min-h-screen sm:min-h-[800px] sm:rounded-3xl shadow-2xl relative overflow-hidden flex flex-col transition-all duration-300">
+        
+        {/* Header */}
+        <header className={`shadow-sm p-4 z-30 flex-shrink-0 border-b border-slate-100 transition-colors ${userRole === 'teacher' ? 'bg-indigo-600 text-white' : 'bg-white'}`}>
+          <div className="flex justify-between items-center">
+            <div className="flex items-center gap-2" onClick={() => setScreen('dashboard')}>
+              <div className={`p-2 rounded-lg shadow-md cursor-pointer ${userRole === 'teacher' ? 'bg-white text-indigo-600' : 'bg-gradient-to-tr from-blue-600 to-indigo-600 text-white'}`}>
+                {userRole === 'teacher' ? <Briefcase size={22} /> : <MessageCircle size={22} />}
+              </div>
+              <div>
+                <h1 className={`font-bold text-lg leading-none cursor-pointer ${userRole === 'teacher' ? 'text-white' : 'text-slate-800'}`}>
+                  SpeakUp Edu {userRole === 'teacher' && <span className="opacity-80">| סביבת מורה</span>}
+                </h1>
+                <p className={`text-[10px] font-medium tracking-wide ${userRole === 'teacher' ? 'text-indigo-200' : 'text-slate-500'}`}>AI PERSONAL TUTOR</p>
+              </div>
+            </div>
+            
+            <div className="flex gap-2 items-center">
+              {/* Role Switcher */}
+              <button 
+                onClick={toggleRole}
+                className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1 mr-2 ${userRole === 'teacher' ? 'bg-indigo-500 text-white border border-indigo-400 hover:bg-indigo-400' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+              >
+                <RefreshCw size={12} />
+                {userRole === 'student' ? 'עבור למורה' : 'עבור לתלמיד'}
+              </button>
+
+              {userRole === 'student' && (
+                <>
+                   <button onClick={() => setShowAIModal(true)} className="p-2 text-slate-400 hover:text-purple-600 transition-colors" title="איך המערכת עובדת?"><HelpCircle size={20} /></button>
+                   <button onClick={() => setScreen('profile')} className={`p-2 rounded-full transition-colors ${screen === 'profile' ? 'bg-blue-100 text-blue-600' : 'text-slate-400 hover:bg-slate-100'}`}><User size={20} /></button>
+                </>
+              )}
+              
+              {screen !== 'dashboard' && (
+                  <button onClick={() => setScreen('dashboard')} className={`p-2 hover:opacity-80 ${userRole === 'teacher' ? 'text-white' : 'text-slate-400 hover:text-blue-600'}`}><ChevronLeft size={24} /></button>
+              )}
+            </div>
+          </div>
+        </header>
+
+        <main className="flex-1 overflow-y-auto bg-slate-50 relative scrollbar-hide">
+          {userRole === 'student' ? (
+              // --- STUDENT VIEWS ---
+              <>
+                {screen === 'dashboard' && (
+                    <DashboardView 
+                    user={user} 
+                    topics={relevantTopics} 
+                    recommendations={getRecommendedTopics()}
+                    onSelectTopic={startSession}
+                    onSelectHistory={(item) => { setSelectedHistoryItem(item); setScreen('historyDetail'); }}
+                    onCheckIn={() => setShowCheckInModal(true)}
+                    onOpenVocab={() => setShowVocabTool(true)}
+                    />
+                )}
+                
+                {screen === 'profile' && <ProfileView user={user} setUser={setUser} onBack={() => setScreen('dashboard')} />}
+                {screen === 'practice' && <PracticeView topic={selectedTopic} persona={user.aiPersona} onFinish={finishSession} userLevel={user.level} />}
+                {screen === 'summary' && <SummaryView data={sessionData} topic={selectedTopic} userStats={user.stats} onClose={() => setScreen('dashboard')} />}
+                {screen === 'historyDetail' && selectedHistoryItem && <HistoryDetailView item={selectedHistoryItem} onBack={() => setScreen('dashboard')} />}
+              </>
+          ) : (
+              // --- TEACHER VIEWS ---
+              <TeacherDashboard />
+          )}
+        </main>
+        
+        {/* MODALS */}
+        {showAIModal && <AIHelpModal onClose={() => setShowAIModal(false)} />}
+        {showCheckInModal && <CheckInModal onClose={() => setShowCheckInModal(false)} user={user} setUser={setUser} />}
+        {showVocabTool && <VocabToolModal onClose={() => setShowVocabTool(false)} />}
+      </div>
+    </div>
+  );
+};
+
+// --- NEW COMPONENT: AVATAR DISPLAY (USING DICEBEAR API V7 + FALLBACK) ---
+const AvatarDisplay = ({ config, size = 'md' }) => {
+    // Size Mapping
+    const sizes = { sm: 'w-10 h-10', md: 'w-20 h-20', lg: 'w-32 h-32', xl: 'w-48 h-48', full: 'w-full h-full' };
+    const styles = sizes[size] || sizes.md;
+    const [imgError, setImgError] = useState(false);
+
+    // Reset error when config changes
+    useEffect(() => {
+        setImgError(false);
+    }, [config]);
+
+    // Build URL for DiceBear Avatars V7 (More Stable)
+    const { base, gender, hair, glasses, skinColor } = config || { base: 'human', gender: 'female' };
+    
+    // Choose Collection
+    const collection = base === 'robot' ? 'bottts' : 'avataaars';
+    
+    // Build Seed & Options based on config
+    let options = [];
+    
+    if (base === 'human') {
+        if (hair === 'long') options.push('top=longHair');
+        if (hair === 'short') options.push('top=shortHair');
+        if (hair === 'curly') options.push('top=curly');
+        
+        if (glasses === 'round') options.push('accessories=round');
+        if (glasses === 'square') options.push('accessories=prescription02');
+        if (glasses === 'none') options.push('accessoriesProbability=0');
+        
+        // Gender rough approximation for seed + some params
+        if (gender === 'male') {
+             options.push('facialHair=beardLight'); 
+        } else {
+             options.push('facialHairProbability=0');
+        }
+        options.push('clothingGraphic=0');
+        options.push('clothing=blazerAndShirt');
+    }
+
+    const seed = `speakup-${gender}-${hair}-${glasses}`; 
+    const avatarUrl = `https://api.dicebear.com/7.x/${collection}/svg?seed=${seed}&${options.join('&')}&backgroundColor=b6e3f4`;
+
+    // FALLBACK IF IMAGE FAILS
+    if (imgError) {
+        return (
+            <div className={`${styles} rounded-full bg-blue-100 flex items-center justify-center border-4 border-white shadow-inner flex-shrink-0 text-4xl select-none`}>
+                 {base === 'robot' ? '🤖' : gender === 'female' ? '👩‍🏫' : '👨‍🏫'}
+            </div>
+        );
+    }
+
+    return (
+        <div className={`${styles} rounded-full bg-blue-50 overflow-hidden flex items-center justify-center border-4 border-white shadow-inner flex-shrink-0 relative`}>
+            <img 
+                src={avatarUrl} 
+                alt="Avatar" 
+                className="w-full h-full object-cover transform scale-110 mt-2" 
+                onError={() => setImgError(true)}
+            />
+        </div>
+    );
+};
+
+// --- NEW COMPONENT: AVATAR STUDIO (IN PROFILE) ---
+const AvatarStudio = ({ persona, onUpdate }) => {
+    const updateConfig = (key, value) => {
+        onUpdate({
+            ...persona,
+            config: { ...persona.config, [key]: value }
+        });
+    };
+
+    return (
+        <div className="bg-indigo-50 p-6 rounded-2xl border border-indigo-100 shadow-sm">
+            <h3 className="font-bold text-indigo-800 text-lg flex items-center gap-2 mb-6">
+                 <Palette size={20} /> סטודיו לעיצוב המורה שלך
+            </h3>
+            
+            <div className="flex flex-col md:flex-row gap-8 items-center">
+                {/* Preview Area */}
+                <div className="flex flex-col items-center">
+                    <AvatarDisplay config={persona.config} size="xl" />
+                    <span className="mt-4 font-bold text-indigo-900 text-lg">{persona.name}</span>
+                    <span className="text-xs text-indigo-400 uppercase tracking-widest">{persona.style}</span>
+                </div>
+
+                {/* Controls */}
+                <div className="flex-1 w-full space-y-4">
+                    {/* Name & Style */}
+                    <div className="grid grid-cols-2 gap-4">
+                        <ProfileSelect label="שם הדמות" value={persona.name} options={['Emma', 'David', 'Sarah', 'Mike']} onChange={v => onUpdate({...persona, name: v})} />
+                        <ProfileSelect label="סגנון" value={persona.style} options={['Supportive', 'Strict', 'Funny']} onChange={v => onUpdate({...persona, style: v})} />
+                    </div>
+
+                    <div className="h-px bg-indigo-200 my-2"></div>
+
+                    {/* Visual Configs */}
+                    <div className="space-y-3">
+                        <div className="flex items-center justify-between">
+                            <span className="text-sm font-bold text-slate-600 flex gap-2"><UserCircle size={16}/> סוג דמות</span>
+                            <div className="flex gap-2">
+                                <button onClick={() => updateConfig('base', 'human')} className={`px-3 py-1 rounded-lg border text-xs ${persona.config.base === 'human' ? 'bg-indigo-600 text-white' : 'bg-white'}`}>אנושי</button>
+                                <button onClick={() => updateConfig('base', 'robot')} className={`px-3 py-1 rounded-lg border text-xs ${persona.config.base === 'robot' ? 'bg-indigo-600 text-white' : 'bg-white'}`}>רובוט</button>
+                            </div>
+                        </div>
+
+                        {persona.config.base === 'human' && (
+                            <>
+                                <div className="flex items-center justify-between">
+                                    <span className="text-sm font-bold text-slate-600 flex gap-2"><Users size={16}/> מגדר</span>
+                                    <div className="flex gap-2">
+                                        <button onClick={() => updateConfig('gender', 'female')} className={`px-3 py-1 rounded-lg border text-xs ${persona.config.gender === 'female' ? 'bg-indigo-600 text-white' : 'bg-white'}`}>אישה</button>
+                                        <button onClick={() => updateConfig('gender', 'male')} className={`px-3 py-1 rounded-lg border text-xs ${persona.config.gender === 'male' ? 'bg-indigo-600 text-white' : 'bg-white'}`}>גבר</button>
+                                    </div>
+                                </div>
+
+                                <div className="flex items-center justify-between">
+                                    <span className="text-sm font-bold text-slate-600 flex gap-2"><Settings size={16}/> שיער</span>
+                                    <div className="flex gap-2">
+                                        <button onClick={() => updateConfig('hair', 'short')} className={`px-3 py-1 rounded-lg border text-xs ${persona.config.hair === 'short' ? 'bg-indigo-600 text-white' : 'bg-white'}`}>קצר</button>
+                                        <button onClick={() => updateConfig('hair', 'long')} className={`px-3 py-1 rounded-lg border text-xs ${persona.config.hair === 'long' ? 'bg-indigo-600 text-white' : 'bg-white'}`}>ארוך</button>
+                                        <button onClick={() => updateConfig('hair', 'curly')} className={`px-3 py-1 rounded-lg border text-xs ${persona.config.hair === 'curly' ? 'bg-indigo-600 text-white' : 'bg-white'}`}>מתולתל</button>
+                                    </div>
+                                </div>
+
+                                <div className="flex items-center justify-between">
+                                    <span className="text-sm font-bold text-slate-600 flex gap-2"><Glasses size={16}/> משקפיים</span>
+                                    <div className="flex gap-2">
+                                        <button onClick={() => updateConfig('glasses', 'none')} className={`px-3 py-1 rounded-lg border text-xs ${persona.config.glasses === 'none' ? 'bg-indigo-600 text-white' : 'bg-white'}`}>בלי</button>
+                                        <button onClick={() => updateConfig('glasses', 'round')} className={`px-3 py-1 rounded-lg border text-xs ${persona.config.glasses === 'round' ? 'bg-indigo-600 text-white' : 'bg-white'}`}>עגולים</button>
+                                        <button onClick={() => updateConfig('glasses', 'square')} className={`px-3 py-1 rounded-lg border text-xs ${persona.config.glasses === 'square' ? 'bg-indigo-600 text-white' : 'bg-white'}`}>מרובעים</button>
+                                    </div>
+                                </div>
+                            </>
+                        )}
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+// --- TEACHER DASHBOARD (NEW) ---
+const TeacherDashboard = () => {
+  const [activeTab, setActiveTab] = useState('assessment'); // assessment, curriculum, feedback
+
+  return (
+    <div className="p-6 h-full flex flex-col">
+       {/* Teacher Tabs */}
+       <div className="flex gap-4 mb-6 border-b border-slate-200 pb-1">
+          <TeacherTab 
+             active={activeTab === 'assessment'} 
+             onClick={() => setActiveTab('assessment')} 
+             icon={<BarChart2 size={18} />} 
+             label="הערכת קשיים" 
+          />
+          <TeacherTab 
+             active={activeTab === 'curriculum'} 
+             onClick={() => setActiveTab('curriculum')} 
+             icon={<BookOpen size={18} />} 
+             label="תוכנית לימודים" 
+          />
+          <TeacherTab 
+             active={activeTab === 'feedback'} 
+             onClick={() => setActiveTab('feedback')} 
+             icon={<ClipboardList size={18} />} 
+             label="הערכה חלופית" 
+          />
+       </div>
+
+       <div className="flex-1 overflow-y-auto p-1">
+          {activeTab === 'assessment' && <TeacherAssessmentView />}
+          {activeTab === 'curriculum' && <TeacherCurriculumView />}
+          {activeTab === 'feedback' && <TeacherFeedbackView />}
+       </div>
+    </div>
+  );
+};
+
+const TeacherTab = ({ active, onClick, icon, label }) => (
+  <button 
+    onClick={onClick}
+    className={`flex items-center gap-2 px-4 py-2 font-bold text-sm transition-all rounded-t-lg ${active ? 'text-indigo-600 border-b-2 border-indigo-600 bg-indigo-50' : 'text-slate-500 hover:text-indigo-500'}`}
+  >
+    {icon} {label}
+  </button>
+);
+
+// --- TEACHER VIEW 1: ASSESSMENT ---
+const TeacherAssessmentView = () => (
+  <div className="animate-fade-in space-y-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+         {/* Class Weaknesses */}
+         <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+             <h3 className="font-bold text-slate-800 mb-4 flex items-center gap-2">
+                <AlertCircle className="text-red-500" size={20} /> קשיים מרכזיים בכיתה (י'3)
+             </h3>
+             <div className="space-y-4">
+                 <div className="space-y-1">
+                    <div className="flex justify-between text-sm">
+                       <span>שימוש בזמנים (Past Simple)</span>
+                       <span className="font-bold text-red-500">65% מתקשים</span>
+                    </div>
+                    <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+                       <div className="h-full bg-red-400 w-[65%]"></div>
+                    </div>
+                 </div>
+                 <div className="space-y-1">
+                    <div className="flex justify-between text-sm">
+                       <span>אוצר מילים (תיאור רגשות)</span>
+                       <span className="font-bold text-orange-500">40% מתקשים</span>
+                    </div>
+                    <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+                       <div className="h-full bg-orange-400 w-[40%]"></div>
+                    </div>
+                 </div>
+                 <div className="space-y-1">
+                    <div className="flex justify-between text-sm">
+                       <span>ביטחון בדיבור</span>
+                       <span className="font-bold text-yellow-500">30% מתקשים</span>
+                    </div>
+                    <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+                       <div className="h-full bg-yellow-400 w-[30%]"></div>
+                    </div>
+                 </div>
+             </div>
+             <p className="text-xs text-slate-400 mt-4">מבוסס על 154 שיחות סימולציה בחודש האחרון</p>
+         </div>
+
+         {/* Insights */}
+         <div className="bg-indigo-50 p-6 rounded-2xl border border-indigo-100">
+            <h3 className="font-bold text-indigo-800 mb-4 flex items-center gap-2">
+               <Sparkles size={20} /> תובנות AI למורה
+            </h3>
+            <ul className="space-y-3">
+               <li className="flex gap-2 text-sm text-indigo-900 bg-white p-3 rounded-xl shadow-sm">
+                  <span className="font-bold">•</span> מומלץ לחזק את ההבדל בין Past Simple ל-Present Perfect בשיעור הבא.
+               </li>
+               <li className="flex gap-2 text-sm text-indigo-900 bg-white p-3 rounded-xl shadow-sm">
+                  <span className="font-bold">•</span> התלמידים מראים עניין רב בנושאי "רשתות חברתיות" - כדאי לשלב בטקסטים.
+               </li>
+               <li className="flex gap-2 text-sm text-indigo-900 bg-white p-3 rounded-xl shadow-sm">
+                  <span className="font-bold">•</span> 5 תלמידים לא ביצעו תרגול השבוע. <button className="text-indigo-600 font-bold underline">שלח תזכורת</button>
+               </li>
+            </ul>
+         </div>
+      </div>
+  </div>
+);
+
+// --- TEACHER VIEW 2: CURRICULUM ---
+const TeacherCurriculumView = () => (
+   <div className="animate-fade-in bg-white p-6 rounded-2xl shadow-sm border border-slate-100 h-full flex flex-col">
+       <div className="flex justify-between items-center mb-6">
+          <div>
+             <h3 className="font-bold text-slate-800 text-lg">תוכנית הלימודים - שכבה י'</h3>
+             <p className="text-slate-500 text-sm">הזנת נושאים לתרגול בסימולטור</p>
+          </div>
+          <button className="bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm font-bold hover:bg-indigo-700 flex items-center gap-2">
+             <Plus size={16} /> הוסף נושא חדש
+          </button>
+       </div>
+
+       <div className="space-y-3 flex-1 overflow-y-auto">
+          {[
+             { unit: 'Unit 1', title: 'Technology & Future', status: 'Active', completions: 120 },
+             { unit: 'Unit 2', title: 'Social Dilemmas', status: 'Active', completions: 85 },
+             { unit: 'Unit 3', title: 'Environment', status: 'Draft', completions: 0 },
+          ].map((item, idx) => (
+             <div key={idx} className="flex items-center justify-between p-4 bg-slate-50 border border-slate-100 rounded-xl hover:border-indigo-300 transition-colors">
+                <div className="flex items-center gap-4">
+                   <div className="bg-white p-3 rounded-lg text-slate-400 border border-slate-200">
+                      <BookOpen size={20} />
+                   </div>
+                   <div>
+                      <div className="font-bold text-slate-800">{item.title}</div>
+                      <div className="text-xs text-slate-500">{item.unit}</div>
+                   </div>
+                </div>
+                <div className="flex items-center gap-4 text-sm">
+                   <span className={`px-2 py-1 rounded text-xs font-bold ${item.status === 'Active' ? 'bg-green-100 text-green-700' : 'bg-slate-200 text-slate-600'}`}>
+                      {item.status === 'Active' ? 'פעיל בסימולטור' : 'טיוטה'}
+                   </span>
+                   <span className="text-slate-500 font-mono text-xs">{item.completions} תרגולים</span>
+                   <button className="text-indigo-600 hover:bg-indigo-50 p-2 rounded">ערוך</button>
+                </div>
+             </div>
+          ))}
+          
+          <div className="border-2 border-dashed border-slate-200 rounded-xl p-8 text-center text-slate-400 cursor-pointer hover:border-indigo-400 hover:text-indigo-500 transition-all">
+             <PlusCircle size={32} className="mx-auto mb-2" />
+             <p className="font-bold">גרור לכאן קבצי לימוד או לחץ להוספה ידנית</p>
+          </div>
+       </div>
+   </div>
+);
+
+// --- TEACHER VIEW 3: FEEDBACK ---
+const TeacherFeedbackView = () => (
+  <div className="animate-fade-in bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+      <h3 className="font-bold text-slate-800 mb-6 flex items-center gap-2">
+         <Award size={20} className="text-indigo-600" /> הערכה חלופית (Formative Assessment)
+      </h3>
+      
+      <div className="overflow-x-auto">
+         <table className="w-full text-right">
+            <thead className="text-xs text-slate-400 uppercase bg-slate-50 border-b border-slate-100">
+               <tr>
+                  <th className="px-4 py-3 rounded-tr-lg">שם התלמיד</th>
+                  <th className="px-4 py-3">התקדמות</th>
+                  <th className="px-4 py-3">נקודות חוזק</th>
+                  <th className="px-4 py-3">יעד הבא</th>
+                  <th className="px-4 py-3 rounded-tl-lg">פעולות</th>
+               </tr>
+            </thead>
+            <tbody className="text-sm">
+               <tr className="border-b border-slate-50 hover:bg-slate-50">
+                  <td className="px-4 py-4 font-bold text-slate-800">נועה כהן</td>
+                  <td className="px-4 py-4">
+                     <div className="flex items-center gap-2">
+                        <span className="text-green-600 font-bold">A</span>
+                        <div className="w-20 h-1.5 bg-slate-100 rounded-full"><div className="w-[90%] bg-green-500 h-full rounded-full"></div></div>
+                     </div>
+                  </td>
+                  <td className="px-4 py-4 text-slate-600">אוצר מילים עשיר, ביטחון</td>
+                  <td className="px-4 py-4 text-slate-600">דיוק דקדוקי</td>
+                  <td className="px-4 py-4">
+                     <button className="text-indigo-600 bg-indigo-50 px-3 py-1 rounded-lg font-bold text-xs hover:bg-indigo-100">הפק דוח מילולי</button>
+                  </td>
+               </tr>
+               <tr className="border-b border-slate-50 hover:bg-slate-50">
+                  <td className="px-4 py-4 font-bold text-slate-800">דניאל לוי</td>
+                  <td className="px-4 py-4">
+                     <div className="flex items-center gap-2">
+                        <span className="text-yellow-600 font-bold">B</span>
+                        <div className="w-20 h-1.5 bg-slate-100 rounded-full"><div className="w-[70%] bg-yellow-500 h-full rounded-full"></div></div>
+                     </div>
+                  </td>
+                  <td className="px-4 py-4 text-slate-600">התמדה, שטף דיבור</td>
+                  <td className="px-4 py-4 text-slate-600">הרחבת אוצר מילים</td>
+                  <td className="px-4 py-4">
+                     <button className="text-indigo-600 bg-indigo-50 px-3 py-1 rounded-lg font-bold text-xs hover:bg-indigo-100">הפק דוח מילולי</button>
+                  </td>
+               </tr>
+            </tbody>
+         </table>
+      </div>
+  </div>
+);
+
+// --- VIEW: DASHBOARD (Updated with Focus on Chat) ---
+const DashboardView = ({ user, topics, recommendations, onSelectTopic, onSelectHistory, onCheckIn, onOpenVocab }) => {
+    const [filter, setFilter] = useState('');
+
+    return (
+        <div className="p-6 animate-fade-in pb-24 h-full flex flex-col gap-6">
+            
+            {/* ROW 1: STATUS & STATS */}
+            <section className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+                <div className="flex justify-between items-center mb-4 border-b border-slate-50 pb-2">
+                    <h2 className="text-xl font-bold text-slate-800">ההתקדמות שלך</h2>
+                    <button 
+                        onClick={onCheckIn}
+                        className="bg-purple-50 text-purple-600 px-3 py-1 rounded-full text-xs font-bold hover:bg-purple-100 flex items-center gap-1 transition-all"
+                    >
+                        <Smile size={14} /> מה המצב?
+                    </button>
+                </div>
+                
+                {/* Stats Grid */}
+                <div className="grid grid-cols-2 md:grid-cols-6 gap-4">
+                    <StatCard icon={<Star />} label="ביטחון" value={user.stats.confidence} color="text-yellow-500" desc="מחושב לפי שטף הדיבור ומספר התיקונים העצמיים" />
+                    <StatCard icon={<RefreshCw />} label="דקדוק" value={user.stats.grammar} color="text-purple-500" desc="דיוק בשימוש בזמנים והטיות פועל" />
+                    <StatCard icon={<BookOpen />} label="אוצר מילים" value={user.stats.vocabulary} color="text-blue-500" desc="גיוון ועושר לשוני בשיחות האחרונות" />
+                    <StatCard icon={<Mic />} label="הגייה" value={user.stats.pronunciation} color="text-pink-500" desc="בהירות הדיבור וההיגוי (AI Analysis)" />
+                    <StatCard icon={<Headphones />} label="הקשבה" value={user.stats.listening} color="text-teal-500" desc="הבנת הנשמע ותגובה מתאימה להקשר" />
+                    <StatCard icon={<Zap />} label="שטף" value={user.stats.fluency} color="text-orange-500" desc="קצב הדיבור ומיעוט הפסקות היסוס" />
+                </div>
+            </section>
+
+            {/* ROW 2: CORE ACTION + RECOMMENDATIONS + TOOLS */}
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+                
+                {/* CORE FOCUS: AI TEACHER CHAT (New!) */}
+                <section className="md:col-span-12 lg:col-span-12 bg-gradient-to-r from-blue-600 to-indigo-700 rounded-3xl p-8 text-white shadow-xl flex items-center justify-between relative overflow-hidden group cursor-pointer" onClick={() => onSelectTopic(recommendations[0])}>
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl transform -translate-y-1/2 translate-x-1/2"></div>
+                    
+                    <div className="relative z-10 flex-1">
+                        <div className="flex items-center gap-3 mb-2">
+                             <div className="bg-white/20 p-2 rounded-full backdrop-blur-md">
+                                 <MessageCircle size={24} className="text-white" />
+                             </div>
+                             <span className="text-blue-100 font-bold tracking-wide text-sm uppercase">הליבה של SpeakUp Edu</span>
+                        </div>
+                        <h2 className="text-3xl font-bold mb-4">שיח עם המורה הווירטואלי שלך</h2>
+                        <p className="text-blue-100 mb-6 max-w-xl text-lg">
+                           הדמות של {user.aiPersona.name} מחכה לדבר איתך. הסביבה הבטוחה שלך לתרגל, לטעות ולהשתפר בלי שיפוטיות.
+                        </p>
+                        <button className="bg-white text-blue-700 px-8 py-3 rounded-full font-bold shadow-lg hover:bg-blue-50 transition-all flex items-center gap-2 transform group-hover:scale-105">
+                           <Mic size={20} /> התחל שיחה עכשיו
+                        </button>
+                    </div>
+                    {/* AVATAR PREVIEW IN ACTION */}
+                    <div className="hidden md:flex flex-col items-center ml-10 transform rotate-[-5deg] group-hover:rotate-0 transition-transform duration-500">
+                         <div className="bg-white p-2 rounded-full shadow-2xl">
+                             <AvatarDisplay config={user.aiPersona.config} size="xl" />
+                         </div>
+                    </div>
+                </section>
+
+                {/* Recommendations */}
+                <section className="md:col-span-8 flex flex-col">
+                    <div className="flex items-center gap-2 mb-3">
+                        <Sparkles className="text-amber-500 fill-amber-500" size={18} />
+                        <h3 className="font-bold text-slate-700">נושאים מומלצים לשיחה</h3>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3 flex-1">
+                        {recommendations.map(topic => (
+                            <button key={topic.id} onClick={() => onSelectTopic(topic)} className="bg-white p-4 rounded-xl shadow-sm border border-slate-100 hover:border-blue-400 hover:shadow-md transition-all text-right flex flex-col h-full group">
+                                <div className="bg-blue-50 p-3 rounded-full text-blue-600 mb-3 w-fit group-hover:bg-blue-600 group-hover:text-white transition-colors">{topic.icon}</div>
+                                <div className="flex-1">
+                                    <div className="font-bold text-lg leading-tight mb-1 text-slate-800">{topic.title}</div>
+                                    <div className="text-xs text-slate-400 font-mono">{topic.titleEn}</div>
+                                </div>
+                                {topic.reason && <div className="inline-flex items-center gap-1 bg-amber-50 text-amber-600 text-[10px] px-2 py-1 rounded-full mt-3"><Target size={10} /> {topic.reason}</div>}
+                            </button>
+                        ))}
+                    </div>
+                </section>
+
+                {/* Tools */}
+                <section className="md:col-span-4 flex flex-col">
+                     <h3 className="font-bold text-slate-700 mb-3 flex items-center gap-2">
+                        <PenTool size={18} /> ארגז כלים
+                     </h3>
+                     <div className="grid grid-cols-1 gap-3 flex-1">
+                         <button onClick={onOpenVocab} className="bg-white p-3 rounded-xl border border-slate-100 shadow-sm hover:border-blue-400 hover:shadow-md transition-all text-right group flex items-center gap-3">
+                             <div className="bg-blue-50 text-blue-600 w-10 h-10 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform flex-shrink-0">
+                                 <BookOpen size={20} />
+                             </div>
+                             <div>
+                                <div className="font-bold text-slate-800">תרגול מילים</div>
+                                <div className="text-xs text-slate-400">Flashcards</div>
+                             </div>
+                         </button>
+                         
+                         <button className="bg-white p-3 rounded-xl border border-slate-100 shadow-sm hover:border-purple-400 hover:shadow-md transition-all text-right group flex items-center gap-3 opacity-70">
+                             <div className="bg-purple-50 text-purple-600 w-10 h-10 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform flex-shrink-0">
+                                 <Mic size={20} />
+                             </div>
+                             <div>
+                                <div className="font-bold text-slate-800">מעבדת הגייה</div>
+                                <div className="text-xs text-slate-400">בקרוב...</div>
+                             </div>
+                         </button>
+
+                         <button className="bg-white p-3 rounded-xl border border-slate-100 shadow-sm hover:border-green-400 hover:shadow-md transition-all text-right group flex items-center gap-3">
+                             <div className="bg-green-50 text-green-600 w-10 h-10 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform flex-shrink-0">
+                                 <Lightbulb size={20} />
+                             </div>
+                             <div>
+                                <div className="font-bold text-slate-800">אתגר דקדוק</div>
+                                <div className="text-xs text-slate-400">Daily Challenge</div>
+                             </div>
+                         </button>
+                     </div>
+                </section>
+            </div>
+
+            {/* ROW 3: LIBRARY & HISTORY */}
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-6 flex-1 min-h-0">
+                {/* Library - FIXED OVERFLOW ISSUE */}
+                <section className="md:col-span-8 flex flex-col h-full bg-white rounded-2xl p-4 border border-slate-100 shadow-sm min-h-[300px]">
+                    <div className="flex justify-between items-center mb-4">
+                        <h3 className="font-bold text-slate-700">ספריית נושאים ({topics.length})</h3>
+                        <input type="text" placeholder="חפש נושא..." className="bg-slate-100 border-none rounded-lg px-3 py-1 text-sm outline-none w-48 focus:ring-2 focus:ring-blue-100" value={filter} onChange={(e) => setFilter(e.target.value)} />
+                    </div>
+                    
+                    {/* Removing max-h-60 and using h-full/flex-1 properly */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2 overflow-y-auto pr-2 custom-scrollbar flex-1">
+                        {topics.filter(t => t.title.includes(filter) || t.titleEn.toLowerCase().includes(filter.toLowerCase())).map(topic => (
+                            <div key={topic.id} onClick={() => onSelectTopic(topic)} className="flex items-center gap-3 p-2 bg-slate-50 border border-slate-100 rounded-xl hover:bg-blue-50 hover:border-blue-200 cursor-pointer transition-all">
+                                <div className={`p-2 rounded-lg ${topic.type === 'form' ? 'bg-purple-100 text-purple-600' : 'bg-blue-100 text-blue-600'}`}>{topic.icon}</div>
+                                <div className="flex-1">
+                                    <div className="font-bold text-slate-700 text-sm">{topic.title}</div>
+                                    <div className="text-xs text-slate-400">{topic.titleEn}</div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </section>
+
+                {/* History - FIXED OVERFLOW ISSUE */}
+                <section className="md:col-span-4 flex flex-col h-full bg-slate-100/50 rounded-2xl p-4 min-h-[300px]">
+                     <h3 className="font-bold text-slate-700 mb-3 flex items-center gap-2"><History size={16} /> היסטוריה אחרונה</h3>
+                     <div className="space-y-2 overflow-y-auto pr-1 custom-scrollbar flex-1">
+                         {user.history.map(item => (
+                             <button key={item.id} onClick={() => onSelectHistory(item)} className="w-full text-right bg-white p-3 rounded-xl border border-slate-200 text-sm flex justify-between hover:shadow-md transition-all group items-center">
+                                 <div>
+                                     <div className="font-bold text-slate-800 group-hover:text-blue-600 transition-colors">{item.topic}</div>
+                                     <div className="text-[10px] text-slate-400">{item.date}</div>
+                                 </div>
+                                 <span className={`px-2 py-1 rounded-md text-xs font-bold ${item.score > 80 ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-600'}`}>{item.score}%</span>
+                             </button>
+                         ))}
+                     </div>
+                </section>
+            </div>
+        </div>
+    );
+};
+
+// --- RESTORED: FULL PROFILE VIEW + NEW AVATAR STUDIO ---
+const ProfileView = ({ user, setUser, onBack }) => {
+    const [newInterest, setNewInterest] = useState('');
+
+    const handleAddInterest = () => {
+        if (newInterest.trim()) {
+            if (!user.interests.includes(newInterest.trim())) {
+                setUser(prev => ({ ...prev, interests: [...prev.interests, newInterest.trim()] }));
+            }
+            setNewInterest('');
+        }
+    };
+
+    return (
+        <div className="p-6 animate-fade-in space-y-6 pb-20">
+            <div className="flex items-center gap-2 mb-4">
+                 <button onClick={onBack} className="bg-slate-100 p-2 rounded-full text-slate-600 hover:bg-slate-200">
+                     <ChevronRight size={20} />
+                 </button>
+                 <h2 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
+                    <User className="text-blue-600" /> הפרופיל שלי
+                 </h2>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* COLUMN 1: Basic & AI Studio */}
+                <div className="space-y-6">
+                    {/* Basic Info */}
+                    <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm space-y-3">
+                        <h3 className="font-bold text-slate-400 text-xs uppercase tracking-wider mb-2">מידע בסיסי</h3>
+                        <div className="flex justify-between items-center border-b border-slate-50 pb-2">
+                            <span className="text-sm font-bold text-slate-600">שם</span>
+                            <span className="font-bold">{user.name}</span>
+                        </div>
+                        <div className="flex justify-between items-center border-b border-slate-50 pb-2">
+                            <span className="text-sm font-bold text-slate-600">שכבת גיל</span>
+                            <select value={user.group} onChange={(e) => setUser({...user, group: e.target.value})} className="bg-slate-50 rounded px-2 py-1 text-sm outline-none">
+                                <option value="elementary">יסודי</option>
+                                <option value="middle">חטיבה</option>
+                                <option value="high">תיכון</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    {/* NEW: AVATAR STUDIO */}
+                    <AvatarStudio 
+                        persona={user.aiPersona} 
+                        onUpdate={(newPersona) => setUser({...user, aiPersona: newPersona})} 
+                    />
+                </div>
+
+                {/* COLUMN 2: Advanced Settings */}
+                <div className="space-y-6">
+                    {/* FULL PARAMETERS SECTION */}
+                    <div className="bg-gradient-to-br from-indigo-50 to-blue-50 p-5 rounded-2xl border border-indigo-100 shadow-sm">
+                        <h3 className="font-bold text-indigo-800 text-sm flex items-center gap-2 mb-4">
+                            <Settings size={16} /> התאמה אישית מתקדמת
+                        </h3>
+                        
+                        <div className="grid grid-cols-1 gap-4">
+                            <ProfileSelect label="סגנון למידה" value={user.learningStyle} options={['Visual', 'Auditory', 'Textual']} onChange={v => setUser({...user, learningStyle: v})} />
+                            <ProfileSelect label="מטרה עיקרית" value={user.motivationGoal} options={['Travel', 'Grades', 'Career', 'Social']} onChange={v => setUser({...user, motivationGoal: v})} />
+                            <ProfileSelect label="סגנון משוב" value={user.feedbackStyle} options={['Gentle', 'Strict', 'Immediate']} onChange={v => setUser({...user, feedbackStyle: v})} />
+                            <ProfileSelect label="זמן תרגול יומי" value={user.dailyPracticeTime} options={['10 min', '15 min', '30 min']} onChange={v => setUser({...user, dailyPracticeTime: v})} />
+                            <ProfileSelect label="סגנון אישיות" value={user.personalityType} options={['Introvert', 'Extrovert']} onChange={v => setUser({...user, personalityType: v})} />
+                            <ProfileSelect label="שפת אם" value={user.nativeLanguage} options={['Hebrew', 'Arabic', 'Russian', 'French']} onChange={v => setUser({...user, nativeLanguage: v})} />
+                            <ProfileSelect label="מצב רוח ללמידה" value={user.currentMood} options={['Energetic', 'Tired', 'Focused', 'Relaxed']} onChange={v => setUser({...user, currentMood: v})} />
+                            <ProfileSelect label="ז'אנר תוכן מועדף" value={user.favoriteGenre} options={['Sci-Fi', 'Action', 'Romance', 'Documentary', 'Comedy']} onChange={v => setUser({...user, favoriteGenre: v})} />
+                        </div>
+                    </div>
+
+                    {/* Interests */}
+                    <div>
+                        <h3 className="font-bold text-slate-700 mb-2 text-sm">תחומי עניין</h3>
+                        <div className="flex gap-2 mb-3">
+                            <input 
+                                type="text" value={newInterest} onChange={(e) => setNewInterest(e.target.value)}
+                                placeholder="הוסף תחום עניין..." className="flex-1 bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm outline-none"
+                            />
+                            <button onClick={handleAddInterest} disabled={!newInterest.trim()} className="bg-blue-600 text-white p-2 rounded-xl"><Plus size={20} /></button>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                            {user.interests.map(tag => (
+                                <span key={tag} className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-medium">#{tag}</span>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <button onClick={onBack} className="w-full py-3 bg-slate-800 text-white rounded-xl font-bold shadow-lg hover:bg-slate-700">שמור שינויים וחזור</button>
+        </div>
+    );
+};
+
+const ProfileSelect = ({ label, value, options, onChange }) => (
+    <div className="flex justify-between items-center bg-white p-2 rounded-lg border border-slate-100">
+        <span className="text-xs font-bold text-slate-500">{label}</span>
+        <select value={value} onChange={(e) => onChange(e.target.value)} className="bg-transparent text-sm font-bold text-indigo-600 outline-none text-right dir-ltr w-32">
+            {options.map(o => <option key={o} value={o}>{o}</option>)}
+        </select>
+    </div>
+);
+
+// --- FULL HISTORY DETAIL VIEW (KEPT AS REQUESTED) ---
+const HistoryDetailView = ({ item, onBack }) => {
+    return (
+        <div className="p-6 animate-fade-in flex flex-col h-full bg-slate-50 overflow-y-auto">
+             {/* Nav */}
+             <div className="flex items-center gap-2 mb-6">
+                 <button onClick={onBack} className="bg-white p-2 rounded-full text-slate-600 shadow-sm hover:bg-slate-100">
+                     <ChevronRight size={20} />
+                 </button>
+                 <div className="flex-1">
+                    <h2 className="text-xl font-bold text-slate-800 leading-none">סיכום תרגול</h2>
+                    <span className="text-xs text-slate-400">{item.date}</span>
+                 </div>
+             </div>
+
+             {/* Main Card */}
+             <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 mb-6 relative overflow-hidden">
+                <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-500 to-purple-500"></div>
+                <div className="flex justify-between items-start mb-4">
+                    <div>
+                        <h3 className="text-2xl font-bold text-slate-800">{item.topic}</h3>
+                        <p className="text-sm text-slate-500">ציון משוקלל</p>
+                    </div>
+                    <div className={`text-4xl font-bold ${item.score > 80 ? 'text-green-500' : 'text-orange-500'}`}>
+                        {item.score}
+                    </div>
+                </div>
+                
+                <div className="bg-slate-50 p-3 rounded-xl border border-slate-100 mb-4">
+                    <p className="text-sm text-slate-600 italic">"{item.notes}"</p>
+                </div>
+             </div>
+
+             {/* Details Breakdown */}
+             <div className="space-y-4">
+                 {/* Mistakes Section */}
+                 {item.mistakes && item.mistakes.length > 0 ? (
+                     <div className="bg-white p-5 rounded-2xl border border-red-50 shadow-sm">
+                         <h4 className="font-bold text-red-600 mb-3 flex items-center gap-2">
+                             <AlertCircle size={18} /> מקומות לשיפור
+                         </h4>
+                         <div className="space-y-3">
+                             {item.mistakes.map((mistake, idx) => (
+                                 <div key={idx} className="bg-red-50/50 p-3 rounded-xl border border-red-100" dir="ltr">
+                                     <div className="flex justify-between items-center mb-1">
+                                         <span className="text-xs text-red-400 font-bold uppercase tracking-wider">{mistake.type}</span>
+                                     </div>
+                                     <div className="flex items-center gap-2 text-sm">
+                                         <span className="line-through text-slate-400 decoration-red-300">{mistake.original}</span>
+                                         <ChevronRight size={14} className="text-slate-300" />
+                                         <span className="text-green-700 font-bold bg-green-100 px-1.5 rounded">{mistake.corrected}</span>
+                                     </div>
+                                 </div>
+                             ))}
+                         </div>
+                     </div>
+                 ) : (
+                    <div className="bg-white p-5 rounded-2xl border border-green-50 shadow-sm flex items-center gap-3">
+                        <CheckCircle2 className="text-green-500" />
+                        <span className="text-slate-600 font-medium">לא נמצאו טעויות משמעותיות! עבודה מעולה.</span>
+                    </div>
+                 )}
+
+                 {/* Learned Words Section */}
+                 {item.words && item.words.length > 0 && (
+                     <div className="bg-white p-5 rounded-2xl border border-blue-50 shadow-sm">
+                         <h4 className="font-bold text-blue-600 mb-3 flex items-center gap-2">
+                             <Award size={18} /> מילים חדשות שתרגלנו
+                         </h4>
+                         <div className="flex flex-wrap gap-2">
+                             {item.words.map((word, idx) => (
+                                 <span key={idx} className="px-3 py-1.5 bg-blue-50 text-blue-700 rounded-lg text-sm font-medium border border-blue-100" dir="ltr">
+                                     {word}
+                                 </span>
+                             ))}
+                         </div>
+                     </div>
+                 )}
+             </div>
+             <div className="h-10"></div>
+        </div>
+    );
+};
+
+// --- STAT CARD WITH TOOLTIP ---
+const StatCard = ({ icon, label, value, color, desc }) => (
+    <div className="group relative min-w-[90px] flex flex-col items-center p-2 rounded-xl hover:bg-slate-50 transition-colors cursor-help">
+        <div className="relative w-14 h-14 flex items-center justify-center">
+             <svg className="w-full h-full transform -rotate-90">
+                <circle cx="28" cy="28" r="24" stroke="currentColor" strokeWidth="4" fill="transparent" className="text-slate-100" />
+                <circle cx="28" cy="28" r="24" stroke="currentColor" strokeWidth="4" fill="transparent" strokeDasharray={150} strokeDashoffset={150 - (150 * value) / 100} className={`transition-all duration-1000 ${color}`} />
+             </svg>
+             <div className={`absolute inset-0 flex items-center justify-center text-sm font-bold ${color}`}>
+                 {value}
+             </div>
+        </div>
+        <span className="text-xs font-medium text-slate-500 mt-2">{label}</span>
+        
+        {/* Tooltip */}
+        <div className="absolute bottom-full mb-2 w-40 bg-slate-800 text-white text-xs p-2 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 text-center shadow-xl">
+            {desc}
+            <div className="absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-slate-800"></div>
+        </div>
+    </div>
+);
+
+// --- VOCAB TOOL MODAL ---
+const VocabToolModal = ({ onClose }) => {
+    const [cardIndex, setCardIndex] = useState(0);
+    const [isFlipped, setIsFlipped] = useState(false);
+    
+    const cards = [
+        { word: 'Ambition', translation: 'שאיפה', sentence: 'Her ambition is to become a doctor.' },
+        { word: 'Curiosity', translation: 'סקרנות', sentence: 'Curiosity helps us learn new things.' },
+        { word: 'Persevere', translation: 'להתמיד', sentence: 'You must persevere to succeed.' },
+        { word: 'Environment', translation: 'סביבה', sentence: 'We need to protect our environment.' },
+        { word: 'Challenge', translation: 'אתגר', sentence: 'This game is a big challenge.' },
+    ];
+
+    const nextCard = () => {
+        setIsFlipped(false);
+        setCardIndex((prev) => (prev + 1) % cards.length);
+    };
+
+    return (
+        <div className="absolute inset-0 z-50 bg-black/60 flex items-center justify-center p-4 animate-fade-in backdrop-blur-sm">
+            <div className="bg-white rounded-3xl w-full max-w-sm h-[500px] shadow-2xl flex flex-col overflow-hidden">
+                <div className="bg-blue-600 p-4 text-white flex justify-between items-center">
+                    <h3 className="font-bold flex items-center gap-2"><BookOpen size={20}/> תרגול אוצר מילים</h3>
+                    <button onClick={onClose}><X /></button>
+                </div>
+                
+                <div className="flex-1 p-6 flex flex-col items-center justify-center bg-slate-50">
+                    <div 
+                        onClick={() => setIsFlipped(!isFlipped)}
+                        className="w-full h-64 cursor-pointer perspective-1000 relative group"
+                    >
+                        <div className={`relative w-full h-full duration-500 preserve-3d transition-transform ${isFlipped ? 'rotate-y-180' : ''}`} style={{ transformStyle: 'preserve-3d', transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)' }}>
+                            
+                            {/* FRONT */}
+                            <div className="absolute inset-0 backface-hidden bg-white rounded-2xl shadow-lg border-2 border-blue-100 flex flex-col items-center justify-center p-4">
+                                <span className="text-slate-400 text-xs uppercase tracking-widest mb-4">English</span>
+                                <h2 className="text-4xl font-bold text-slate-800">{cards[cardIndex].word}</h2>
+                                <p className="text-slate-400 text-xs mt-8">לחץ כדי להפוך</p>
+                            </div>
+
+                            {/* BACK */}
+                            <div className="absolute inset-0 backface-hidden bg-blue-600 rounded-2xl shadow-lg flex flex-col items-center justify-center p-4 text-white rotate-y-180" style={{ transform: 'rotateY(180deg)' }}>
+                                <span className="text-blue-200 text-xs uppercase tracking-widest mb-4">Hebrew</span>
+                                <h2 className="text-4xl font-bold mb-4">{cards[cardIndex].translation}</h2>
+                                <p className="text-blue-100 text-center text-sm px-4 italic">"{cards[cardIndex].sentence}"</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div className="mt-8 flex gap-4 w-full">
+                         <button onClick={nextCard} className="w-full bg-slate-800 text-white py-3 rounded-xl font-bold hover:bg-slate-700 shadow-lg">
+                             המילה הבאה
+                         </button>
+                    </div>
+                    <div className="mt-4 text-xs text-slate-400">
+                        כרטיס {cardIndex + 1} מתוך {cards.length}
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+// --- PREVIOUS MODALS & VIEWS (Kept as is for full functionality) ---
+const AIHelpModal = ({ onClose }) => (
+    <div className="absolute inset-0 z-50 bg-black/50 flex items-center justify-center p-4 animate-fade-in backdrop-blur-sm">
+        <div className="bg-white rounded-3xl w-full max-w-sm max-h-[90%] overflow-y-auto shadow-2xl flex flex-col">
+            <div className="bg-gradient-to-r from-purple-600 to-blue-600 p-6 text-white shrink-0">
+                <div className="flex justify-between items-start mb-4">
+                    <HelpCircle size={32} className="opacity-80" />
+                    <button onClick={onClose} className="bg-white/20 p-1 rounded-full hover:bg-white/40"><X size={20} /></button>
+                </div>
+                <h2 className="text-2xl font-bold">איך ה-AI עובד?</h2>
+                <p className="text-purple-100 text-sm">המנוע החכם שבונה את הביטחון שלך</p>
+            </div>
+            
+            <div className="p-6 space-y-6">
+                <div className="flex gap-4">
+                    <div className="bg-blue-100 text-blue-600 p-3 rounded-xl h-fit"><User size={24} /></div>
+                    <div>
+                        <h3 className="font-bold text-slate-800">1. הבנת הפרופיל האישי</h3>
+                        <p className="text-sm text-slate-500 mt-1">המערכת משקללת את הפרמטרים שהזנת כדי להתאים את טון הדיבור וסוג התרגול.</p>
+                    </div>
+                </div>
+                <div className="flex gap-4">
+                    <div className="bg-green-100 text-green-600 p-3 rounded-xl h-fit"><RefreshCw size={24} /></div>
+                    <div>
+                        <h3 className="font-bold text-slate-800">2. למידה מתמדת</h3>
+                        <p className="text-sm text-slate-500 mt-1">בכל תרגול, ה-AI מזהה תבניות של טעויות ומתייג אותן כ"נקודות לחיזוק".</p>
+                    </div>
+                </div>
+                <div className="bg-amber-100 text-amber-600 p-3 rounded-xl h-fit"><Target size={24} /></div>
+                    <div>
+                        <h3 className="font-bold text-slate-800">3. אלגוריתם המלצות</h3>
+                        <p className="text-sm text-slate-500 mt-1">אנו מצליבים בין תחומי העניין שלך לבין החולשות שזוהו.</p>
+                    </div>
+            </div>
+            <div className="p-4 border-t border-slate-100 mt-auto">
+                <button onClick={onClose} className="w-full py-3 bg-slate-800 text-white rounded-xl font-bold">הבנתי, תודה!</button>
+            </div>
+        </div>
+    </div>
+);
+
+const CheckInModal = ({ onClose, user, setUser }) => {
+    const [step, setStep] = useState(1);
+    
+    const updateMood = (mood) => {
+        setUser(prev => ({ ...prev, currentMood: mood }));
+        setStep(2);
+    };
+
+    const updateFocus = (focus) => {
+        onClose();
+    };
+
+    return (
+        <div className="absolute inset-0 z-50 bg-white/95 flex items-center justify-center p-6 animate-fade-in backdrop-blur-md">
+            <div className="w-full max-w-sm text-center">
+                <button onClick={onClose} className="absolute top-6 left-6 text-slate-400"><X /></button>
+                {step === 1 ? (
+                    <div className="animate-fade-in">
+                        <h2 className="text-2xl font-bold text-slate-800 mb-2">מה המצב היום? 👋</h2>
+                        <p className="text-slate-500 mb-8">איך האנרגיות שלך ללמידה?</p>
+                        <div className="grid grid-cols-2 gap-4">
+                            <button onClick={() => updateMood('Energetic')} className="p-4 bg-orange-50 border border-orange-100 rounded-2xl hover:bg-orange-100 transition-all group">
+                                <div className="text-3xl mb-2 group-hover:scale-110 transition-transform">🔥</div>
+                                <div className="font-bold text-orange-700">אש!</div>
+                            </button>
+                            <button onClick={() => updateMood('Focused')} className="p-4 bg-blue-50 border border-blue-100 rounded-2xl hover:bg-blue-100 transition-all group">
+                                <div className="text-3xl mb-2 group-hover:scale-110 transition-transform">🧠</div>
+                                <div className="font-bold text-blue-700">מרוכז</div>
+                            </button>
+                            <button onClick={() => updateMood('Relaxed')} className="p-4 bg-green-50 border border-green-100 rounded-2xl hover:bg-green-100 transition-all group">
+                                <div className="text-3xl mb-2 group-hover:scale-110 transition-transform">☕</div>
+                                <div className="font-bold text-green-700">רגוע</div>
+                            </button>
+                            <button onClick={() => updateMood('Tired')} className="p-4 bg-slate-50 border border-slate-100 rounded-2xl hover:bg-slate-100 transition-all group">
+                                <div className="text-3xl mb-2 group-hover:scale-110 transition-transform">😴</div>
+                                <div className="font-bold text-slate-600">עייף קצת</div>
+                            </button>
+                        </div>
+                    </div>
+                ) : (
+                    <div className="animate-fade-in">
+                        <h2 className="text-xl font-bold text-slate-800 mb-2">על מה בא לך להתמקד?</h2>
+                        <div className="space-y-3 mt-6">
+                            <button onClick={() => updateFocus('Fun')} className="w-full p-4 bg-white border border-slate-200 rounded-xl shadow-sm hover:border-purple-400 font-bold text-slate-700">רק כיף ושיחה קלילה 🎈</button>
+                            <button onClick={() => updateFocus('Challenge')} className="w-full p-4 bg-white border border-slate-200 rounded-xl shadow-sm hover:border-blue-400 font-bold text-slate-700">אתגר אותי! 💪</button>
+                            <button onClick={() => updateFocus('Review')} className="w-full p-4 bg-white border border-slate-200 rounded-xl shadow-sm hover:border-green-400 font-bold text-slate-700">חזרה על חומר ישן 📚</button>
+                        </div>
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+};
+
+const PracticeView = ({ topic, onFinish, userLevel, persona }) => {
+    const [messages, setMessages] = useState([]);
+    const [input, setInput] = useState("");
+    const [isThinking, setIsThinking] = useState(false);
+    const [isRecording, setIsRecording] = useState(false); // New state
+    
+    // Dynamic Greeting based on Persona
+    useEffect(() => { 
+        let greeting = `Hi! Let's talk about "${topic.titleEn}". Ready?`;
+        if (persona?.style === 'Funny & Casual') greeting = `Hey there! 🤩 "${topic.titleEn}" sounds awesome. Wanna chat?`;
+        if (persona?.style === 'Challenging') greeting = `Hello. Today we tackle "${topic.titleEn}". I expect full sentences. Begin.`;
+        
+        setMessages([{ id: 0, sender: 'ai', text: greeting }]); 
+    }, [topic, persona]);
+
+    const handleSend = () => {
+        if (!input.trim()) return;
+        setMessages(prev => [...prev, { id: Date.now(), sender: 'user', text: input }]);
+        setInput("");
+        setIsThinking(true);
+        setTimeout(() => {
+            setIsThinking(false);
+            if (messages.length >= 2) { onFinish({ wordsLearned: ['NewWord'], mistakes: [] }); return; }
+            setMessages(prev => [...prev, { id: Date.now()+1, sender: 'ai', text: "That's interesting! Tell me more." }]);
+        }, 1200);
+    };
+
+    const toggleRecording = () => {
+        if (isRecording) {
+            setIsRecording(false);
+            setInput("I think this topic is very interesting because..."); // Simulated result
+        } else {
+            setIsRecording(true);
+            setTimeout(() => {
+                setIsRecording(false);
+                setInput("I think this topic is very interesting because..."); // Simulated result
+            }, 3000); 
+        }
+    };
+
+    const clearInput = () => {
+        setInput("");
+    };
+
+    return (
+        <div className="flex flex-col h-full bg-slate-50 absolute inset-0 z-40">
+            {/* NEW: VIDEO CALL HEADER */}
+            <div className="bg-gradient-to-b from-slate-900 to-slate-800 p-6 shadow-sm flex flex-col items-center justify-center text-white relative overflow-hidden flex-shrink-0 transition-all duration-500 ease-in-out">
+                {/* Background Pattern */}
+                <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
+                
+                <div className="relative z-10 flex flex-col items-center">
+                    <div className="w-32 h-32 mb-4 relative">
+                        <div className="absolute inset-0 bg-blue-500 rounded-full blur-xl opacity-20 animate-pulse"></div>
+                        
+                        {/* REALISTIC TEACHER AVATAR (Based on User Request) */}
+                        <div className="w-full h-full rounded-full overflow-hidden border-4 border-white relative z-10 bg-white">
+                             <AvatarDisplay config={persona?.config} size="full" />
+                        </div>
+
+                        <div className="absolute bottom-0 right-0 bg-green-500 w-6 h-6 rounded-full border-4 border-slate-800 z-20"></div>
+                    </div>
+                    <div className="text-center">
+                        <h2 className="text-xl font-bold">{persona?.name}</h2>
+                        <p className="text-blue-200 text-sm flex items-center gap-1 justify-center">
+                            <Volume2 size={12} className="animate-pulse" /> מקשיב לך...
+                        </p>
+                    </div>
+                </div>
+
+                <button onClick={() => onFinish(null)} className="absolute top-4 right-4 bg-red-500/20 hover:bg-red-500 p-2 rounded-full text-white transition-colors">
+                    <X size={20} />
+                </button>
+            </div>
+            
+            <div className="flex-1 p-4 space-y-4 overflow-y-auto bg-slate-50 relative">
+                {messages.map(m => (
+                    <div key={m.id} className={`flex ${m.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
+                        {m.sender === 'ai' && (
+                             <div className="w-10 h-10 rounded-full bg-white border border-indigo-100 ml-2 shadow-sm overflow-hidden flex-shrink-0">
+                                <AvatarDisplay config={persona?.config} size="full" />
+                             </div>
+                        )}
+                        <div className={`p-4 rounded-2xl max-w-[80%] text-lg shadow-sm ${m.sender==='user'?'bg-blue-600 text-white rounded-tr-none':'bg-white border border-slate-100 text-slate-800 rounded-tl-none'}`}>
+                            {m.text}
+                        </div>
+                    </div>
+                ))}
+                {isThinking && (
+                    <div className="flex items-center gap-1 ml-4 text-slate-400">
+                        <div className="w-2 h-2 bg-slate-300 rounded-full animate-bounce"></div>
+                        <div className="w-2 h-2 bg-slate-300 rounded-full animate-bounce delay-75"></div>
+                        <div className="w-2 h-2 bg-slate-300 rounded-full animate-bounce delay-150"></div>
+                    </div>
+                )}
+            </div>
+            
+            <div className="p-4 bg-white border-t border-slate-100">
+                 {/* Controls Container */}
+                 <div className="flex gap-2 items-center">
+                    
+                    {/* Record Again / Clear Button */}
+                    {input && !isRecording && (
+                        <button 
+                            onClick={clearInput}
+                            className="p-3 rounded-full bg-slate-100 text-slate-500 hover:bg-red-50 hover:text-red-500 transition-colors tooltip-trigger"
+                            title="הקלט שוב / נקה"
+                        >
+                            <RefreshCw size={20}/>
+                        </button>
+                    )}
+
+                    {/* Input Field Area */}
+                    <div className={`flex-1 bg-slate-100 rounded-xl flex items-center px-4 py-1 border-2 transition-colors ${isRecording ? 'border-red-400 bg-red-50' : 'border-transparent'}`}>
+                        <input 
+                            className="flex-1 bg-transparent py-2 outline-none text-slate-800 placeholder:text-slate-400" 
+                            value={isRecording ? "" : input} 
+                            onChange={e=>setInput(e.target.value)} 
+                            dir="ltr" 
+                            placeholder={isRecording ? "מקליט... (דבר עכשיו)" : "הקלד הודעה או הקלט..."}
+                            disabled={isRecording}
+                            onKeyDown={e => e.key === 'Enter' && handleSend()}
+                        />
+                        
+                        {/* Mic Toggle inside input */}
+                        {!input && (
+                            <button 
+                                onClick={toggleRecording}
+                                className={`ml-2 p-2 rounded-full transition-all ${isRecording ? 'bg-red-500 text-white animate-pulse' : 'text-blue-600 hover:bg-blue-100'}`}
+                            >
+                                <Mic size={20} />
+                            </button>
+                        )}
+                    </div>
+
+                    {/* Send Button */}
+                    <button 
+                        onClick={handleSend} 
+                        disabled={!input || isRecording}
+                        className={`p-3 rounded-xl transition-all shadow-lg ${!input || isRecording ? 'bg-slate-200 text-slate-400 shadow-none' : 'bg-blue-600 text-white hover:bg-blue-700 shadow-blue-200'}`}
+                    >
+                        <Send size={20}/>
+                    </button>
+                 </div>
+                 {isRecording && <p className="text-center text-xs text-red-500 mt-2 font-bold animate-pulse">🔴 מקליט...</p>}
+            </div>
+        </div>
+    );
+};
+
+const SummaryView = ({ data, topic, userStats, onClose }) => {
+    if (!data) return null;
+    return (
+        <div className="absolute inset-0 bg-white z-50 flex flex-col p-6 items-center justify-center animate-fade-in">
+            <div className="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mb-6 animate-bounce-in">
+                <Award size={60} className="text-green-600" />
+            </div>
+            <h2 className="text-3xl font-bold text-slate-800 mb-2">כל הכבוד!</h2>
+            <p className="text-slate-500 mb-8 text-center max-w-xs">סיימת שיחה בנושא "{topic.title}". הביטחון העצמי שלך במגמת עלייה!</p>
+            
+            <div className="grid grid-cols-2 gap-4 w-full max-w-sm mb-8">
+                <div className="bg-slate-50 p-4 rounded-xl text-center border border-slate-100">
+                    <div className="text-2xl font-bold text-green-600">+5%</div>
+                    <div className="text-xs text-slate-400 font-bold uppercase">ביטחון</div>
+                </div>
+                <div className="bg-slate-50 p-4 rounded-xl text-center border border-slate-100">
+                    <div className="text-2xl font-bold text-blue-600">3</div>
+                    <div className="text-xs text-slate-400 font-bold uppercase">מילים חדשות</div>
+                </div>
+            </div>
+
+            <button onClick={onClose} className="w-full max-w-sm bg-slate-800 text-white py-4 rounded-xl font-bold shadow-lg hover:bg-slate-700 transition-all">
+                חזרה לדשבורד
+            </button>
+        </div>
+    );
+};
+
+export default SpeakUpEduDemo;
