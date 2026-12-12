@@ -95,18 +95,25 @@ def parse_summary(rel, text):
     for m in re.finditer(r'<details class="topic" id="([^"]+)"[^>]*>\s*<summary>(.*?)</summary>', text, re.S):
         h = re.search(r"<h3[^>]*>(.*?)</h3>", m.group(2), re.S)
         g = re.search(r'class="tgist">(.*?)</span>', m.group(2), re.S)
+        n = re.search(r'<span class="n[^"]*">(.*?)</span>', m.group(2), re.S)
         topics.append({"id": m.group(1), "title": strip_tags(h.group(1)) if h else strip_tags(m.group(2)),
-                       "gist": strip_tags(g.group(1)) if g else "", "pane": pane_at(m.start())})
+                       "gist": strip_tags(g.group(1)) if g else "", "n": strip_tags(n.group(1)) if n else "",
+                       "pane": pane_at(m.start())})
     concepts = []
     for m in re.finditer(r'<div class="flash" id="([^"]+)"[^>]*>\s*<p class="t">(.*?)</p>', text, re.S):
         concepts.append({"id": m.group(1), "term": strip_tags(m.group(2))})
     tools = [{"id": m.group(1), "title": strip_tags(m.group(2))}
              for m in re.finditer(r'<div class="lessonhead" id="([^"]+)">(.*?)</div>', text, re.S)]
+    hero = re.search(r'<ul class="chips"[^>]*>(.*?)</ul>', text, re.S)
+    parts = [(m.group(1), strip_tags(m.group(2)), strip_tags(m.group(3)))
+             for m in re.finditer(r'<a href="#([^"]+)"[^>]*><span class="n">(.*?)</span>(.*?)</a>', hero.group(1) if hero else "", re.S)]
+    gist = re.search(r'<(?:p|div) class="gist">(.*?)</(?:p|div)>', text, re.S)
+    gist = re.sub(r'<span class="(lbl|ref|rs|rf)\b[^"]*">.*?</span>', "", gist.group(1), flags=re.S) if gist else ""
     title = metas.get("lesson-title") or metas.get("title") or rel.stem
     combined = "סיכום-כולל" in rel.name or title.startswith("סיכום כולל")
     kind = "reading" if metas["type"] == "reading" else "combined" if combined else "lesson"
     return {"rel": rel, "meta": metas, "kind": kind, "title": title, "tabs": tabs, "topics": topics,
-            "concepts": concepts, "tools": tools, "range": lesson_range(metas.get("lesson")),
+            "concepts": concepts, "tools": tools, "parts": parts, "gist": strip_tags(gist), "range": lesson_range(metas.get("lesson")),
             "updated": metas.get("updated") or git_date(rel)}
 
 
@@ -132,84 +139,52 @@ def parse_profile(path):
 
 # ---------------------------------------------------------------- shared look
 def design_css(sample_text):
-    """Fonts and colour tokens, taken from a summary so the site always matches it."""
-    style = re.search(r"<style>(.*?)</style>", sample_text, re.S).group(1)
-    fonts = "\n".join(re.findall(r"@font-face\{[^}]*\}", style))
-    tokens = re.search(r"(:root\{.*?)/\* -{5,} 2\.", style, re.S)
-    tokens = tokens.group(1) if tokens else re.search(r":root\{.*?\}", style, re.S).group(0)
-    return fonts + "\n" + tokens
+    """The whole stylesheet of the newest summary. Site pages are built from the
+    summary's own parts (top bar, hero, tabs, cards, chips), so they always match it."""
+    return re.search(r"<style>(.*?)</style>", sample_text, re.S).group(1)
 
 
 SITE_CSS = r"""
-*{box-sizing:border-box}
-body{margin:0;background:var(--page);color:var(--ink);font:400 16px/1.6 var(--body)}
-a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
-.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
-.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--surface) 92%,transparent);
-  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
-.bar .wrap{display:flex;align-items:center;gap:14px;min-height:64px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
-.brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-family:var(--display);font-size:20px}
-.brand:hover{text-decoration:none}
-.logo{width:34px;height:34px;border-radius:10px;background:var(--accent);color:var(--surface);display:inline-flex;align-items:center;justify-content:center;font-size:18px}
-.crumbs{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:15px;color:var(--muted)}
-.crumbs b{color:var(--ink);font-weight:500}
-.grow{flex:1}
-.iconbtn{width:44px;height:44px;border-radius:12px;border:1px solid var(--rule);background:var(--surface);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
-.iconbtn svg{width:18px;height:18px}
-main{padding:40px 0 72px}
-.kicker{font-size:14px;font-weight:500;color:var(--accent);margin:0}
-h1{font-family:var(--display);font-weight:400;font-size:clamp(32px,5vw,46px);line-height:1.15;margin:6px 0 10px}
-h2{font-family:var(--display);font-weight:400;font-size:24px;margin:0 0 14px}
-.lead{color:var(--muted);font-size:17px;margin:0}
-.section{margin-top:44px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
-.card{background:var(--surface);border-radius:var(--r-lg);padding:24px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px;color:var(--ink);border:1px solid transparent}
-a.card:hover{text-decoration:none;border-color:var(--rule)}
-.card .name{font-family:var(--display);font-size:25px;line-height:1.2}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
-.muted{color:var(--muted)}
-.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:500;background:var(--surface);border:1px solid var(--rule);color:var(--ink)}
-.chip.h{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
-.chip.r{background:color-mix(in srgb,var(--ok) 14%,var(--surface));border-color:transparent;color:var(--ok)}
-.chips{display:flex;gap:8px;flex-wrap:wrap}
-.list{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);overflow:hidden}
-.list a{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid var(--rule);color:var(--ink)}
-.list a:last-child{border-bottom:0}
-.list a:hover{text-decoration:none;background:var(--accent-soft)}
-.tag{flex:0 0 auto;min-width:72px;text-align:center;border-radius:8px;padding:3px 8px;font-size:12px;font-weight:500;background:var(--accent-soft);color:var(--accent)}
-.tag.reading{background:color-mix(in srgb,var(--ext) 14%,var(--surface));color:var(--ext)}
-.tag.combined{background:color-mix(in srgb,var(--ok) 14%,var(--surface));color:var(--ok)}
-.tag.concept{background:color-mix(in srgb,var(--marker-solid) 22%,var(--surface));color:var(--ink)}
-.fill{flex:1;min-width:0}
-.search{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--rule);border-radius:999px;padding:10px 18px;max-width:640px;margin-top:22px}
-.search input{border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:17px;flex:1;min-width:0}
-.search svg{width:18px;height:18px;color:var(--muted);flex:0 0 auto}
-#results{margin-top:14px;max-width:820px}
-.cols{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
-.cols>.main{flex:999 1 560px;min-width:0}
-.cols>aside{flex:1 1 300px;display:flex;flex-direction:column;gap:16px;min-width:0}
-.tl{display:flex;gap:18px}
-.tl .rail{flex:0 0 48px;display:flex;flex-direction:column;align-items:center}
-.tl .num{width:48px;height:48px;border-radius:50%;background:var(--accent);color:var(--surface);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
-.tl .num.off{background:var(--rule);color:var(--muted)}
-.tl .line{flex:1;width:2px;background:var(--rule);min-height:20px}
-.tl .body{flex:1;min-width:0;padding-bottom:20px;display:flex;flex-direction:column;gap:10px}
-.tl .lcard{background:var(--surface);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px;color:var(--ink)}
-.tl .lcard.off{background:transparent;box-shadow:none;border:1.5px dashed var(--rule);color:var(--muted)}
-.tl .lcard b{font-size:19px;font-weight:500}
-.rcard{margin-inline-start:24px;background:var(--surface);border:1px solid color-mix(in srgb,var(--ext) 30%,var(--rule));border-radius:14px;padding:12px 16px;display:flex;align-items:center;gap:12px;color:var(--ink)}
-.hero{background:var(--accent);color:var(--surface);border-radius:22px;padding:30px;display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
-.hero:hover{text-decoration:none}
-.hero .t{font-family:var(--display);font-size:30px;line-height:1.2;display:block}
-.hero .s{opacity:.85;font-size:15px}
-.hero .go{background:var(--surface);color:var(--accent);border-radius:999px;padding:12px 22px;font-weight:500}
-.tabsgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
-.tabsgrid a{background:var(--surface);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow);color:var(--ink);font-weight:500}
-.n{width:30px;height:30px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:0 0 auto}
-.box{background:var(--surface);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
-.box h3{margin:0 0 12px;font-size:16px;font-weight:500}
-footer.site{border-top:1px solid var(--rule);padding:20px 0 40px;color:var(--muted);font-size:14px}
-@media (max-width:640px){.crumbs{display:none}.bar .wrap{flex-wrap:nowrap}.wrap{padding:0 16px}.search{border-radius:16px}.tl .rail{flex-basis:40px}.tl .num{width:40px;height:40px}}
+/* ---------- site: only what the summaries don't have ---------- */
+.topbar .where a{color:var(--muted);text-decoration:none}.topbar .where a:hover{color:var(--accent)}
+a.tool{color:var(--ink);text-decoration:none}
+.x-h2{font:400 23.5px/1.3 var(--display);margin:34px 0 14px}
+.pane > .x-h2:first-child{margin-top:6px}
+.x-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+a.card{display:flex;flex-direction:column;gap:8px;margin:0;color:var(--ink);text-decoration:none;transition:transform .18s,border-color .18s}
+a.card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--accent) 45%,var(--rule))}
+.card .x-kick{font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.card .x-name{font:400 24px/1.2 var(--display)}
+.card .tgist{margin:0}
+.card .x-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--muted);margin-top:4px}
+.card .x-foot b{color:var(--accent);font-weight:500}
+.x-pill{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:58px;border-radius:999px;padding:2px 10px;font-size:11.5px;font-weight:700;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.x-pill.r{background:color-mix(in srgb,var(--ok) 14%,var(--surface));color:var(--ok)}
+.x-pill.rd{background:color-mix(in srgb,var(--ext) 14%,var(--surface));color:var(--ext)}
+.x-pill.k{background:color-mix(in srgb,var(--marker-solid) 24%,var(--surface));color:var(--ink)}
+.x-rows{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-lg);box-shadow:var(--shadow);overflow:hidden}
+.x-row{display:flex;align-items:center;gap:14px;padding:13px 18px;border-top:1px solid var(--rule);color:var(--ink);text-decoration:none}
+.x-row:first-child{border-top:0}
+a.x-row:hover{background:var(--accent-soft)}
+.x-n{flex:0 0 auto;min-width:32px;height:32px;padding:0 6px;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:13px;display:grid;place-items:center}
+.x-n.off{background:transparent;border:1.5px dashed var(--rule);color:var(--muted)}
+.x-head{flex:1;min-width:0}
+.x-head b{display:block;font-size:15.5px;font-weight:500}
+.x-head small{display:block;font-size:12.5px;color:var(--muted);line-height:1.5}
+.x-row .x-end{font-size:12px;color:var(--muted);white-space:nowrap}
+.x-row.off{color:var(--muted)}
+.x-sub{padding-inline-start:64px;background:color-mix(in srgb,var(--ext) 4%,var(--surface))}
+.gist .x-open{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;font-size:12.5px;font-weight:400;color:var(--muted)}
+.x-btn{display:inline-flex;align-items:center;gap:6px;background:var(--accent);color:var(--surface);border-radius:10px;padding:8px 16px;font-size:13.5px;font-weight:500;text-decoration:none}
+.x-btn:hover{filter:brightness(1.08)}
+.x-search{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:3px 14px;box-shadow:var(--shadow);margin-top:4px}
+.x-search:focus-within{border-color:var(--accent)}
+.x-search svg{width:18px;height:18px;color:var(--muted);flex:0 0 auto}
+.x-search input{border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:16px;flex:1;min-width:0;padding:9px 0}
+.x-search kbd{font:500 11.5px var(--body);color:var(--muted);border:1px solid var(--rule);border-radius:6px;padding:1px 7px}
+#results{margin-top:10px}
+.x-foot-site{color:var(--muted);font-size:11.5px;text-align:center;padding:40px 0 10px;max-width:none!important}
+@media (max-width:640px){.x-sub{padding-inline-start:18px}.x-search kbd{display:none}.card .x-name{font-size:21px}.x-row .x-end{display:none}}
 """
 
 ICON_SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>'
@@ -227,12 +202,24 @@ HEAD_EXTRA = """<meta name="robots" content="noindex, nofollow">
 SW_REGISTER = """<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('{root}sw.js').catch(function(){});});}</script>"""
 
 THEME_JS = """<script>
+document.documentElement.classList.add('js');
 try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}
 function toggleTheme(){var r=document.documentElement;var d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=d?'light':'dark';try{localStorage.setItem('sum-theme',r.dataset.theme);}catch(e){}}
 </script>"""
 
+SITE_JS = """<script>
+(function(){var tabs=[].slice.call(document.querySelectorAll('.tabs [role=tab]'));
+function show(id){var ok=false;tabs.forEach(function(t){var on=t.dataset.pane===id;ok=ok||on;t.setAttribute('aria-selected',on);
+var p=document.getElementById(t.dataset.pane);if(p)p.classList.toggle('on',on);});return ok;}
+tabs.forEach(function(t){t.addEventListener('click',function(e){e.preventDefault();show(t.dataset.pane);history.replaceState(null,'','#'+t.dataset.pane);});});
+if(tabs.length&&!show(location.hash.slice(1)))show(tabs[0].dataset.pane);
+addEventListener('keydown',function(e){if(e.key!=='/'||/input|textarea/i.test(document.activeElement.tagName))return;
+var q=document.getElementById('q');e.preventDefault();if(q)q.focus();else location.href='{root}index.html#search';});})();
+</script>"""
 
-def page(title, root, body, bar):
+
+def page(title, root, body, where):
+    """A site page in the summary's own shell: same top bar, width, fonts and components."""
     return f"""<!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
@@ -244,20 +231,31 @@ def page(title, root, body, bar):
 {THEME_JS}
 </head>
 <body>
-<header class="bar"><div class="wrap">{bar}
-<button class="iconbtn" type="button" onclick="toggleTheme()" aria-label="מצב לילה">{ICON_MOON}</button>
-</div></header>
-<main><div class="wrap">
+<header class="topbar">
+  <div class="wrap">
+    <nav class="where" aria-label="מיקום">{where}</nav>
+    <a class="tool" href="{root}index.html#search" aria-label="חיפוש (/)">{ICON_SEARCH}</a>
+    <button class="tool" type="button" onclick="toggleTheme()" aria-label="מצב לילה">{ICON_MOON}</button>
+  </div>
+</header>
+<main class="wrap">
 {body}
-</div></main>
+<p class="x-foot-site">סיכומי לימודים · האתר נבנה אוטומטית מתוך הסיכומים</p>
+</main>
+{SITE_JS.replace("{root}", root)}
 {SW_REGISTER.replace("{root}", root)}
 </body>
 </html>
 """
 
 
-def brand(root):
-    return f'<a class="brand" href="{root}index.html"><span class="logo" aria-hidden="true">ס</span>סיכומי לימודים</a>'
+def crumbs(root, *items):
+    """Breadcrumbs as in a summary: muted, separated by a middle dot, the current page bold."""
+    out = [f'<a href="{root}index.html">סיכומים</a>']
+    for i, (label, href) in enumerate(items):
+        text = f"<b>{esc(label)}</b>" if i == len(items) - 1 else esc(label)
+        out.append(f'<a href="{href}">{text}</a>' if href else text)
+    return " · ".join(out)
 
 
 def kind_label(s):
@@ -329,7 +327,7 @@ def build():
             x["course"] = c
 
     design = design_css(max(summaries, key=lambda x: natural_key(x["meta"].get("system-version", "0")))["text"])
-    (OUT / "site.css").write_text(design + SITE_CSS, encoding="utf-8")
+    (OUT / "site.css").write_text(design + "\n" + SITE_CSS, encoding="utf-8")
 
     # ---- summaries: copy with site navigation added
     for s in summaries:
@@ -415,10 +413,10 @@ def write_summary(s):
     dst.write_text(text, encoding="utf-8")
 
 
-def type_chip(t):
+def type_pill(t):
     if not t:
         return ""
-    return f'<span class="chip {"r" if "ריאלי" in t else "h"}">{esc(t)}</span>'
+    return f'<span class="x-pill {"r" if "ריאלי" in t else ""}">{esc(t)}</span>'
 
 
 def count_line(c):
@@ -427,101 +425,115 @@ def count_line(c):
         rng = c["combined"][0]["range"]
         parts.append("סיכום כולל" + (f" · שיעורים <bdi dir=\"ltr\">{rng[0]}–{rng[1]}</bdi>" if rng else ""))
     if c["lessons"]:
-        parts.append(f"<b>{len(c['lessons'])}</b> שיעורים")
+        parts.append(f"{len(c['lessons'])} שיעורים")
     if c["readings"]:
-        parts.append(f"<b>{len(c['readings'])}</b> קריאות")
+        parts.append(f"{len(c['readings'])} קריאות")
     return " · ".join(parts)
+
+
+def num(rng):
+    return f'<bdi dir="ltr">{rng[0]}–{rng[1]}</bdi>' if rng[0] != rng[1] else str(rng[0])
+
+
+def reading_row(r, here, sub=True):
+    return (f'<a class="x-row{" x-sub" if sub else ""}" href="{here(r)}"><span class="x-pill rd">קריאה</span>'
+            f'<span class="x-head"><b>{esc(lesson_label(r))}</b><small>{esc(r["meta"].get("title", r["title"]))}</small></span></a>')
 
 
 def write_course(c):
     root = "../../"
     here = lambda s: url(*s["rel"].parts[2:])
-    chips = [type_chip(c["type"])]
-    if c["lessons"]:
-        chips.append(f'<span class="chip">{len(c["lessons"])} סיכומי שיעור</span>')
-    if c["readings"]:
-        chips.append(f'<span class="chip">{len(c["readings"])} סיכומי קריאה</span>')
-    if c["combined"]:
-        chips.append('<span class="chip">סיכום כולל</span>')
-    if c["assessment"]:
-        chips.append(f'<span class="chip">{esc(c["assessment"])}</span>')
-    sources = {x["meta"].get("sources", "") for x in c["items"] if x["kind"] != "reading"}
-    meta_line = " · ".join(p for p in (c["lecturer"], c["semester"]) if p)
-    body = [f'<p class="chips">{"".join(chips)}</p>',
-            f'<h1>{esc(c["name"])}</h1>',
-            f'<p class="lead">{esc(meta_line)}</p>']
 
+    # ---- hero, exactly like the top of a summary
+    meta = [c["lecturer"], c["assessment"], "עודכן " + short_date(c["updated"])]
+    hero = ['<p class="course">' + esc(c["semester"]) + (" · קורס " + esc(c["type"]) if c["type"] else "") + "</p>",
+            '<h1 class="title">' + esc(c["name"]) + "</h1>",
+            '<div class="meta">' + "".join(f"<span>{esc(m)}</span>" for m in meta if m) + f"<span>{count_line(c)}</span></div>"]
+    chips = []
+    for cs in c["combined"]:
+        chips += [f'<li><a href="{here(cs)}#{esc(pid)}"><span class="n">{esc(n)}</span>{esc(label)}</a></li>' for pid, n, label in cs["parts"]]
+    if not chips:
+        chips = [f'<li><a href="{here(l)}"><span class="n">{num(l["range"] or (0, 0))}</span>{esc(l["title"])}</a></li>' for l in c["lessons"][:6]]
+    if chips:
+        hero.append('<ul class="chips">' + "".join(chips) + "</ul>")
+
+    panes = []   # (id, tab label, html)
+
+    # ---- tab 1: the summaries
+    sums = []
     for cs in c["combined"]:
         rng = cs["range"]
-        body.append(f'''<div class="section"><a class="hero" href="{here(cs)}">
-<span><span class="s">סיכום כולל{f' · שיעורים <bdi dir="ltr">{rng[0]}–{rng[1]}</bdi>' if rng else ''} · עודכן {short_date(cs["updated"])}</span>
-<span class="t">{esc(cs["title"].replace("סיכום כולל:", "").strip())}</span>
-<span class="s">{esc(cs["meta"].get("sources", ""))}</span></span>
-<span class="go">לפתיחת הסיכום ←</span></a></div>''')
+        lbl = "סיכום כולל" + (f' · שיעורים <bdi dir="ltr">{rng[0]}–{rng[1]}</bdi>' if rng else "")
+        sums.append(f'<div class="gist"><span class="lbl">{lbl}</span>{esc(cs["gist"] or cs["title"])}'
+                    f'<span class="x-open"><span>{esc(cs["meta"].get("sources", ""))} · עודכן {short_date(cs["updated"])}</span>'
+                    f'<a class="x-btn" href="{here(cs)}">לפתיחת הסיכום ←</a></span></div>')
         if cs["tabs"]:
-            tabs = "".join(f'<a href="{here(cs)}#{esc(pid)}">{esc(name)}</a>' for pid, name in cs["tabs"])
-            body.append(f'<div class="section"><h2>קפיצה ישירה ללשונית</h2><div class="tabsgrid">{tabs}</div></div>')
-        theory = [t for t in cs["topics"] if t["pane"] == "p-content"]
-        examples = [t for t in cs["topics"] if t["pane"] == "p-examples"]
-        cols = []
-        if theory:
-            rows = "".join(f'<a href="{here(cs)}#{t["id"]}"><span class="n">{i}</span><span class="fill">{esc(t["title"])}<br><small class="muted">{esc(t["gist"])}</small></span></a>'
-                           for i, t in enumerate(theory, 1))
-            cols.append(f'<div class="main"><h2>נושאי התיאוריה</h2><div class="list">{rows}</div></div>')
-        if examples:
-            ex = "".join(f'<a class="chip" href="{here(cs)}#{t["id"]}">{esc(t["title"])}</a>' for t in examples)
-            cols.append(f'<aside><h2>דוגמאות</h2><div class="chips">{ex}</div></aside>')
-        if cols:
-            body.append(f'<div class="section cols">{"".join(cols)}</div>')
-
+            tl = "".join(f'<li><a href="{here(cs)}#{esc(pid)}"><span class="n">{i}</span>{esc(name)}</a></li>' for i, (pid, name) in enumerate(cs["tabs"], 1))
+            sums.append(f'<h2 class="x-h2">קפיצה ללשונית בסיכום</h2><ul class="chips">{tl}</ul>')
     if c["lessons"] or c["planned"]:
         done = [l["range"] for l in c["lessons"]]
-        rows = []
         items = [("s", l["range"] or (99, 99), l) for l in c["lessons"]]
         if not c["combined"]:
             for rng, label, title in c["planned"]:
                 if rng and not any(d and d[0] <= rng[0] <= d[1] for d in done):
                     items.append(("p", rng, (label, title)))
         items.sort(key=lambda x: x[1])
+        rows = []
         for kind, rng, obj in items:
             if kind == "s":
                 l = obj
-                num = f'<bdi dir="ltr">{rng[0]}–{rng[1]}</bdi>' if rng[0] != rng[1] else str(rng[0])
-                reads = "".join(f'<a class="rcard" href="{here(r)}"><span class="tag reading">קריאה</span><span class="fill">{esc(lesson_label(r))} · {esc(r["meta"].get("title", r["title"]))}</span></a>' for r in l["reads"])
-                rows.append(f'''<div class="tl"><div class="rail"><span class="num">{num}</span><span class="line"></span></div>
-<div class="body"><a class="lcard" href="{here(l)}"><b>{esc(l["title"])}</b><span class="muted">{esc(l["meta"].get("sources", ""))}</span></a>{reads}</div></div>''')
+                rows.append(f'<a class="x-row" href="{here(l)}"><span class="x-n">{num(rng)}</span><span class="x-head"><b>{esc(l["title"])}</b>'
+                            f'<small>{esc(l["meta"].get("sources", ""))}</small></span><span class="x-end">{short_date(l["updated"])}</span></a>')
+                rows += [reading_row(r, here) for r in l["reads"]]
             else:
                 label, title = obj
-                rows.append(f'''<div class="tl"><div class="rail"><span class="num off"><bdi dir="ltr">{esc(label)}</bdi></span><span class="line"></span></div>
-<div class="body"><div class="lcard off"><b>{esc(title)}</b><span>עוד לא סוכם</span></div></div></div>''')
-        loose = [r for r in c["readings"] if not r.get("home")]
-        aside = []
-        concepts = [(s, k) for s in c["items"] for k in s["concepts"]]
-        if concepts:
-            chips_c = "".join(f'<a class="chip" href="{here(s)}#{k["id"]}">{esc(k["term"])}</a>' for s, k in concepts[:40])
-            aside.append(f'<div class="box"><h3>מושגים בקורס</h3><div class="chips">{chips_c}</div></div>')
-        if loose:
-            lr = "".join(f'<a href="{here(r)}"><span class="tag reading">קריאה</span><span class="fill">{esc(lesson_label(r))}</span></a>' for r in loose)
-            aside.append(f'<div class="list">{lr}</div>')
-        body.append(f'<div class="section cols"><div class="main"><h2>שיעורים</h2>{"".join(rows)}</div>'
-                    + (f'<aside>{"".join(aside)}</aside>' if aside else "") + "</div>")
+                rows.append(f'<div class="x-row off"><span class="x-n off"><bdi dir="ltr">{esc(label)}</bdi></span>'
+                            f'<span class="x-head"><b>{esc(title)}</b><small>עוד לא סוכם</small></span></div>')
+        rows += [reading_row(r, here) for r in c["readings"] if not r.get("home")]
+        if rows:
+            sums.append('<h2 class="x-h2">שיעורים</h2><div class="x-rows">' + "".join(rows) + "</div>")
     elif c["readings"]:
-        lr = "".join(f'<a href="{here(r)}"><span class="tag reading">קריאה</span><span class="fill">{esc(lesson_label(r))}</span></a>' for r in c["readings"])
-        body.append(f'<div class="section"><h2>קריאות</h2><div class="list">{lr}</div></div>')
+        sums.append('<h2 class="x-h2">קריאות</h2><div class="x-rows">' + "".join(reading_row(r, here, False) for r in c["readings"]) + "</div>")
+    panes.append(("p-sum", "סיכומים", "".join(sums)))
 
-    bar = (brand(root) + f'<nav class="crumbs" aria-label="מיקום"><span>/</span><span>{esc(c["semester"])}</span><span>/</span><b>{esc(c["name"])}</b></nav><span class="grow"></span>'
-           + f'<a class="iconbtn" href="{root}index.html#search" aria-label="חיפוש">{ICON_SEARCH}</a>')
+    # ---- one tab per tab of a combined summary that holds topics (the material, the examples)
+    for cs in c["combined"]:
+        for pid, name in cs["tabs"]:
+            ts = [t for t in cs["topics"] if t["pane"] == pid]
+            if len(ts) < 2:
+                continue
+            rows = "".join(f'<a class="x-row" href="{here(cs)}#{t["id"]}"><span class="x-n">{esc(t["n"] or str(i))}</span>'
+                           f'<span class="x-head"><b>{esc(t["title"])}</b><small>{esc(t["gist"])}</small></span></a>' for i, t in enumerate(ts, 1))
+            panes.append(("x" + pid, f'{esc(name)}<span class="count">{len(ts)}</span>', f'<div class="x-rows">{rows}</div>'))
+
+    # ---- concepts
+    concepts = [(x, k) for x in c["items"] for k in x["concepts"]]
+    if concepts:
+        ch = "".join(f'<li><a href="{here(x)}#{k["id"]}">{esc(k["term"])}</a></li>' for x, k in concepts)
+        panes.append(("p-concepts", f'מושגים<span class="count">{len(concepts)}</span>', f'<ul class="chips">{ch}</ul>'))
+
+    tabs = "".join(f'<a href="#{pid}" role="tab" data-pane="{pid}">{label}</a>' for pid, label, _ in panes)
+    body = ['<section class="hero">' + "".join(hero) + "</section>",
+            f'<div class="tabs"><nav role="tablist" aria-label="חלקי הקורס">{tabs}</nav></div>']
+    body += [f'<section class="pane" id="{pid}">{h}</section>' for pid, _, h in panes]
+    where = crumbs(root, (c["semester"], None), (c["name"], None))
     dst = OUT / c["dir"][0] / c["dir"][1] / "index.html"
     dst.parent.mkdir(parents=True, exist_ok=True)
-    dst.write_text(page(f'{c["name"]} · סיכומי לימודים', root, "\n".join(body), bar), encoding="utf-8")
+    dst.write_text(page(f'{c["name"]} · סיכומי לימודים', root, "\n".join(body), where), encoding="utf-8")
 
 
 def course_card(c):
-    return f'''<a class="card" href="{c["url"]}">
-<span class="row">{type_chip(c["type"])}<span class="muted">עודכן {short_date(c["updated"])}</span></span>
-<span class="name">{esc(c["name"])}</span>
-<span class="muted">{esc(c["lecturer"])}</span>
-<span class="row"><span>{count_line(c)}</span><span style="color:var(--accent);font-weight:500">לעמוד הקורס ←</span></span></a>'''
+    return (f'<a class="card" href="{c["url"]}">'
+            f'<span class="x-kick"><span>{type_pill(c["type"])}</span><span>עודכן {short_date(c["updated"])}</span></span>'
+            f'<span class="x-name">{esc(c["name"])}</span><span class="tgist">{esc(c["lecturer"])}</span>'
+            f'<span class="x-foot"><span>{count_line(c)}</span><b>לעמוד הקורס ←</b></span></a>')
+
+
+def row_for(s):
+    pill = {"reading": "rd", "combined": "r"}.get(s["kind"], "")
+    title = lesson_label(s) if s["kind"] == "reading" else s["title"]
+    return (f'<a class="x-row" href="{url(*s["rel"].parts)}"><span class="x-pill {pill}">{esc(kind_label(s))}</span>'
+            f'<span class="x-head"><b>{esc(title)}</b><small>{esc(s["course"]["name"])}</small></span><span class="x-end">{short_date(s["updated"])}</span></a>')
 
 
 def write_home(courses, summaries):
@@ -529,23 +541,21 @@ def write_home(courses, summaries):
     for c in courses.values():
         by_sem.setdefault(c["semester"], []).append(c)
     sems = sorted(by_sem, key=semester_key, reverse=True)
-    body = []
     current = sems[0]
-    body.append(f'<p class="kicker">{esc(current)}</p><h1>הסמסטר שלי</h1>'
-                f'<p class="lead">{len(summaries)} סיכומים · {len(courses)} קורסים</p>'
-                f'<label class="search" id="search">{ICON_SEARCH}<input id="q" type="search" placeholder="חיפוש קורס, נושא, מושג או מחבר" aria-label="חיפוש" autocomplete="off"></label>'
-                f'<div id="results" class="list" hidden></div>')
-    body.append('<div class="section grid">' + "".join(course_card(c) for c in sorted(by_sem[current], key=lambda c: c["updated"], reverse=True)) + "</div>")
+    now = sorted(by_sem[current], key=lambda c: c["updated"], reverse=True)
+    last = max(s["updated"] for s in summaries)
+    hero = ('<section class="hero"><p class="course">סיכומי לימודים · אוניברסיטת רייכמן</p>'
+            f'<h1 class="title">{esc(current)}</h1>'
+            f'<div class="meta"><span>{len(courses)} קורסים</span><span>{len(summaries)} סיכומים</span><span>עודכן {short_date(last)}</span></div>'
+            f'<label class="x-search" id="search">{ICON_SEARCH}<input id="q" type="search" placeholder="חיפוש קורס, נושא, מושג או מחבר" aria-label="חיפוש" autocomplete="off"><kbd>/</kbd></label>'
+            '<div id="results" class="x-rows" hidden></div></section>')
+    body = [hero, '<h2 class="x-h2">הקורסים שלי</h2><div class="x-grid">' + "".join(course_card(c) for c in now) + "</div>"]
     recent = sorted(summaries, key=lambda s: (s["updated"], str(s["rel"])), reverse=True)[:6]
-    rows = "".join(f'<a href="{url(*s["rel"].parts)}"><span class="tag {s["kind"]}">{esc(kind_label(s))}</span>'
-                   f'<span class="fill">{esc(lesson_label(s) if s["kind"] == "reading" else s["title"])}</span>'
-                   f'<span class="muted">{esc(s["course"]["name"])}</span></a>' for s in recent)
-    body.append(f'<div class="section"><h2>נוסף לאחרונה</h2><div class="list">{rows}</div></div>')
+    body.append('<h2 class="x-h2">נוסף לאחרונה</h2><div class="x-rows">' + "".join(row_for(s) for s in recent) + "</div>")
     for sem in sems[1:]:
-        body.append(f'<div class="section"><h2>{esc(sem)}</h2><div class="grid">' + "".join(course_card(c) for c in by_sem[sem]) + "</div></div>")
-    body.append('<footer class="site section">האתר נבנה אוטומטית מתוך הסיכומים בכל עדכון.</footer>')
+        body.append(f'<h2 class="x-h2">{esc(sem)}</h2><div class="x-grid">' + "".join(course_card(c) for c in by_sem[sem]) + "</div>")
     body.append(SEARCH_JS)
-    (OUT / "index.html").write_text(page("סיכומי לימודים", "", "\n".join(body), brand("") + '<span class="grow"></span>'), encoding="utf-8")
+    (OUT / "index.html").write_text(page("סיכומי לימודים", "", "\n".join(body), "<b>סיכומי לימודים</b> · רייכמן"), encoding="utf-8")
 
 
 SEARCH_JS = """<script>
@@ -555,7 +565,7 @@ function load(){if(data)return Promise.resolve(data);return fetch('search.json')
 function esc(s){return s.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function run(){var t=norm(q.value.trim());if(!t){out.hidden=true;out.innerHTML='';return;}
 load().then(function(d){var words=t.split(' ');var hits=d.filter(function(e){return words.every(function(w){return e.n.indexOf(w)>=0;});}).slice(0,40);
-out.hidden=false;out.innerHTML=hits.length?hits.map(function(e){return '<a href="'+e.u+'"><span class="tag '+e.k+'">'+esc(e.l)+'</span><span class="fill">'+esc(e.t)+(e.x?'<br><small class="muted">'+esc(e.x)+'</small>':'')+'</span><span class="muted">'+esc(e.c)+'</span></a>';}).join(''):'<a><span class="fill muted">לא נמצאו תוצאות</span></a>';});}
+var P={reading:'rd',combined:'r',concept:'k'};out.hidden=false;out.innerHTML=hits.length?hits.map(function(e){return '<a class="x-row" href="'+e.u+'"><span class="x-pill '+(P[e.k]||'')+'">'+esc(e.l)+'</span><span class="x-head"><b>'+esc(e.t)+'</b><small>'+esc(e.x?e.x+' · '+e.c:e.c)+'</small></span></a>';}).join(''):'<div class="x-row off"><span class="x-head">לא נמצאו תוצאות</span></div>';});}
 q.addEventListener('input',run);q.addEventListener('focus',load);if(location.hash==='#search')q.focus();})();
 </script>"""
 
