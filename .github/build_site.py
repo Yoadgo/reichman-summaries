@@ -281,6 +281,32 @@ a.x-tile:hover,.x-tile.lift:hover{transform:translateY(-3px);border-color:color-
 .x-days{flex:0 0 auto;min-width:46px;text-align:center;border-radius:12px;background:var(--accent-soft);color:var(--accent);padding:5px 6px;font-size:11px;line-height:1.2}
 .x-days b{display:block;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
 .x-days.soon{background:color-mix(in srgb,var(--warn) 16%,var(--surface));color:var(--warn)}
+/* home sections */
+.x-sec{display:flex;align-items:baseline;flex-wrap:wrap;gap:10px;font:400 20px/1.25 var(--display);color:var(--ink);margin:18px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--rule)}
+.x-sec .x-c{font:600 12px var(--body);color:var(--muted);background:var(--rule);border-radius:99px;padding:2px 9px}
+.x-sec small{font:400 12.5px var(--body);color:var(--muted);margin-inline-start:auto}
+.x-me{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));background:color-mix(in srgb,var(--ink) 3%,var(--surface));border:1px dashed var(--rule);border-radius:20px}
+.x-me.n2{--n:2}.x-me.n1{--n:1}
+.x-me-c{display:flex;flex-direction:column;gap:5px;padding:12px 18px;min-width:0;color:var(--ink);text-decoration:none}
+.x-me-c + .x-me-c{border-inline-start:1px dashed var(--rule)}
+.x-me-c.x-list{padding:14px 12px 8px}
+.x-me-c.x-list > .x-kick{padding:0 8px}
+.x-me-c .x-rows{border:0;box-shadow:none;background:transparent;margin:0}
+.x-me-c .x-row{padding:6px 8px;border-radius:12px;border-top:0}
+.x-me-c .x-big-n{font-size:28px}
+.x-cont .x-btn{align-self:flex-start}
+a.x-cont:hover .x-btn{filter:brightness(1.08)}
+.x-courses{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.x-courses .x-kick .x-pill{font-size:11px}
+.x-recent{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.x-recent .x-row{border-top:0;padding:10px 16px}
+.x-recent .x-row + .x-row{border-inline-start:1px solid var(--rule)}
+.x-courses .x-tile{padding:14px 18px;gap:6px}
+.x-courses .x-name{font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.x-homepage .hero{padding:6px 0 0;align-items:center}
+body.x-homepage .hero .course{margin-bottom:2px}
+body.x-homepage .hero .title{font-size:clamp(28px,2.8vw,36px)}
+body.x-homepage .x-foot-site{padding:20px 0 8px}
 /* home hero */
 .x-home-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,520px);gap:24px;align-items:end;padding-bottom:8px}
 .x-home-hero .title{margin-bottom:6px}
@@ -323,8 +349,9 @@ a.x-tile:hover,.x-tile.lift:hover{transform:translateY(-3px);border-color:color-
 /* bottom bar on phones */
 .x-dock{display:none}
 .x-foot-site{color:var(--muted);font-size:11.5px;text-align:center;padding:44px 0 12px}
-@media (max-width:1100px){.x-bento{grid-template-columns:repeat(2,minmax(0,1fr))}.x-cols{grid-template-columns:1fr}.x-side{position:static}.x-home-hero{grid-template-columns:1fr}}
+@media (max-width:1100px){.x-me{grid-template-columns:1fr}.x-me-c + .x-me-c{border-inline-start:0;border-top:1px dashed var(--rule)}.x-bento{grid-template-columns:repeat(2,minmax(0,1fr))}.x-cols{grid-template-columns:1fr}.x-side{position:static}.x-home-hero{grid-template-columns:1fr}}
 @media (max-width:640px){
+ .x-recent{grid-template-columns:1fr}.x-recent .x-row + .x-row{border-inline-start:0;border-top:1px solid var(--rule)}.x-sec{font-size:19px;margin-top:30px}
  .x-bento{grid-template-columns:1fr;gap:14px}.x-big,.x-wide{grid-column:auto;grid-row:auto}.x-big{padding:22px}
  .x-sub{padding-inline-start:18px}.x-row .x-end{display:none}.x-name{font-size:21px}
  body.x-site{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
@@ -503,7 +530,7 @@ $$('.x-dock a').forEach(function(a){if(a.dataset.on===PAGE)a.classList.add('on')
 
 def page(title, root, body, where, kind="site", hue=None, concepts_href=""):
     """A site page in the summary's own shell: same top bar, fonts and components, full width."""
-    cls = "x-site" + (" x-hue" if hue is not None else "")
+    cls = "x-site" + (" x-hue" if hue is not None else "") + (" x-homepage" if kind == "home" else "")
     style = f' style="--h:{hue}"' if hue is not None else ""
     dock = (f'<nav class="x-dock" aria-label="ניווט מהיר">'
             f'<a href="{root}index.html" data-on="home">{ICON_HOME}<span>בית</span></a>'
@@ -886,30 +913,15 @@ def write_course(c):
     dst.write_text(html_, encoding="utf-8")
 
 
-def course_tile(c):
+def course_tile(c, latest=False):
+    badge = f'<span class="x-pill">עודכן לאחרונה · {short_date(c["updated"])}</span>' if latest else f'<span>עודכן {short_date(c["updated"])}</span>'
+    meta = " · ".join(x for x in (c["lecturer"], c["assessment"] and c["type"] and "קורס " + c["type"]) if x)
     return (f'<a class="x-tile x-hue" style="--h:{c["hue"]}" href="{c["url"]}" data-x-items="{course_items(c)}">'
-            f'<span class="x-kick"><span><i class="x-dot"></i>{esc(c["type"] and "קורס " + c["type"])}</span><span class="x-new x-news" hidden></span></span>'
+            f'<span class="x-kick"><span><i class="x-dot"></i>{esc(c["type"] and "קורס " + c["type"])}</span>{badge}</span>'
             f'<span class="x-name">{esc(c["name"])}</span><span class="tgist">{esc(c["lecturer"])}</span>'
+            f'<span class="x-new x-news" hidden style="align-self:flex-start"></span>'
             f'<span class="x-bar"></span><span class="x-bar-t"></span>'
             f'<span class="x-foot"><span>{count_line(c)}</span><b>לעמוד הקורס ←</b></span></a>')
-
-
-def big_tile(c):
-    cs = c["combined"][0] if c["combined"] else None
-    lead = c["lessons"][-1] if c["lessons"] else (c["items"][0])
-    main = cs or lead
-    chips = ""
-    if cs and cs["parts"]:
-        chips = '<ul class="chips">' + "".join(f'<li><a href="{su(cs)}#{esc(pid)}"><span class="n">{esc(n)}</span>{esc(label)}</a></li>' for pid, n, label in cs["parts"]) + "</ul>"
-    meta = " · ".join(x for x in (c["lecturer"], c["assessment"]) if x)
-    return (f'<div class="x-tile lift x-big x-hue" style="--h:{c["hue"]}" data-x-items="{course_items(c)}">'
-            f'<span class="x-kick"><span><i class="x-dot"></i>הקורס הפעיל · עודכן {short_date(c["updated"])}</span><span class="x-new x-news" hidden></span></span>'
-            f'<h2 class="x-name">{esc(c["name"])}</h2><span class="tgist">{esc(meta)}</span>'
-            f'<p style="margin:4px 0 0;font-size:15.5px;line-height:1.75">{esc(main["gist"] or main["title"])}</p>{chips}'
-            f'<span class="x-bar"></span><span class="x-bar-t"></span>'
-            f'<span class="x-foot" style="justify-content:flex-start;gap:10px;flex-wrap:wrap">'
-            f'<a class="x-btn" href="{su(main)}">{"לפתיחת הסיכום הכולל" if cs else "לסיכום האחרון"} ←</a>'
-            f'<a class="x-btn ghost" href="{c["url"]}">לעמוד הקורס</a></span></div>')
 
 
 def row_for(s):
@@ -933,17 +945,21 @@ def write_home(courses, summaries):
             f'<div class="meta"><span>{len(courses)} קורסים</span><span>{len(summaries)} סיכומים</span><span>עודכן {short_date(last)}</span></div></div>'
             f'<button class="x-search" type="button" id="search" data-x-search>{ICON_SEARCH}<span class="x-ph">חיפוש קורס, נושא, מושג או מחבר</span><kbd>/</kbd></button></section>')
 
-    tiles = [big_tile(now[0])]
-    # continue reading (filled in the browser; until then points at the newest summary)
-    tiles.append(f'<a class="x-tile x-cont x-hue" id="x-cont" style="--h:{newest["course"]["hue"]}" href="{su(newest)}">'
-                 f'<span class="x-kick"><span>{ICON_BOOK.replace("<svg ", "<svg width=15 height=15 style=vertical-align:-2px;margin-inline-end:6px ")}<span>מומלץ להתחיל כאן</span></span></span>'
-                 f'<b>{esc(full_title(newest))}</b><span class="x-where">{esc(newest["course"]["name"])} · הסיכום האחרון שנוסף</span>'
-                 f'<span class="x-where x-cont-at"></span><span class="x-foot"><span></span><b>להמשיך ←</b></span></a>')
+    def sec(title, count="", sub=""):
+        c = f' <span class="x-c">{count}</span>' if count != "" else ""
+        sb = f'<small>{esc(sub)}</small>' if sub else ""
+        return f'<h2 class="x-sec">{esc(title)}{c}{sb}</h2>'
+
+    # 1. personal status: where I stopped, what's new, deadlines (one panel, not course cards)
+    me = []
+    me.append(f'<a class="x-me-c x-cont x-hue" id="x-cont" style="--h:{newest["course"]["hue"]}" href="{su(newest)}">'
+              f'<span class="x-kick"><span>מומלץ להתחיל כאן</span></span>'
+              f'<b>{esc(full_title(newest))}</b><span class="x-where">{esc(newest["course"]["name"])} · הסיכום האחרון שנוסף</span>'
+              f'<span class="x-where x-cont-at"></span><span class="x-foot"><span class="x-btn">להמשיך לקרוא ←</span></span></a>')
     all_ = esc(json.dumps([[su(s), s["learned"], s["updated"], full_title(s), s["course"]["name"]] for s in summaries], ensure_ascii=False))
-    tiles.append(f'<div class="x-tile" id="x-newsbox" data-all="{all_}"><span class="x-kick"><span>מה חדש מאז הביקור</span></span>'
-                 f'<span class="x-big-n">·</span><span class="tgist x-nb-t"></span><div class="x-rows x-nb-l" style="border:0"></div>'
-                 f'<span class="x-bar" style="margin-top:auto"></span><span class="x-bar-t"></span></div>')
-    tiles += [course_tile(c) for c in now[1:]]
+    me.append(f'<div class="x-me-c" id="x-newsbox" data-all="{all_}"><span class="x-kick"><span>מה חדש מאז הביקור</span></span>'
+              f'<span class="x-big-n">·</span><span class="tgist x-nb-t"></span><div class="x-rows x-nb-l" style="border:0"></div>'
+              f'<span class="x-bar" style="margin-top:auto"></span><span class="x-bar-t"></span></div>')
     dl = sorted(r for c in now for r in deadline_rows(c, True))
     if dl:
         dl_html = f'<div class="x-rows x-dl">{"".join(r for _, r in dl)}</div>'
@@ -952,14 +968,20 @@ def write_home(courses, summaries):
             f'<a class="x-row x-hue" style="--h:{c["hue"]}" href="{c["url"]}"><span class="x-n">{ICON_CARDS.replace("<svg ", "<svg width=16 height=16 ")}</span>'
             f'<span class="x-head"><b>{esc(c["name"])}</b><small style="-webkit-line-clamp:3">{esc(c["assessment"])}</small></span></a>' for c in now if c["assessment"]) + "</div>"
     if dl or any(c["assessment"] for c in now):
-        tiles.append(f'<div class="x-tile x-list"><span class="x-kick"><span>מטלות ומבחנים</span></span>{dl_html}</div>')
-    recent = sorted(summaries, key=lambda s: (s["updated"], str(s["rel"])), reverse=True)[:6]
-    tiles.append('<div class="x-tile x-list x-full plain"><span class="x-kick"><span>נוסף לאחרונה</span></span>'
-                 '<div class="x-rows" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));column-gap:8px">'
-                 + "".join(row_for(s) for s in recent) + "</div></div>")
-    body = [hero, '<div class="x-bento">' + "".join(tiles) + "</div>"]
+        me.append(f'<div class="x-me-c x-list"><span class="x-kick"><span>מטלות ומבחנים</span></span>{dl_html}</div>')
+    body = [hero, sec("איפה אני עומד", sub="נשמר בדפדפן הזה בלבד"), f'<div class="x-me n{len(me)}">' + "".join(me) + "</div>"]
+
+    # 2. courses of the current semester: equal cards, newest-updated first
+    body.append(sec(f"הקורסים שלי · {current}", len(now)))
+    body.append('<div class="x-courses">' + "".join(course_tile(c, i == 0) for i, c in enumerate(now)) + "</div>")
+
+    # 3. recently added summaries
+    recent = sorted(summaries, key=lambda s: (s["updated"], str(s["rel"])), reverse=True)[:3]
+    body.append(sec("נוסף לאחרונה", len(recent)))
+    body.append('<div class="x-rows x-recent">' + "".join(row_for(s) for s in recent) + "</div>")
+
     for sem in sems[1:]:
-        body.append(f'<h2 class="x-h2">{esc(sem)}</h2><div class="x-bento">' + "".join(course_tile(c) for c in by_sem[sem]) + "</div>")
+        body.append(sec(sem, len(by_sem[sem])) + '<div class="x-courses">' + "".join(course_tile(c) for c in by_sem[sem]) + "</div>")
     concepts_href = now[0]["url"] + "#p-concepts"
     (OUT / "index.html").write_text(page("סיכומי לימודים", "", "\n".join(body), "<b>סיכומי לימודים</b> · רייכמן",
                                          kind="home", concepts_href=concepts_href), encoding="utf-8")
