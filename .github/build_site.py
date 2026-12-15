@@ -572,6 +572,18 @@ figure.x-figflash{outline:3px solid var(--accent);outline-offset:6px;border-radi
 .s-con small.s-ctx{flex:0 1 auto;max-width:30%;opacity:.7;font-size:11.5px}
 .s-txt small b{color:var(--ink);opacity:.8}
 @media (max-width:640px){.s-con small.s-ctx{flex:1 0 100%;max-width:none;padding:0}}
+
+/* v6: context sits at the far left of the row (topics, summaries, concepts); in graphics it goes under the title */
+.s-line small.s-ctx{flex:0 1 auto;margin-inline-start:auto;text-align:end;max-width:45%;padding-inline-start:12px}
+.s-con small.s-ctx{max-width:30%}
+.s-fig .s-ft{display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-width:0}
+.s-fig .s-ft b{max-width:none}
+.s-fig .s-ft small.s-ctx{margin:0;text-align:start;max-width:none;padding:0;flex:none}
+.s-fig{padding-top:9px;padding-bottom:9px}
+.s-fig .s-th{width:104px;height:64px}
+@media (max-width:640px){.s-line small.s-ctx{margin-inline-start:0;text-align:start;max-width:none;padding-inline-start:26px}
+.s-con small.s-ctx{padding:0}
+.s-fig{flex-wrap:nowrap}.s-fig .s-ft small.s-ctx{padding:0;flex:none}.s-fig .s-th{width:84px;height:54px}}
 """
 
 SITE_CSS = SHARED_CSS + r"""
@@ -829,7 +841,7 @@ var ROW={
   course:function(e,Q){return A(e.u,'s-chip','',(e.i?e.i+' ':'')+marks(e.t,Q),{e:e,Q:Q});},
   sum:function(e,Q,q){var tg=tagOf(e);return A(e.u,'s-line',q,(tg?'<span class="s-tag">'+esc(tg)+'</span>':'')+'<b>'+marks(e.t,Q)+'</b>'+ctx(e),{e:e,Q:Q});},
   topic:function(e,Q,q){return A(e.u,'s-line',q,'<span class="s-hash">#</span><b>'+marks(e.t,Q)+'</b>'+ctx(e,e.s),{e:e,Q:Q});},
-  fig:function(e,Q,q){return A(e.u,'s-line s-fig',q,'<span class="s-fi">'+svg('f-'+e.f)+'</span><b>'+marks(e.t,Q)+'</b>'+ctx(e,e.s)+thumb(e),{e:e,Q:Q});},
+  fig:function(e,Q,q){return A(e.u,'s-line s-fig',q,'<span class="s-fi">'+svg('f-'+e.f)+'</span><span class="s-ft"><b>'+marks(e.t,Q)+'</b>'+ctx(e,e.s)+'</span>'+thumb(e),{e:e,Q:Q});},
   concept:function(e,Q,q){return A(e.u,'s-line s-con',q,'<b>'+marks(e.t,Q)+'</b>'+(e.e?'<span class="s-en">'+esc(e.e)+'</span>':'')+'<span class="s-def">'+esc(e.x||'')+'</span>'+ctx(e,e.s),{e:e,Q:Q});},
   text:function(g,Q,q){var e=g.hits[0].e,n=g.hits.length;return A(e[0],'s-txt',q,'<small><b>'+esc(e[2])+'</b> · '+esc(shortC(e[3]))+(n>1?' · '+n+' מופעים':e[1]&&e[1]!==e[2]?' › '+esc(e[1]):'')+'</small><span class="s-snip">'+marks(e[4],Q,200)+'</span>',{tg:g,Q:Q});}};
 function best(e,Q,q){var k=e.g==='course'?'':e.g,ctx=[e.s,e.c].filter(Boolean).join(' · '),sub=e.g==='course'?(e.x?'מרצה: '+e.x:''):(e.x||'');
