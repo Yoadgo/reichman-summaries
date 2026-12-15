@@ -296,6 +296,84 @@ mark.x-flash{animation:x-flash 2.4s ease}
 @keyframes x-shimmer{to{background-position:-200% 0}}
 @media (prefers-reduced-motion:reduce){.x-ov.on,.x-ov-box,.x-skel{animation:none}}
 @media (max-width:640px){.x-top{bottom:calc(92px + env(safe-area-inset-bottom));left:14px}.x-ov{padding:0;align-items:stretch}.x-ov-box{max-height:none;border-radius:0;width:100%}.x-search kbd,.x-ov-tip{display:none}.x-ov-x{display:block}}
+/* ---------- modern look (Apple-like): neutral greys, hairlines, glass, soft depth ---------- */
+:root{
+  --page:#F5F5F7;--surface:#FFFFFF;--ink:#1D1D1F;--muted:#6E6E73;
+  --accent:#0071E3;--accent-soft:#E8F1FC;--rule:rgba(0,0,0,.09);
+  --shadow:0 1px 1px rgba(0,0,0,.03),0 4px 14px rgba(0,0,0,.05);
+  --shadow-lift:0 2px 4px rgba(0,0,0,.04),0 18px 40px rgba(0,0,0,.10);
+  --glass:rgba(251,251,253,.72);
+  --body:-apple-system,BlinkMacSystemFont,"SF Pro Text","Rubik",system-ui,sans-serif;
+  --display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Rubik",system-ui,sans-serif;
+  --r-lg:20px;--r:14px;
+}
+:root[data-theme="dark"]{
+  --page:#000000;--surface:#1C1C1E;--ink:#F5F5F7;--muted:#98989D;
+  --accent:#2997FF;--accent-soft:#0B2540;--rule:rgba(255,255,255,.11);
+  --shadow:none;--shadow-lift:0 18px 40px rgba(0,0,0,.6);--glass:rgba(22,22,23,.72);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --page:#000000;--surface:#1C1C1E;--ink:#F5F5F7;--muted:#98989D;
+  --accent:#2997FF;--accent-soft:#0B2540;--rule:rgba(255,255,255,.11);
+  --shadow:none;--shadow-lift:0 18px 40px rgba(0,0,0,.6);--glass:rgba(22,22,23,.72);}}
+/* course colour: only the accent, lines stay neutral */
+.x-hue{--accent:oklch(55% .17 var(--h));--accent-soft:oklch(95.5% .03 var(--h));--rule:rgba(0,0,0,.09)}
+[data-theme="dark"] .x-hue{--accent:oklch(74% .13 var(--h));--accent-soft:oklch(26% .05 var(--h));--rule:rgba(255,255,255,.11)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .x-hue{--accent:oklch(74% .13 var(--h));--accent-soft:oklch(26% .05 var(--h));--rule:rgba(255,255,255,.11)}}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+/* a faint wash of colour behind the top of the page */
+body.x-site{background:radial-gradient(1100px 520px at 85% -120px,color-mix(in srgb,var(--accent) 9%,transparent),transparent 70%),radial-gradient(900px 480px at 5% -160px,color-mix(in srgb,#AF52DE 7%,transparent),transparent 70%),var(--page);background-attachment:fixed}
+/* glass top bar */
+.topbar{background:var(--glass)!important;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--rule)!important;box-shadow:none!important}
+.topbar .tool,a.tool{border-radius:50%!important;border:0!important;background:transparent!important;transition:background .2s}
+.topbar .tool:hover,a.tool:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)!important}
+/* type */
+.title,.x-name,.x-sec,h1,h2,h3{font-family:var(--display);letter-spacing:-.015em}
+.hero .title{font-weight:700;letter-spacing:-.025em}
+body.x-site .hero .title{background:linear-gradient(100deg,var(--ink) 30%,color-mix(in srgb,var(--accent) 80%,var(--ink)));-webkit-background-clip:text;background-clip:text;color:transparent}
+.x-name{font-weight:650}
+.x-sec{font-weight:700;font-size:21px;border-bottom:0!important;padding-bottom:0!important}
+.x-sec .x-c{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+/* cards: hairline, big radius, soft depth, a light that follows the pointer */
+.x-tile,.x-rows,.x-me,.sitenav a,.x-term{border:.5px solid var(--rule)!important;box-shadow:var(--shadow)}
+.x-tile{border-radius:22px;overflow:hidden;isolation:isolate}
+.x-tile::before{inset:0!important;height:auto!important;border-radius:inherit!important;opacity:0!important;background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),color-mix(in srgb,var(--accent) 13%,transparent),transparent 60%)!important;transition:opacity .3s;z-index:-1}
+.x-tile:hover::before{opacity:1!important}
+a.x-tile:hover,.x-tile.lift:hover,.sitenav a:hover,.x-term:hover{transform:translateY(-3px) scale(1.008)!important;box-shadow:var(--shadow-lift)!important;border-color:var(--rule)!important}
+.x-tile,.sitenav a,.x-term{transition:transform .45s cubic-bezier(.2,.9,.25,1.15),box-shadow .35s,border-color .2s}
+.x-me{background:color-mix(in srgb,var(--surface) 60%,transparent)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-style:solid!important}
+.x-me-c + .x-me-c{border-inline-start:.5px solid var(--rule)!important}
+.x-me .x-rows,.x-tile .x-rows{border:0!important;box-shadow:none!important;background:transparent!important}
+.x-me .x-rows:empty{display:none}
+@media (max-width:1100px){.x-me-c + .x-me-c{border-inline-start:0!important;border-top:.5px solid var(--rule)!important}}
+.x-row{border-top:.5px solid var(--rule)!important}
+.x-row:first-child{border-top:0!important}
+.x-recent .x-row + .x-row{border-inline-start:.5px solid var(--rule)!important;border-top:0!important}
+/* course icon as a small rounded square */
+.x-ico{display:inline-grid;place-items:center;width:1.55em;height:1.55em;border-radius:.45em;background:var(--accent-soft);font-size:.8em;vertical-align:.12em;margin-inline-end:8px}
+.x-dot{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+/* controls: pills, thin bars */
+.x-btn{border-radius:999px!important;padding:8px 18px!important;font-weight:500;transition:transform .2s,filter .2s}
+.x-btn:active{transform:scale(.97)}
+.x-pill{border-radius:999px;font-weight:600}
+.x-bar{height:5px!important;background:color-mix(in srgb,var(--ink) 7%,transparent)!important}
+.x-bar::after{background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 60%,#fff))!important}
+.x-search{border-radius:14px;border:.5px solid var(--rule)!important;background:color-mix(in srgb,var(--surface) 80%,transparent)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.chips a,.tabs a,.tabs nav{border-radius:999px}
+/* search window like Spotlight: glass, centred */
+.x-ov{background:rgba(0,0,0,.18)!important;-webkit-backdrop-filter:blur(6px)!important;backdrop-filter:blur(6px)!important}
+.x-ov-box{background:var(--glass)!important;-webkit-backdrop-filter:saturate(180%) blur(30px);backdrop-filter:saturate(180%) blur(30px);border:.5px solid var(--rule)!important;border-radius:22px!important;box-shadow:0 30px 80px rgba(0,0,0,.28)!important}
+.x-ov-box .x-search{background:transparent!important;-webkit-backdrop-filter:none;backdrop-filter:none;border:0!important;border-bottom:.5px solid var(--rule)!important}
+.x-ov-box .x-search input{font-size:21px!important}
+a.x-row:hover,.x-row.sel{background:color-mix(in srgb,var(--accent) 12%,transparent)!important}
+.x-ov-res .x-row.sel{background:var(--accent)!important;color:#fff}
+.x-ov-res .x-row.sel small,.x-ov-res .x-row.sel .x-snip{color:rgba(255,255,255,.85)!important;opacity:1}
+.x-ov-res .x-row.sel .x-pill{background:rgba(255,255,255,.22);color:#fff}
+.x-ov-res .x-row{border-top:0!important;margin:0 8px;border-radius:12px!important}
+/* gentle entrance while scrolling */
+@media (prefers-reduced-motion:no-preference){@supports (animation-timeline:view()){
+  .x-tile,.x-me,.x-rows,.sitenav a{animation:x-rise both linear;animation-timeline:view();animation-range:entry 0% entry 40%}}}
+@keyframes x-rise{from{opacity:0;transform:translateY(18px) scale(.985)}}
 """
 
 SITE_CSS = SHARED_CSS + r"""
@@ -577,6 +655,9 @@ function markq(){var q=null;try{q=sessionStorage.getItem('x-q');sessionStorage.r
   var d=mk.parentElement;while(d){if(d.tagName==='DETAILS')d.open=true;d=d.parentElement;}
   setTimeout(function(){mk.scrollIntoView({block:'center'});},80);}
 if(PAGE==='summary')addEventListener('load',function(){setTimeout(markq,250);});
+
+/* ---- a soft light that follows the pointer on cards */
+document.addEventListener('pointermove',function(e){var t=e.target.closest&&e.target.closest('.x-tile');if(!t)return;var r=t.getBoundingClientRect();t.style.setProperty('--mx',(e.clientX-r.left)+'px');t.style.setProperty('--my',(e.clientY-r.top)+'px');},{passive:true});
 
 /* ---- back to top */
 if(!document.getElementById('totop')){var topBtn=document.createElement('button');topBtn.type='button';topBtn.className='x-top';topBtn.setAttribute('aria-label','חזרה למעלה');topBtn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
@@ -1096,7 +1177,7 @@ def write_home(courses, summaries):
     hero = ('<section class="hero x-home-hero"><div><p class="course">סיכומי לימודים · אוניברסיטת רייכמן</p>'
             f'<h1 class="title">{esc(current)}</h1>'
             f'<div class="meta"><span>{len(courses)} קורסים</span><span>{len(summaries)} סיכומים</span><span>עודכן {short_date(last)}</span></div></div>'
-            f'<button class="x-search" type="button" id="search" data-x-search>{ICON_SEARCH}<span class="x-ph">חיפוש בכל האתר: קורס, נושא, מושג, מחבר, טקסט</span><kbd>/</kbd></button></section>')
+            f'<button class="x-search" type="button" id="search" data-x-search>{ICON_SEARCH}<span class="x-ph">חיפוש: קורס, נושא, מושג, טקסט</span><kbd>/</kbd></button></section>')
 
     def sec(title, count="", sub=""):
         c = f' <span class="x-c">{count}</span>' if count != "" else ""
