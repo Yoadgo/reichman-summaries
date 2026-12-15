@@ -417,10 +417,14 @@ a.s-it.sel{background:color-mix(in srgb,var(--accent) 13%,transparent);box-shado
 @media (min-width:641px){.x-ov-box{width:min(864px,100%)!important;max-height:88vh!important}.x-ov{padding-top:6vh!important}}
 .x-ov-main .x-ov-res{flex:1 1 auto;min-width:0}
 .x-ov-pv{display:none}
+.s-pvt,.s-tipv{display:none!important}
 @media (min-width:900px){
-  .x-ov-box{width:min(1250px,96vw)!important;height:min(790px,88vh)}
-  .x-ov-main .x-ov-res{flex:0 0 56%}
-  .x-ov-pv{display:block;flex:1 1 auto;min-width:0;overflow:auto;border-inline-start:.5px solid var(--rule);padding:18px 22px 22px;background:color-mix(in srgb,var(--ink) 2.5%,transparent)}}
+  .s-pvt{display:inline-flex!important;align-items:center;gap:5px;flex:0 0 auto;font:500 12.5px var(--body);color:var(--muted);background:none;border:.5px solid var(--rule);border-radius:999px;padding:3px 11px;cursor:pointer}.s-pvt:hover{color:var(--ink)}.s-pvt[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);border-color:transparent}
+  .s-tipv{display:inline!important}
+  .s-pvt svg{width:14px;height:14px}
+  .x-ov-box.pvon{width:min(1250px,96vw)!important;height:min(790px,88vh)}
+  .x-ov-box.pvon .x-ov-main .x-ov-res{flex:0 0 56%}
+  .x-ov-box.pvon .x-ov-pv{display:block;flex:1 1 auto;min-width:0;overflow:auto;border-inline-start:.5px solid var(--rule);padding:18px 22px 22px;background:color-mix(in srgb,var(--ink) 2.5%,transparent)}}
 .x-ov-pv h4{margin:4px 0 2px;font-size:21px;font-weight:600;line-height:1.35;color:var(--ink)}
 .x-ov-pv p{margin:8px 0;font-size:14px;line-height:1.7;color:var(--ink)}
 .x-ov-pv .s-pm{margin:0 0 10px;font-size:12.5px;color:var(--muted)}
@@ -768,7 +772,9 @@ function run(){var inp=$('input',ov),res=$('.x-ov-res',ov),q=inp.value.trim(),my
   }).catch(function(){res.innerHTML='<div class="x-empty">החיפוש זמין כשיש חיבור לרשת</div>';});}
 /* the preview pane (wide screens): what the selected result says, without opening it */
 function L2(u,q,inner){return '<a class="s-pvl" href="'+href(u)+'"'+(q?' data-q="'+esc(q)+'"':'')+'>'+inner+'</a>';}
-function preview(it){var pv=$('.x-ov-pv',ov);if(!pv||!WIDE.matches)return;if(!it){pv.innerHTML='<div class="s-pe">'+svg('text')+'<span>בחרו תוצאה כדי לראות כאן מה כתוב בה</span></div>';return;}
+function pvOn(){return WIDE.matches&&!!get('x-pv');}
+function togglePv(on){put('x-pv',on?1:0);$('.x-ov-box',ov).classList.toggle('pvon',pvOn());$('.s-pvt',ov).setAttribute('aria-pressed',String(pvOn()));var b=$('.s-pvt',ov);if(b)b.setAttribute('aria-pressed',String(pvOn()));paint();}
+function preview(it){var pv=$('.x-ov-pv',ov);if(!pv||!pvOn())return;if(!it){pv.innerHTML='<div class="s-pe">'+svg('text')+'<span>בחרו תוצאה כדי לראות כאן מה כתוב בה</span></div>';return;}
   var q=$('input',ov).value.trim(),Q=it.Q,h='';
   if(it.rec){var v=visits[it.rec]||{};h='<div class="s-pk">להמשיך לקרוא</div><h4>'+esc(v.title||it.rec)+'</h4><p class="s-pm">'+esc(v.course||'')+'</p>';}
   else if(it.tg){var e0=it.tg.hits[0].e;h='<div class="s-pk">בתוך הטקסט · '+it.tg.hits.length+' מופעים</div><h4>'+esc(e0[2])+'</h4><p class="s-pm">'+esc(e0[3])+'</p><div class="s-pl">'+
@@ -796,10 +802,11 @@ if(window.visualViewport){visualViewport.addEventListener('resize',fitOv);visual
 function openSearch(text,sc){
   if(!ov){ov=document.createElement('div');ov.className='x-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','חיפוש');
     var small=matchMedia('(max-width:640px)').matches;
-    ov.innerHTML='<div class="x-ov-box"><label class="x-search">'+me.dataset.icon+'<input type="search" enterkeyhint="go" placeholder="'+(small?'חיפוש באתר':'חיפוש: קורס, נושא, מושג, מחבר, טקסט')+'" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="חיפוש"><kbd>Esc</kbd><button type="button" class="x-ov-x">סגירה</button></label><div class="x-scope" role="toolbar" aria-label="היכן לחפש"></div><div class="x-ov-main"><div class="x-ov-res"></div><div class="x-ov-pv" aria-live="polite"></div></div><div class="x-ov-tip"><span><kbd>↑</kbd><kbd>↓</kbd> בחירה</span><span><kbd>Enter</kbd> פתיחה</span><span><kbd>Tab</kbd> היכן לחפש</span><span><kbd>/</kbd> או <kbd dir="ltr">⌘K</kbd> מכל עמוד</span></div></div>';
+    ov.innerHTML='<div class="x-ov-box"><label class="x-search">'+me.dataset.icon+'<input type="search" enterkeyhint="go" placeholder="'+(small?'חיפוש באתר':'חיפוש: קורס, נושא, מושג, מחבר, טקסט')+'" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="חיפוש"><button type="button" class="s-pvt" aria-pressed="false" title="תצוגה מקדימה (←)">'+svg('text')+'<span>תצוגה מקדימה</span></button><kbd>Esc</kbd><button type="button" class="x-ov-x">סגירה</button></label><div class="x-scope" role="toolbar" aria-label="היכן לחפש"></div><div class="x-ov-main"><div class="x-ov-res"></div><div class="x-ov-pv" aria-live="polite"></div></div><div class="x-ov-tip"><span><kbd>↑</kbd><kbd>↓</kbd> בחירה</span><span><kbd>Enter</kbd> פתיחה</span><span><kbd>Tab</kbd> היכן לחפש</span><span class="s-tipv"><kbd>←</kbd> תצוגה מקדימה</span><span><kbd>/</kbd> או <kbd dir="ltr">⌘K</kbd> מכל עמוד</span></div></div>';
     document.body.appendChild(ov);var inp=$('input',ov);
     ov.addEventListener('click',function(e){if(e.target===ov||e.target.closest('.x-ov-x'))return closeSearch();
       var m=e.target.closest('.s-more');if(m){var g=m.closest('.s-grp');$$('.s-hide',g).forEach(function(x){x.classList.remove('s-hide');});m.remove();inp.focus();return;}
+      if(e.target.closest('.s-pvt')){togglePv(!pvOn());inp.focus();return;}
       var k=e.target.closest('[data-k]');if(k){kind=k.dataset.k;run();inp.focus();return;}
       var pl=e.target.closest('a.s-pvl');if(pl){e.preventDefault();go(pl);return;}
       var f=e.target.closest('[data-fix]');if(f){inp.value=f.dataset.fix;run();inp.focus();return;}
@@ -809,9 +816,10 @@ function openSearch(text,sc){
     inp.addEventListener('input',run);
     inp.addEventListener('keydown',function(e){var rows=vis();
       if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+rows.length)%Math.max(rows.length,1);paint();}
+      else if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&WIDE.matches&&inp.selectionStart===inp.value.length&&inp.selectionEnd===inp.value.length&&(e.key==='ArrowLeft')!==pvOn()){e.preventDefault();togglePv(e.key==='ArrowLeft');}
       else if(e.key==='Tab'){var bs=$$('.x-scope button',ov);if(bs.length){e.preventDefault();var i=bs.findIndex(function(b){return b.dataset.s===scope;});scope=bs[(i+(e.shiftKey?-1:1)+bs.length)%bs.length].dataset.s;run();}}
       else if(e.key==='Enter'&&rows[sel]){e.preventDefault();go(rows[sel]);}});}
-  scope=sc||'all';kind='all';ov.classList.add('on');fitOv();document.documentElement.classList.add('x-noscroll');
+  scope=sc||'all';kind='all';ov.classList.add('on');fitOv();$('.x-ov-box',ov).classList.toggle('pvon',pvOn());document.documentElement.classList.add('x-noscroll');
   var inp=$('input',ov);if(text!=null)inp.value=text;setTimeout(function(){inp.focus();inp.select();},10);run();}
 function closeSearch(){if(ov){ov.classList.remove('on');document.documentElement.classList.remove('x-noscroll');}}
 function typingNow(){var a=document.activeElement||{};return /input|textarea|select/i.test(a.tagName||'')||a.isContentEditable;}
