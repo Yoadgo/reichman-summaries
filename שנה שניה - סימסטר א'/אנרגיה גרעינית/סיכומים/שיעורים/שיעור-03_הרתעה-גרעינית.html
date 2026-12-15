@@ -930,6 +930,84 @@ table.bitab th{min-width:7em;max-width:14em}
 table.bitab th,table.bitab td{padding-inline:10px}
 table.bitab td:not(:first-child){text-align:end;font-variant-numeric:tabular-nums}
 
+/* 1.15 · טבלאות: כותרת ועמודה ראשונה קבועות, מספרים מיושרים, מיון, פס גודל */
+.tablewrap:has(> table.sumtab),.tablewrap:has(> table.bitab){max-height:80vh;overflow:auto;overscroll-behavior:contain}
+table.sumtab thead th,table.bitab thead th{position:sticky;top:0;z-index:2;background:var(--surface)}
+table.sumtab.dt thead th{background:var(--c-violet-soft)}
+table.sumtab tbody th,table.bitab tbody td:first-child{position:sticky;inset-inline-start:0;z-index:1;background:var(--surface)}
+table.sumtab thead th:first-child,table.bitab thead th:first-child{inset-inline-start:0;z-index:3}
+td.num{font-variant-numeric:tabular-nums;text-align:end;white-space:nowrap}
+td.hasmag{position:relative}
+td .mag{position:absolute;inset-inline-end:6px;bottom:3px;height:3px;max-width:calc(100% - 12px);border-radius:2px;background:var(--c-blue);opacity:.45}
+th.sortable{cursor:pointer;user-select:none}
+th.sortable::after{content:"↕";margin-inline-start:4px;font-size:.8em;opacity:.3}
+th[aria-sort=ascending]::after{content:"↑";opacity:.9}
+th[aria-sort=descending]::after{content:"↓";opacity:.9}
+.tbreset{border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:2px 12px;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer}
+.tbbar{border-top:0;margin-top:4px;padding-top:0}
+.tbbar:not(:has(button:not([hidden]))){display:none}
+@media print{.mag,.tbreset{display:none!important} th.sortable::after{content:none}}
+/* 1.15 · "מה רואים כאן": משפט אחד מעל הגרף, המסר לפני הפרטים */
+.fig > .gist{margin:0 0 10px;padding:6px 12px;border-inline-start:3px solid var(--accent);background:var(--accent-soft);border-radius:8px;font-size:14px;line-height:1.55}
+.fig > .gist b{color:var(--accent)}
+
+/* 1.15 · החלפת תצוגה (panel.view) */
+.fig > .panel.view{display:none}
+.js .fig.altview > .panel:not(.orig):not(.view){display:none}
+.js .fig.altview > .panel.view{display:block}
+.js .fig.flip.showorig > .panel.view{display:none}
+.fig.showorig .viewsw{visibility:hidden}
+@media print{.fig > .panel.view{display:none!important}}
+
+/* 1.15 · שלב אחר שלב, וקישור שרטוט↔טקסט */
+.fig ol.steps{display:none}
+.fig [data-step]{transition:opacity .25s}
+.fig.stepping [data-step].st-off{opacity:.1}
+.fig.stepping [data-step].st-now{filter:drop-shadow(0 0 3px var(--accent))}
+.stepctl[hidden]{display:none}
+.stepctl{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.stepctl button{border:1px solid var(--rule);background:var(--surface);border-radius:99px;width:28px;height:24px;cursor:pointer;font:inherit;color:var(--ink)}
+.stepnote{margin:8px 0 0;padding:6px 12px;border-radius:8px;background:var(--accent-soft);font-size:14px}
+g.dlink{cursor:pointer}
+g.dlink:hover,g.dlink:focus-visible,g.dl-on{filter:drop-shadow(0 0 2px var(--accent)) drop-shadow(0 0 7px var(--accent))}
+g.dlink:focus{outline:none}
+.dl-flash{animation:dlflash 1.6s ease-out}
+@keyframes dlflash{0%{background:var(--accent-soft)}100%{background:transparent}}
+[data-box]{cursor:help;border-radius:6px;transition:background .15s}
+[data-box]:hover{background:var(--accent-soft)}
+@media print{.stepctl,.stepnote,.stepsw{display:none!important}.fig [data-step]{opacity:1!important}}
+
+/* 1.15 · בחן אותי */
+.fig.quiz g.qbox:not(.q-open) text{opacity:0}
+.fig.quiz g.qbox:not(.q-open){cursor:pointer}
+.fig.quiz g.qbox:not(.q-open) > rect:first-child{stroke:var(--accent)!important;stroke-width:1.6px!important;stroke-dasharray:5 4}
+.fig.quiz g.qbox.q-open text{animation:qin .25s ease-out}
+@keyframes qin{from{opacity:0}to{opacity:1}}
+table.quiz td.q:not(.q-open){color:transparent;cursor:pointer;background:repeating-linear-gradient(135deg,var(--accent-soft) 0 6px,transparent 6px 12px)}
+table.quiz td.q:not(.q-open) *{visibility:hidden}
+.quizsw.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+@media print{.quizsw{display:none!important}.fig.quiz g.qbox text{opacity:1!important}table.quiz td.q{color:inherit!important;background:none!important}table.quiz td.q *{visibility:visible!important}}
+
+/* 1.15 · פס כלים צף על הגרף, שקוף עד שעומדים עליו */
+.fig.floatbar > .figbar,.tbhost > .tbbar{position:absolute;inset-inline-start:8px;max-width:calc(100% - 16px);width:max-content;margin:0;padding:4px;border:0;border-radius:99px;
+  background:color-mix(in srgb,var(--surface) 78%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);
+  box-shadow:0 1px 2px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.10);opacity:0;transition:opacity .18s;z-index:3}
+.fig.floatbar > .figbar .figzoom{margin-inline-start:0}
+.fig.floatbar:hover > .figbar,.fig.floatbar:focus-within > .figbar,.fig.floatbar.stepping > .figbar,.fig.floatbar.quiz > .figbar,
+.tbhost:hover > .tbbar,.tbhost:focus-within > .tbbar,.tbhost:has(table.quiz) > .tbbar,.tbhost:has(table.sorted) > .tbbar{opacity:1}
+.tbhost{position:relative}
+.tbhost > .tbbar{bottom:8px}
+.barmore{display:none}
+@media (hover:none){
+  .fig.floatbar > .figbar,.tbhost > .tbbar{opacity:1}
+  .barmore{display:inline-block;border:0;background:none;font:inherit;font-size:12px;font-weight:700;color:var(--ink);padding:2px 10px;border-radius:99px;cursor:pointer}
+  .figbar:not(.open) > :not(.barmore){display:none!important}
+  .fig.stepping > .figbar > .barmore,.fig.quiz > .figbar > .barmore{display:none}
+  .fig.stepping > .figbar > :not(.barmore),.fig.quiz > .figbar > :not(.barmore){display:revert!important}
+  .fig.floatbar > .figbar .stepctl[hidden]{display:none!important}
+}
+@media print{.fig.floatbar > .figbar,.tbhost > .tbbar{display:none!important}}
+
 </style>
 <script>
 document.documentElement.classList.add('js');
@@ -1111,6 +1189,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
       <p class="brief">מרתיע: על מה שומרים · יריב: על מה מאיימים · "אם... אז..." · אין בהכרח זהות בין הערכים <span class="ref">שקף 14</span></p>
       <figure class="fig chart flip" data-checked="תמונה">
         <figcaption>הרתעה כאולטימטום <span class="redrawn">שורטט מחדש מתוך שקף 14</span></figcaption>
+        <p class="gist"><b>מה רואים כאן:</b> הרתעה היא אולטימטום: אם תפגע במה שאני שומר עליו, אפגע במה שאני מעריך שקריטי לך. <span class="ref">שקף 14</span></p>
         <div class="panel"><svg viewBox="0 0 870 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="הרתעה כאולטימטום: המרתיע מאיים על מה שהיריב מחשיב כקריטי (לפי הערכת המתגונן), אם היריב יפגע במה שהמתגונן שומר עליו. "אם..." היריב יפגע במה ששומרים, "אז..." המרתיע יפגע במה שמאיימים עליו. אין בהכרח זהות בין ערכי המתגונן והיריב." style="font-family:var(--body,Rubik,sans-serif);direction:rtl;max-width:870px">
 <defs><filter id="ul-sh" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#1E1638" flood-opacity=".13"/></filter><marker id="ul-ar-main" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--c-violet,#6D4BD8)"/></marker><marker id="ul-ar-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--c-gray,#7A7590)"/></marker></defs>
 <ellipse cx="202" cy="154" rx="102" ry="71" style="fill:var(--c-rose,#C8325A);fill-opacity:.12;stroke:var(--c-rose,#C8325A);stroke-width:1.5"/>
@@ -1124,24 +1203,11 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
 <path d="M336,219 L376,219 L378,195 L403,219 L408,219 Q420,219 420,231 L420,289 Q420,301 408,301 L336,301 Q324,301 324,289 L324,231 Q324,219 336,219 Z" style="fill:var(--c-violet-soft,#EFEAFD);stroke:var(--c-violet,#6D4BD8);stroke-width:1.3"/>
 <path d="M178,272 C180,214 105,202 124,148" style="fill:none;stroke:var(--c-gray,#7A7590);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round" marker-end="url(#ul-ar-muted)"/>
 <path d="M584,272 C586,189 682,177 649,130" style="fill:none;stroke:var(--c-gray,#7A7590);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round" marker-end="url(#ul-ar-muted)"/>
-<rect x="124" y="130" width="157" height="37" rx="14" style="fill:var(--c-rose-soft,#FCE6EC);stroke:var(--c-rose,#C8325A);stroke-width:2.2" filter="url(#ul-sh)"/>
-<text x="202" y="153" text-anchor="middle" style="fill:var(--ink,#262338);font-size:16px;font-weight:700">על מה מאיימים</text>
-<rect x="498" y="112" width="151" height="36" rx="14" style="fill:var(--c-blue-soft,#E4EEFC);stroke:var(--c-blue,#2F6FD0);stroke-width:2.2" filter="url(#ul-sh)"/>
-<text x="574" y="135" text-anchor="middle" style="fill:var(--ink,#262338);font-size:16px;font-weight:700">על מה שומרים</text>
-<rect x="119" y="272" width="118" height="123" rx="14" style="fill:var(--c-rose-soft,#FCE6EC);stroke:var(--c-rose,#C8325A);stroke-width:2.2" filter="url(#ul-sh)"/>
-<text x="178" y="302" text-anchor="middle" style="fill:var(--ink,#262338);font-size:15px;font-weight:700">מה מהווה</text>
-<text x="178" y="322" text-anchor="middle" style="fill:var(--ink,#262338);font-size:15px;font-weight:700">ערך קריטי</text>
-<text x="178" y="342" text-anchor="middle" style="fill:var(--ink,#262338);font-size:15px;font-weight:700">בעיני היריב</text>
-<text x="178" y="359" text-anchor="middle" style="fill:var(--c-rose,#C8325A);font-size:12px;font-weight:400">לפי הערכת</text>
-<text x="178" y="375" text-anchor="middle" style="fill:var(--c-rose,#C8325A);font-size:12px;font-weight:400">המתגונן</text>
-<rect x="514" y="272" width="141" height="88" rx="14" style="fill:var(--c-blue-soft,#E4EEFC);stroke:var(--c-blue,#2F6FD0);stroke-width:2.2" filter="url(#ul-sh)"/>
-<text x="584" y="301" text-anchor="middle" style="fill:var(--ink,#262338);font-size:15px;font-weight:700">מה בעל</text>
-<text x="584" y="320" text-anchor="middle" style="fill:var(--ink,#262338);font-size:15px;font-weight:700">ערך קריטי</text>
-<text x="584" y="340" text-anchor="middle" style="fill:var(--ink,#262338);font-size:15px;font-weight:700">בעיני המתגונן</text>
-<rect x="306" y="374" width="151" height="88" rx="14" style="fill:var(--c-violet-soft,#EFEAFD);stroke:var(--c-violet,#6D4BD8);stroke-width:2.2" filter="url(#ul-sh)"/>
-<text x="382" y="403" text-anchor="middle" style="fill:var(--ink,#262338);font-size:15px;font-weight:700">אין בהכרח</text>
-<text x="382" y="422" text-anchor="middle" style="fill:var(--ink,#262338);font-size:15px;font-weight:700">זהות בין ערכי</text>
-<text x="382" y="442" text-anchor="middle" style="fill:var(--ink,#262338);font-size:15px;font-weight:700">המתגונן והיריב</text>
+<g class="qbox"><rect x="124" y="130" width="157" height="37" rx="14" style="fill:var(--c-rose-soft,#FCE6EC);stroke:var(--c-rose,#C8325A);stroke-width:2.2" filter="url(#ul-sh)"/><text x="202" y="153" text-anchor="middle" style="fill:var(--ink,#262338);font-size:16px;font-weight:700">על מה מאיימים</text></g>
+<g class="qbox"><rect x="498" y="112" width="151" height="36" rx="14" style="fill:var(--c-blue-soft,#E4EEFC);stroke:var(--c-blue,#2F6FD0);stroke-width:2.2" filter="url(#ul-sh)"/><text x="574" y="135" text-anchor="middle" style="fill:var(--ink,#262338);font-size:16px;font-weight:700">על מה שומרים</text></g>
+<g class="qbox"><rect x="119" y="272" width="118" height="123" rx="14" style="fill:var(--c-rose-soft,#FCE6EC);stroke:var(--c-rose,#C8325A);stroke-width:2.2" filter="url(#ul-sh)"/><text x="178" y="302" text-anchor="middle" style="fill:var(--ink,#262338);font-size:15px;font-weight:700">מה מהווה</text><text x="178" y="322" text-anchor="middle" style="fill:var(--ink,#262338);font-size:15px;font-weight:700">ערך קריטי</text><text x="178" y="342" text-anchor="middle" style="fill:var(--ink,#262338);font-size:15px;font-weight:700">בעיני היריב</text><text x="178" y="359" text-anchor="middle" style="fill:var(--c-rose,#C8325A);font-size:12px;font-weight:400">לפי הערכת</text><text x="178" y="375" text-anchor="middle" style="fill:var(--c-rose,#C8325A);font-size:12px;font-weight:400">המתגונן</text></g>
+<g class="qbox"><rect x="514" y="272" width="141" height="88" rx="14" style="fill:var(--c-blue-soft,#E4EEFC);stroke:var(--c-blue,#2F6FD0);stroke-width:2.2" filter="url(#ul-sh)"/><text x="584" y="301" text-anchor="middle" style="fill:var(--ink,#262338);font-size:15px;font-weight:700">מה בעל</text><text x="584" y="320" text-anchor="middle" style="fill:var(--ink,#262338);font-size:15px;font-weight:700">ערך קריטי</text><text x="584" y="340" text-anchor="middle" style="fill:var(--ink,#262338);font-size:15px;font-weight:700">בעיני המתגונן</text></g>
+<g class="qbox"><rect x="306" y="374" width="151" height="88" rx="14" style="fill:var(--c-violet-soft,#EFEAFD);stroke:var(--c-violet,#6D4BD8);stroke-width:2.2" filter="url(#ul-sh)"/><text x="382" y="403" text-anchor="middle" style="fill:var(--ink,#262338);font-size:15px;font-weight:700">אין בהכרח</text><text x="382" y="422" text-anchor="middle" style="fill:var(--ink,#262338);font-size:15px;font-weight:700">זהות בין ערכי</text><text x="382" y="442" text-anchor="middle" style="fill:var(--ink,#262338);font-size:15px;font-weight:700">המתגונן והיריב</text></g>
 <text x="577" y="95" text-anchor="middle" style="fill:var(--ink,#262338);font-size:17px;font-weight:700">מרתיע</text>
 <text x="198" y="203" text-anchor="middle" style="fill:var(--ink,#262338);font-size:17px;font-weight:700">יריב</text>
 <text x="434" y="45" text-anchor="middle" style="fill:var(--ink,#262338);font-size:17px;font-weight:700">אז...</text>
@@ -1191,6 +1257,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
       <p>שר ההגנה האמריקאי מקנמרה הגדיר "הרס מובטח" (<bdi lang="en">Assured Destruction</bdi>) כהשמדה של 25% מהאוכלוסייה ו-50% מהתשתית התעשייתית. <span class="ref">שקף 21</span> אחרי פגיעה כזו אין כבר מדינה, וכך קבעו כמה נשק צריך. <span class="ref">סיכום כיתה, הרצאה 3</span></p>
       <figure class="fig flip" data-checked="תמונה">
         <figcaption>כמה נשק צריך כדי לאיים על 25% מהאוכלוסייה <span class="redrawn">שורטט מחדש מתוך שקף 21</span></figcaption>
+        <p class="gist"><b>מה רואים כאן:</b> כמה ראשי נפץ צריך כדי לאיים על רבע מהאוכלוסייה: מ-2 בלוב ובסוריה ועד 368 בסין. <span class="ref">שקף 21</span></p>
         <div class="panel"><div class="tablewrap"><table class="bitab">
 <caption><bdi lang="en" class="l-src" data-tr="טבלה 5.7: חישובי &quot;הרס מובטח&quot; של NRDC לפי נתוני אוכלוסיית העולם ב-1999">TABLE 5.7 NRDC “Assured Destruction” Calculations Using 1999 World Population Data</bdi><span class="l-he">טבלה 5.7: חישובי "הרס מובטח" של NRDC לפי נתוני אוכלוסיית העולם ב-1999</span></caption>
 <thead><tr><th><bdi lang="en" class="l-src" data-tr="מדינה">Country</bdi><span class="l-he">מדינה</span></th><th><bdi lang="en" class="l-src" data-tr="אוכלוסייה ב-1999 (LandScan)">1999 LandScan Population</bdi><span class="l-he">אוכלוסייה ב-1999 (LandScan)</span></th><th><bdi lang="en" class="l-src" data-tr="25% מהאוכלוסייה ב-1999">25% of the 1999 LandScan Population</bdi><span class="l-he">25% מהאוכלוסייה ב-1999</span></th><th><bdi lang="en" class="l-src" data-tr="מספר ראשי נפץ של 475 קילוטון שנדרשים כדי לאיים על 25% מהאוכלוסייה">Number of 475-kt Weapons Required to Threaten 25% of the Population</bdi><span class="l-he">מספר ראשי נפץ של 475 קילוטון שנדרשים כדי לאיים על 25% מהאוכלוסייה</span></th></tr></thead>
@@ -2010,6 +2077,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
       function hide(){ tip.classList.remove('show'); }
       function show(el){
         if(fig.classList.contains('tr')) return;
+        if(fig.classList.contains('quiz') && el.closest('g.qbox:not(.q-open)')) return;
         var r = el.getBoundingClientRect(), f = fig.getBoundingClientRect();
         tip.textContent = el.getAttribute('data-tr');
         tip.style.left = (r.left + r.width / 2 - f.left) + 'px'; tip.style.top = (r.top - f.top) + 'px';
@@ -2018,7 +2086,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
       Array.prototype.forEach.call(fig.querySelectorAll('.l-src[data-tr]'), function(el){
         el.addEventListener('mouseenter', function(){ show(el); });
         el.addEventListener('mouseleave', hide);
-        el.addEventListener('click', function(e){ e.stopPropagation(); if(tip.classList.contains('show') && tip.textContent === el.getAttribute('data-tr')) hide(); else show(el); });
+        el.addEventListener('click', function(e){ if(el.closest('g.dlink')) return; e.stopPropagation(); if(tip.classList.contains('show') && tip.textContent === el.getAttribute('data-tr')) hide(); else show(el); });
       });
       document.addEventListener('click', hide);
     });
@@ -2040,6 +2108,208 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
     });
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else setTimeout(run, 0);
+})();
+
+/* 1.15 · טבלאות: כותרת ועמודה ראשונה קבועות, מספרים מיושרים, מיון בלחיצה על כותרת עם "חזרה לסדר המקור", ופס גודל בתאים מספריים */
+(function(){
+  var NUM = /^[\s~≈<>]*[-−]?\d[\d,.\s]*%?\s*$/;
+  function val(td){ var t = (td.textContent || '').replace(/[,\s%~≈<>]/g, '').replace('−', '-'); return parseFloat(t); }
+  function run(){
+    Array.prototype.forEach.call(document.querySelectorAll('main table.sumtab, main table.bitab, main table.dt'), function(tb){
+      if(tb.dataset.ready) return; tb.dataset.ready = '1';
+      var body = tb.tBodies[0], head = tb.tHead; if(!body || !head) return;
+      var rows = Array.prototype.slice.call(body.rows), hr = head.rows[head.rows.length - 1];
+      if(!hr) return;
+      var ncol = hr.cells.length;
+      rows.forEach(function(r, i){ r.dataset.i = i; });
+      /* עמודה מספרית: כל התאים בה (חוץ משורת סיכום) הם מספר */
+      var numeric = [];
+      for(var c = 0; c < ncol; c++){
+        var cells = rows.filter(function(r){ return !r.classList.contains('sum'); }).map(function(r){ return r.cells[c]; }).filter(Boolean);
+        var isNum = cells.length > 1 && cells.every(function(td){ return NUM.test(td.textContent); });
+        numeric.push(isNum);
+        if(isNum){
+          var max = Math.max.apply(null, cells.map(val));
+          rows.forEach(function(r){ var td = r.cells[c]; if(!td) return; td.classList.add('num');
+            if(max > 0 && !r.classList.contains('sum') && rows.length >= 4){ var b = document.createElement('span'); b.className = 'mag'; b.style.width = Math.max(2, 100 * val(td) / max) + '%'; b.setAttribute('aria-hidden', 'true'); td.appendChild(b); td.classList.add('hasmag'); }
+          });
+        }
+      }
+      if(rows.length < 4) return;   /* מיון רק כשיש מה למיין */
+      var state = {col: -1, dir: 0}, reset;
+      function apply(){
+        var order = rows.slice();
+        if(state.col >= 0){
+          var c = state.col, n = numeric[c];
+          order.sort(function(a, b){
+            if(a.classList.contains('sum') !== b.classList.contains('sum')) return a.classList.contains('sum') ? 1 : -1;
+            var x = a.cells[c], y = b.cells[c]; if(!x || !y) return 0;
+            var r = n ? val(x) - val(y) : x.textContent.trim().localeCompare(y.textContent.trim(), 'he');
+            return r * state.dir || (+a.dataset.i - +b.dataset.i);
+          });
+        }
+        order.forEach(function(r){ body.appendChild(r); });
+        Array.prototype.forEach.call(hr.cells, function(th, i){ th.setAttribute('aria-sort', i === state.col ? (state.dir > 0 ? 'ascending' : 'descending') : 'none'); });
+        if(reset) reset.hidden = state.col < 0;
+        tb.classList.toggle('sorted', state.col >= 0);
+      }
+      Array.prototype.forEach.call(hr.cells, function(th, i){
+        th.classList.add('sortable'); th.tabIndex = 0; th.title = 'מיון לפי העמודה הזו';
+        function go(){ if(state.col === i){ state.dir = -state.dir; } else { state.col = i; state.dir = numeric[i] ? -1 : 1; } apply(); }
+        th.addEventListener('click', function(e){ if(e.target.closest('.l-src') && e.detail === 0) return; go(); });
+        th.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
+      });
+      reset = document.createElement('button'); reset.type = 'button'; reset.className = 'tbreset'; reset.textContent = '↺ חזרה לסדר המקור'; reset.hidden = true;
+      reset.addEventListener('click', function(){ state = {col: -1, dir: 0}; apply(); });
+      var fig = tb.closest('figure'), bar;
+      if(fig){ bar = fig.querySelector(':scope > .figbar'); }
+      if(!bar){ var wrap = tb.closest('.tablewrap') || tb; bar = document.createElement('div'); bar.className = 'figbar tbbar'; var host = document.createElement('div'); host.className = 'tbhost'; wrap.parentNode.insertBefore(host, wrap); host.appendChild(wrap); host.appendChild(bar); }
+      bar.insertBefore(reset, bar.firstChild);
+      apply();
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(run, 0); }); else setTimeout(run, 0);
+})();
+
+/* 1.15 · החלפת תצוגה: figure עם div.panel.view[data-view] מקבל בפס הכלים מתג בין התצוגה של המקור (ברירת המחדל) לתצוגה נוספת */
+(function(){
+  function run(){
+    Array.prototype.forEach.call(document.querySelectorAll('main figure'), function(fig){
+      var alt = fig.querySelector(':scope > .panel.view'); if(!alt || fig.querySelector('.viewsw')) return;
+      var sw = document.createElement('span'); sw.className = 'flipsw viewsw'; sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', 'תצוגה');
+      sw.innerHTML = '<button type="button" class="on" aria-pressed="true"></button><button type="button" aria-pressed="false"></button>';
+      sw.children[0].textContent = fig.getAttribute('data-view-main') || 'כמו במקור';
+      sw.children[1].textContent = alt.getAttribute('data-view');
+      sw.addEventListener('click', function(e){
+        var b = e.target.closest('button'); if(!b) return;
+        var on = b === sw.children[1]; fig.classList.toggle('altview', on);
+        Array.prototype.forEach.call(sw.children, function(x){ var a = x === b; x.classList.toggle('on', a); x.setAttribute('aria-pressed', a); });
+      });
+      var bar = fig.querySelector(':scope > .figbar');
+      if(!bar){ bar = document.createElement('div'); bar.className = 'figbar'; fig.appendChild(bar); }
+      var after = bar.querySelector('.flipsw'); bar.insertBefore(sw, after ? after.nextSibling : bar.firstChild);
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(run, 0); }); else setTimeout(run, 0);
+})();
+
+/* 1.15 · שלב אחר שלב: גרף עם [data-step] מקבל בפס הכלים כפתור "שלב אחר שלב". כל לחיצה על "הבא" מדליקה את השלב הבא; ההסבר של כל שלב בא מ-ol.steps שבתוך ה-figure, או מרשימה בטקסט שה-figure מצביע עליה ב-data-steps="#id" */
+(function(){
+  function run(){
+    Array.prototype.forEach.call(document.querySelectorAll('main figure'), function(fig){
+      var main = fig.querySelector(':scope > .panel:not(.orig):not(.view)') || fig;
+      var els = main.querySelectorAll('[data-step]'); if(!els.length || fig.querySelector('.stepsw')) return;
+      var max = 0; Array.prototype.forEach.call(els, function(e){ max = Math.max(max, +e.getAttribute('data-step')); });
+      var src = fig.getAttribute('data-steps'), notes = src ? document.querySelectorAll(src + ' > li') : fig.querySelectorAll('ol.steps > li');
+      var bar = fig.querySelector(':scope > .figbar'); if(!bar){ bar = document.createElement('div'); bar.className = 'figbar'; fig.appendChild(bar); }
+      var go = document.createElement('button'); go.type = 'button'; go.className = 'trsw stepsw'; go.textContent = '▶ שלב אחר שלב';
+      var ctl = document.createElement('span'); ctl.className = 'stepctl'; ctl.hidden = true;
+      ctl.innerHTML = '<button type="button" class="prev" aria-label="השלב הקודם">→</button><span class="cnt"></span><button type="button" class="next" aria-label="השלב הבא">←</button>';
+      var say = document.createElement('p'); say.className = 'stepnote'; say.hidden = true; say.setAttribute('aria-live', 'polite');
+      main.parentNode.insertBefore(say, main.nextSibling);
+      var cur = 0;
+      function show(k){
+        cur = Math.max(1, Math.min(max, k));
+        Array.prototype.forEach.call(els, function(e){ var s = +e.getAttribute('data-step'); e.classList.toggle('st-off', s > cur); e.classList.toggle('st-now', s === cur); });
+        ctl.querySelector('.cnt').textContent = 'שלב ' + cur + ' מתוך ' + max;
+        var li = notes[cur - 1]; say.innerHTML = li ? li.innerHTML : ''; say.hidden = !li;
+      }
+      function stop(){ fig.classList.remove('stepping'); Array.prototype.forEach.call(els, function(e){ e.classList.remove('st-off', 'st-now'); }); ctl.hidden = true; say.hidden = true; go.textContent = '▶ שלב אחר שלב'; go.classList.remove('on'); }
+      go.addEventListener('click', function(){ if(fig.classList.contains('stepping')) return stop(); fig.classList.add('stepping'); ctl.hidden = false; go.textContent = '■ להציג הכול'; go.classList.add('on'); show(1); });
+      ctl.querySelector('.prev').addEventListener('click', function(){ show(cur - 1); });
+      ctl.querySelector('.next').addEventListener('click', function(){ show(cur + 1); });
+      var after = bar.querySelector('.trsw:not(.stepsw)') || bar.querySelector('.flipsw');
+      bar.insertBefore(go, after ? after.nextSibling : bar.firstChild); bar.insertBefore(ctl, go.nextSibling);
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(run, 0); }); else setTimeout(run, 0);
+})();
+
+/* 1.15 · קישור בין השרטוט לטקסט: קופסה עם data-href מובילה לפסקה שמסבירה אותה; טקסט עם data-box="key" מדליק בריחוף את הקופסה g[data-key] */
+(function(){
+  function flash(t){ t.classList.remove('dl-flash'); void t.offsetWidth; t.classList.add('dl-flash'); }
+  function open(t){ var d = t.closest('details'); while(d){ d.open = true; d = d.parentElement && d.parentElement.closest('details'); } }
+  function run(){
+    Array.prototype.forEach.call(document.querySelectorAll('main g.dlink[data-href]'), function(g){
+      function go(){
+        var h = g.getAttribute('data-href');
+        if(h.charAt(0) === '#'){ var t = document.getElementById(h.slice(1)); if(!t) return; open(t); t.scrollIntoView({behavior: 'smooth', block: 'center'}); flash(t); }
+        else location.href = h;
+      }
+      g.addEventListener('click', go);
+      g.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('main [data-box]'), function(el){
+      var k = el.getAttribute('data-box');
+      function boxes(){ return document.querySelectorAll('main g[data-key="' + k + '"]'); }
+      el.addEventListener('mouseenter', function(){ Array.prototype.forEach.call(boxes(), function(b){ b.classList.add('dl-on'); }); });
+      el.addEventListener('mouseleave', function(){ Array.prototype.forEach.call(boxes(), function(b){ b.classList.remove('dl-on'); }); });
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+})();
+
+/* 1.15 · בחן אותי (אחרון בפס הכלים): בשרטוט מסתיר את הטקסט שבקופסאות (g.qbox), בטבלה מסתיר את התאים שאחרי העמודה הראשונה; לחיצה על קופסה או תא חושפת אותם. לחיצה נוספת על הכפתור מחזירה הכול */
+(function(){
+  function button(bar, on, off){
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'trsw quizsw'; b.textContent = '? בחן אותי';
+    b.addEventListener('click', function(){ var now = b.classList.toggle('on'); b.setAttribute('aria-pressed', now); b.textContent = now ? '✓ לסיים' : '? בחן אותי'; (now ? on : off)(); });
+    var z = bar.querySelector('.figzoom'); bar.insertBefore(b, z || null); return b;
+  }
+  function reveal(el, root){ el.addEventListener('click', function(e){ if(!root.classList.contains('quiz') || el.classList.contains('q-open')) return; e.stopPropagation(); e.preventDefault(); el.classList.add('q-open'); }, true); }
+  function run(){
+    Array.prototype.forEach.call(document.querySelectorAll('main figure'), function(fig){
+      var main = fig.querySelector(':scope > .panel:not(.orig):not(.view)') || fig;
+      var boxes = main.querySelectorAll('g.qbox'); if(boxes.length < 3 || fig.querySelector('.quizsw')) return;
+      var bar = fig.querySelector(':scope > .figbar'); if(!bar){ bar = document.createElement('div'); bar.className = 'figbar'; fig.appendChild(bar); }
+      Array.prototype.forEach.call(boxes, function(g){ reveal(g, fig); });
+      button(bar, function(){ fig.classList.add('quiz'); }, function(){ fig.classList.remove('quiz'); Array.prototype.forEach.call(boxes, function(g){ g.classList.remove('q-open'); }); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('main table.sumtab, main table.bitab, main table.dt'), function(tb){
+      var body = tb.tBodies[0]; if(!body || body.rows.length < 2 || tb.dataset.quiz) return; tb.dataset.quiz = '1';
+      var cells = [];
+      Array.prototype.forEach.call(body.rows, function(r){ Array.prototype.forEach.call(r.cells, function(td, i){ if(i > 0 && td.tagName === 'TD'){ td.classList.add('q'); cells.push(td); reveal(td, tb); } }); });
+      if(!cells.length) return;
+      var wrap = tb.closest('.tablewrap') || tb, fig = tb.closest('figure'), bar = fig ? fig.querySelector(':scope > .figbar') : null;
+      if(!bar){ bar = wrap.nextElementSibling; if(!bar || !bar.classList.contains('tbbar')){ bar = document.createElement('div'); bar.className = 'figbar tbbar'; var host = document.createElement('div'); host.className = 'tbhost'; wrap.parentNode.insertBefore(host, wrap); host.appendChild(wrap); host.appendChild(bar); } }
+      button(bar, function(){ tb.classList.add('quiz'); }, function(){ tb.classList.remove('quiz'); cells.forEach(function(td){ td.classList.remove('q-open'); }); });
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(run, 20); }); else setTimeout(run, 20);
+})();
+
+/* 1.15 · פס כלים צף: הפס יושב על התחתית של הגרף עצמו (החלון הגלוי: שרטוט, השקף המקורי או תצוגה אחרת), שקוף עד שעומדים על הגרף, כדי לא לתפוס שטח */
+(function(){
+  function visiblePanel(fig){
+    var ps = fig.querySelectorAll(':scope > .panel'), v = null;
+    Array.prototype.forEach.call(ps, function(p){ if(!v && p.offsetParent !== null && p.offsetHeight) v = p; });
+    return v || fig.querySelector(':scope > .gmwrap, :scope > svg, :scope > img, :scope > .tablewrap, :scope > p > img');
+  }
+  function place(fig, bar){
+    var g = visiblePanel(fig); if(!g){ bar.style.top = ''; return; }
+    var r = g.getBoundingClientRect(), f = fig.getBoundingClientRect();
+    bar.style.top = Math.max(0, r.bottom - f.top - bar.offsetHeight - 8) + 'px';
+  }
+  /* במסך מגע אין ריחוף: הפס מתקפל לכפתור קטן "⋯ כלים" שפותח אותו */
+  function more(bar){
+    if(bar.querySelector('.barmore')) return;
+    var m = document.createElement('button'); m.type = 'button'; m.className = 'barmore'; m.textContent = '⋯ כלים'; m.setAttribute('aria-expanded', 'false');
+    m.addEventListener('click', function(e){ e.stopPropagation(); var o = bar.classList.toggle('open'); m.setAttribute('aria-expanded', o); m.textContent = o ? '✕' : '⋯ כלים'; });
+    bar.insertBefore(m, bar.firstChild);
+  }
+  function run(){
+    Array.prototype.forEach.call(document.querySelectorAll('main .tbhost > .tbbar'), more);
+    Array.prototype.forEach.call(document.querySelectorAll('main figure'), function(fig){
+      var bar = fig.querySelector(':scope > .figbar'); if(!bar || fig.closest('.figov')) return;
+      fig.classList.add('floatbar'); more(bar);
+      var go = function(){ requestAnimationFrame(function(){ place(fig, bar); }); };
+      go();
+      if(window.ResizeObserver){ var ro = new ResizeObserver(go); ro.observe(fig); Array.prototype.forEach.call(fig.querySelectorAll(':scope > .panel'), function(p){ ro.observe(p); }); }
+      fig.addEventListener('click', go); window.addEventListener('resize', go);
+      var d = fig.closest('details'); if(d) d.addEventListener('toggle', go);
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(run, 60); }); else setTimeout(run, 60);
 })();
 
 </script>
