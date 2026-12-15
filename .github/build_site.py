@@ -144,6 +144,30 @@ def add_fig_ids(text):
     return re.sub(r"<figure\b([^>]*)>", one, text)
 
 
+ATTR_START_RE = re.compile(r'\s(?:aria-label|title|alt|data-tr)="')
+ATTR_END_RE = re.compile(r'"(?=\s+[a-zA-Z_:][\w:.-]*=|\s*/?>)')
+
+
+def repair_attrs(text, rel):
+    """A plain " inside a double-quoted label (e.g. סבא"א, קוט"ש, "אם...") cuts the label short
+    and leaves junk attributes. Re-escape it as &quot; and report where it happened."""
+    out, pos = [], 0
+    for m in ATTR_START_RE.finditer(text):
+        if m.start() < pos:
+            continue
+        first = text.find('"', m.end())
+        if first < 0 or ATTR_END_RE.match(text, first):
+            continue                      # the label ends cleanly
+        end = ATTR_END_RE.search(text, first + 1)
+        if not end or "<" in text[m.end():end.start()]:
+            continue                      # no safe end inside this tag: leave it
+        label = text[m.end():end.start()]
+        out.append(text[pos:m.end()] + label.replace('"', "&quot;"))
+        pos = end.start()
+        print(f"::warning file={rel}::fixed a stray quote inside a label attribute: {label[:60]}…")
+    return "".join(out) + text[pos:] if out else text
+
+
 def svg_file(svg):
     """Make an inline SVG valid as a stand-alone file; None if it still is not valid XML."""
     from xml.parsers import expat
@@ -787,7 +811,7 @@ function marks(text,Q,max){var o=nm(text),rs=[];(Q||[]).forEach(function(q){var 
   var out='',at=st;rs.forEach(function(r){if(r[0]<at||r[1]>en)return;out+=esc(text.slice(at,r[0]))+'<mark class="x-hl">'+esc(text.slice(r[0],r[1]))+'</mark>';at=r[1];});
   return (st?'…':'')+out+esc(text.slice(at,en))+(en<text.length?'…':'');}
 function thumb(e,big){var c='s-th'+(big?' s-thb':'');
-  if(e.m)return '<span class="'+c+'"><img src="'+ROOT+e.m+'" loading="lazy" alt=""></span>';
+  if(e.m)return '<span class="'+c+'"><img src="'+ROOT+e.m+'" loading="lazy" alt="" onerror="this.parentNode.remove()"></span>';
   if(e.h)return '<span class="'+c+' s-tht"><span class="s-thtb">'+e.h.replace(/<\/?a\b[^>]*>/g,'').replace(/\sid="[^"]*"/g,'')+'</span></span>';
   return '';}
 function A(u,cls,q,inner,it){var i=it?IT.push(it)-1:-1;return '<a class="s-it '+cls+'" href="'+href(u)+'"'+(q?' data-q="'+esc(q)+'"':'')+(i>=0?' data-i="'+i+'"':'')+'>'+inner+'</a>';}
@@ -1151,6 +1175,7 @@ def build():
                 continue
             rel = (Path(root_dir) / name).relative_to(SRC)
             text = (SRC / rel).read_text(encoding="utf-8", errors="replace")
+            text = repair_attrs(text, rel)
             s = parse_summary(rel, text)
             if s and len(rel.parts) >= 3:
                 s["text"] = text
