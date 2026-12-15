@@ -26,6 +26,7 @@ Your own files are never changed; only the output folder is written.
 Usage: python3 .github/build_site.py [source_dir] [output_dir]
 """
 import datetime
+import base64
 import hashlib
 import html
 import json
@@ -122,6 +123,55 @@ def section_texts(text):
         head = m.group(0)[:first.start()] if first else ""
         if head.strip():
             out.append(("", "", strip_tags(head)))
+    return out
+
+
+FIG_RE = re.compile(r"<figure\b([^>]*)>(.*?)</figure>", re.S)
+
+
+def fig_id(i, attrs):
+    m = re.search(r'\bid="([^"]+)"', attrs)
+    return m.group(1) if m else f"fig-{i + 1}"
+
+
+def add_fig_ids(text):
+    """Give every <figure> an id (fig-N, by page order) so search results can link straight to it."""
+    n = [0]
+    def one(m):
+        i = n[0]
+        n[0] += 1
+        return m.group(0) if 'id="' in m.group(1) else f'<figure id="{fig_id(i, "")}"{m.group(1)}>'
+    return re.sub(r"<figure\b([^>]*)>", one, text)
+
+
+def figures(text):
+    """[{id, cap, note, kind, img|svg|table, topic}] for every graphic in a summary."""
+    topics = [(m.start(), m.group(1)) for m in re.finditer(r'<details class="topic" id="([^"]+)"', text)]
+    out = []
+    for i, m in enumerate(FIG_RE.finditer(text)):
+        attrs, body = m.group(1), m.group(2)
+        main = re.sub(r'<div class="panel orig">.*?</div>', " ", body, flags=re.S)
+        cap = re.search(r"<figcaption[^>]*>(.*?)</figcaption>", main, re.S)
+        cap = re.sub(r'<span class="(redrawn|ref)\b[^"]*">.*?</span>', "", cap.group(1), flags=re.S) if cap else ""
+        notes = " ".join(re.sub(r'<span class="(redrawn|ref)\b[^"]*">.*?</span>', "", n, flags=re.S)
+                         for n in re.findall(r'<p class="note">(.*?)</p>', main, re.S))
+        img = re.search(r'<div class="panel"[^>]*>\s*<img[^>]*src="data:image/([a-z+]+);base64,([^"]+)"', body)
+        svg = re.search(r'<div class="panel"[^>]*>\s*(<svg\b.*?</svg>)', body, re.S)
+        table = re.search(r"<table\b.*?</table>", main, re.S)
+        kind = "chart" if svg else "image" if img else "table" if table else "diagram"
+        topic = ""
+        for pos, tid in topics:
+            if pos < m.start():
+                topic = tid
+        f = {"id": fig_id(i, attrs), "cap": strip_tags(cap), "note": strip_tags(notes), "kind": kind, "topic": topic}
+        if img:
+            f["img"] = (img.group(1), img.group(2))
+        elif svg:
+            f["svg"] = svg.group(1)
+        elif table:
+            f["table"] = re.sub(r'\s(style|class|data-[\w-]+)="[^"]*"', "", table.group(0))[:6000]
+        if f["cap"] or f["note"]:
+            out.append(f)
     return out
 
 
@@ -452,6 +502,14 @@ a.s-it.sel{background:color-mix(in srgb,var(--accent) 13%,transparent);box-shado
   .x-ov-box .x-search{order:3;border-bottom:0!important;border-top:.5px solid var(--rule)!important;padding-bottom:calc(6px + env(safe-area-inset-bottom))!important}
   .x-ov-res{display:flex;flex-direction:column}
   .x-ov-res>.x-empty:only-child{margin-top:auto}}
+/* graphics in search */
+.s-fi{flex:0 0 auto;width:22px;height:22px;display:grid;place-items:center;border-radius:6px;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.s-fi svg{width:14px;height:14px}
+.s-pfig{margin:10px 0;border:.5px solid var(--rule);border-radius:12px;overflow:hidden;background:#fff}
+.s-pfig img{display:block;width:100%;height:auto;max-height:340px;object-fit:contain}
+.s-ptb{overflow:auto;max-height:340px;background:var(--surface);color:var(--ink);font-size:12.5px}
+.s-ptb table{border-collapse:collapse;width:100%}.s-ptb td,.s-ptb th{border-bottom:.5px solid var(--rule);padding:5px 8px;text-align:start;vertical-align:top}
+figure.x-figflash{outline:3px solid var(--accent);outline-offset:6px;border-radius:12px;transition:outline-color 1.5s ease}
 """
 
 SITE_CSS = SHARED_CSS + r"""
@@ -661,7 +719,9 @@ var CUR=PAGE==='summary'?dec(me.dataset.u):'',CURC=me.dataset.course||'';
 var HY=/[\-־‑–]/g,PRE='[והבלמשכ]';
 var IC={sum:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
   concept:'<path d="M4 4h8l8 8-8 8-8-8z"/><circle cx="8.5" cy="8.5" r="1.4"/>',topic:'<path d="M5 9h14M5 15h14M10 3 8 21M16 3l-2 18"/>',
-  text:'<path d="M4 6h16M4 12h16M4 18h10"/>'};
+  text:'<path d="M4 6h16M4 12h16M4 18h10"/>',fig:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-9 9"/>',
+  'f-image':'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-9 9"/>',
+  'f-diagram':'<rect x="3" y="3" width="7" height="6" rx="1.5"/><rect x="14" y="15" width="7" height="6" rx="1.5"/><path d="M6.5 9v3.5h11V15"/>','f-chart':'<path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/>','f-table':'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M10 4v16"/>'};
 function svg(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(IC[k]||IC.topic)+'</svg>';}
 function nm(s){var n='',m=[];for(var i=0;i<s.length;i++){var ch=s[i].toLowerCase();ch=FIN[ch]||ch;if(/[֑-ׇ׳״'"`]/.test(ch))continue;if(!/[0-9a-zא-ת\u00c0-\u024f]/.test(ch)){if(!n||n.slice(-1)===' ')continue;ch=' ';}n+=ch;m.push(i);}return {n:n,m:m};}
 var FIN={'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'};
@@ -670,7 +730,7 @@ function sn(s){return fin(norm(String(s||''))).replace(/[^0-9a-zא-ת\u00c0-\u02
 function ix(s){var j=(String(s||'').match(/\S+[\-־‑]\S+/g)||[]).map(function(x){return sn(x.replace(HY,''));}).join(' ');return ' '+sn(s)+(j?' '+j:'')+' ';}
 function loose(s){return s.replace(/[יו]/g,'');}
 function load(){if(data)return Promise.resolve(data);return fetch(ROOT+'search.json').then(function(r){return r.json();}).then(function(d){data=d;
-  d.forEach(function(e){e.T=ix(e.t);e.B=ix((e.x||'')+' '+(e.e||''));e.tn=sn(e.t);});return d;});}
+  d.forEach(function(e){e.T=ix(e.t);e.B=ix((e.x||'')+' '+(e.e||'')+(e.g==='fig'?' '+e.l+' גרפיקה':''));e.tn=sn(e.t);});return d;});}
 function loadText(){if(ftxt)return Promise.resolve(ftxt);return fetch(ROOT+'search-text.json').then(function(r){return r.json();}).then(function(d){
   d.forEach(function(e){e.T=ix(e[1]);e.B=ix(e[4]);FT[e[0]]=e;});ftxt=d;return d;});}
 function base(u){return dec(u).split('#')[0];}
@@ -684,7 +744,7 @@ function L(e,k,lz){if(!lz)return e[k];var kk=k+'l';return e[kk]||(e[kk]=loose(e[
 function scoreT(e,Q,qn,lz){var s=0,T=L(e,'T',lz),B=L(e,'B',lz);
   for(var i=0;i<Q.length;i++){var q=Q[i];if(q.whole.test(T))s+=30;else if(!q.short&&q.start.test(T))s+=16;else if(q.whole.test(B)||(!q.short&&q.start.test(B)))s+=3;else return -1;}
   if(e.tn===qn)s+=80;else if(e.tn.indexOf(qn)===0)s+=25;
-  if(s>=16)s+=({course:8,sum:6,concept:5,topic:2}[e.g]||0);if(CUR&&base(e.u)===CUR)s+=3;return s;}
+  if(s>=16)s+=({course:8,sum:6,concept:5,fig:3,topic:2}[e.g]||0);if(CUR&&base(e.u)===CUR)s+=3;return s;}
 function scoreX(e,Q,lz){var s=0,T=L(e,'T',lz),B=L(e,'B',lz);
   for(var i=0;i<Q.length;i++){var q=Q[i];if(q.whole.test(T))s+=6;else if(q.whole.test(B))s+=3;else if(!q.short&&(q.start.test(T)||q.start.test(B)))s+=1;else return -1;}
   if(CUR&&base(e[0])===CUR)s+=2;return s;}
@@ -701,6 +761,7 @@ var ROW={
   course:function(e,Q){return A(e.u,'s-chip','',(e.i?e.i+' ':'')+marks(e.t,Q),{e:e,Q:Q});},
   sum:function(e,Q,q){var tg=tagOf(e);return A(e.u,'s-line',q,(tg?'<span class="s-tag">'+esc(tg)+'</span>':'')+'<b>'+marks(e.t,Q)+'</b><small>'+esc(e.c)+'</small>',{e:e,Q:Q});},
   topic:function(e,Q,q){return A(e.u,'s-line',q,'<span class="s-hash">#</span><b>'+marks(e.t,Q)+'</b><small>'+esc(e.s||'')+'</small>',{e:e,Q:Q});},
+  fig:function(e,Q,q){return A(e.u,'s-line s-fig',q,'<span class="s-fi">'+svg('f-'+e.f)+'</span><b>'+marks(e.t,Q)+'</b><small>'+esc(e.s||'')+'</small>',{e:e,Q:Q});},
   concept:function(e,Q,q){return A(e.u,'s-line s-con',q,'<b>'+marks(e.t,Q)+'</b>'+(e.e?'<span class="s-en">'+esc(e.e)+'</span>':'')+'<span class="s-def">'+esc(e.x||'')+'</span>',{e:e,Q:Q});},
   text:function(g,Q,q){var e=g.hits[0].e,n=g.hits.length;return A(e[0],'s-txt',q,'<small><b>'+esc(e[2])+'</b>'+(n>1?' · '+n+' מופעים':e[1]&&e[1]!==e[2]?' › '+esc(e[1]):'')+'</small><span class="s-snip">'+marks(e[4],Q,200)+'</span>',{tg:g,Q:Q});}};
 function best(e,Q,q){var k=e.g==='course'?'':e.g,ctx=[e.s,e.c].filter(Boolean).join(' · '),sub=e.g==='course'?(e.x?'מרצה: '+e.x:''):(e.x||'');
@@ -710,7 +771,7 @@ function group(id,title,rows,max){if(!rows.length)return '';var more=rows.length
     (id==='course'?'<div class="s-chips">'+rows.join('')+'</div>':rows.map(function(r,i){return i<max?r:r.replace('class="s-it ','class="s-it s-hide ');}).join(''))+'</div>';}
 function chips(cnt){var box=$('.x-scope',ov);if(!data)return;var cs=[];data.forEach(function(e){if(e.k==='course'&&cs.indexOf(e.c)<0)cs.push(e.c);});
   var opts=[['all','הכול']];if(CUR)opts.push(['here','בסיכום הזה']);cs.forEach(function(c){opts.push([c,c]);});
-  var K=[['all','הכול'],['concept','מושגים'],['topic','נושאים'],['sum','סיכומים'],['text','בטקסט']],tot=0;if(cnt)for(var c in cnt)tot+=cnt[c];
+  var K=[['all','הכול'],['concept','מושגים'],['topic','נושאים'],['fig','גרפיקות'],['sum','סיכומים'],['text','בטקסט']],tot=0;if(cnt)for(var c in cnt)tot+=cnt[c];
   var types=cnt&&tot?K.filter(function(k){return k[0]==='all'||cnt[k[0]]||kind===k[0];}).map(function(k){return '<button type="button" class="s-k" data-k="'+k[0]+'" aria-pressed="'+(k[0]===kind)+'">'+k[1]+(k[0]!=='all'?' <em>'+(cnt[k[0]]||0)+'</em>':'')+'</button>';}).join('')+'<span class="s-div" aria-hidden="true"></span>':'';
   box.innerHTML=types+opts.map(function(o){return '<button type="button" data-s="'+esc(o[0])+'" aria-pressed="'+(o[0]===scope)+'">'+(o[0]==='all'&&types?'כל האתר':esc(o[1]))+'</button>';}).join('');}
 /* nearest known word, for "did you mean" (and Hebrew typed with an English keyboard) */
@@ -738,14 +799,14 @@ function emptyState(d){IT=[];var rq=(get('x-rq')||[]).slice(0,6),rec=Object.keys
 function draw(r,q,ft,lz){IT=[];var Q=r.Q,hits=r.all.filter(function(h){return inScope(h.e.u,h.e.c);}),others=r.all.length-hits.length,top=null,seen={};
   if(kind==='all'&&hits.length&&hits[0].s>=40&&(!hits[1]||hits[0].s>hits[1].s||hits[0].e.tn===sn(q)))top=hits.shift();
   if(top)seen[top.e.u]=1;
-  var by={course:[],sum:[],concept:[],topic:[]},mx={};hits.forEach(function(h){var g=by[h.e.g]?h.e.g:'topic';seen[h.e.u]=1;by[g].push(h);mx[g]=Math.max(mx[g]||0,h.s);});
+  var by={course:[],sum:[],concept:[],topic:[],fig:[]},mx={};hits.forEach(function(h){var g=by[h.e.g]?h.e.g:'topic';seen[h.e.u]=1;by[g].push(h);mx[g]=Math.max(mx[g]||0,h.s);});
   var tg=[],tOthers=0;
   if(ft){var m={};ft.forEach(function(e){var s=scoreX(e,Q,lz);if(s<0)return;if(!inScope(e[0],e[3])){tOthers++;return;}if(seen[e[0]])return;
       var b=base(e[0]);if(!m[b]){m[b]={hits:[],s:0};tg.push(m[b]);}m[b].hits.push({e:e,s:s});m[b].s=Math.max(m[b].s,s);});
     tg.forEach(function(g){g.hits.sort(function(a,b){return b.s-a.s;});});tg.sort(function(a,b){return b.s-a.s||b.hits.length-a.hits.length;});}
-  var cnt={concept:by.concept.length,topic:by.topic.length,sum:by.sum.length,text:tg.reduce(function(n,g){return n+g.hits.length;},0)};
+  var cnt={concept:by.concept.length,topic:by.topic.length,fig:by.fig.length,sum:by.sum.length,text:tg.reduce(function(n,g){return n+g.hits.length;},0)};
   if(top){var tk=by[top.e.g]?top.e.g:'topic';if(cnt[tk]!=null)cnt[tk]++;}
-  var T={course:'קורסים',sum:'סיכומים',concept:'מושגים',topic:'נושאים'},M={course:9,sum:4,concept:5,topic:5};
+  var T={course:'קורסים',sum:'סיכומים',concept:'מושגים',topic:'נושאים',fig:'גרפיקות'},M={course:9,sum:4,concept:5,topic:5,fig:4};
   var order=Object.keys(by).filter(function(g){return by[g].length&&(kind==='all'||g===kind);}).sort(function(a,b){return (a==='course'?-1:b==='course'?1:0)||mx[b]-mx[a];});
   var h=(lz?'<div class="s-note">לא נמצא בדיוק "'+esc(q)+'", אלה תוצאות בכתיב דומה</div>':'')+(top?best(top.e,Q,q):'')+
     order.map(function(g){return group(g,T[g],by[g].map(function(x){return ROW[g](x.e,Q,q);}),kind==='all'?M[g]:80);}).join('');
@@ -784,6 +845,8 @@ function preview(it){var pv=$('.x-ov-pv',ov);if(!pv||!pvOn())return;if(!it){pv.i
     if(g==='course'){var ss=data.filter(function(x){return x.g==='sum'&&x.c===e.c;});h+=(e.x?'<p class="s-pm">מרצה: '+esc(e.x)+'</p>':'')+'<div class="s-pl">'+ss.map(function(x){return L2(x.u,'','<b>'+esc(x.t)+'</b><span>'+esc(x.l)+'</span>');}).join('')+'</div>';}
     else if(g==='sum'){var tp=data.filter(function(x){return x.g==='topic'&&base(x.u)===base(e.u);}).slice(0,10);
       h+='<p class="s-pm">'+esc(e.c)+'</p>'+(e.x?'<p>'+marks(e.x,Q)+'</p>':'')+(tp.length?'<div class="s-pk">נושאים</div><div class="s-pl">'+tp.map(function(x){return L2(x.u,q,'<b># '+esc(x.t)+'</b>');}).join('')+'</div>':'');}
+    else if(g==='fig'){h+='<p class="s-pm">'+esc([e.s,e.c].filter(Boolean).join(' · '))+'</p>'+
+      (e.m?'<div class="s-pfig"><img src="'+ROOT+e.m+'" alt="'+esc(e.t)+'" loading="lazy"></div>':e.h?'<div class="s-pfig s-ptb">'+e.h+'</div>':'')+(e.x?'<p>'+marks(e.x,Q)+'</p>':'');}
     else{var f=FT[e.u];h+='<p class="s-pm">'+esc([e.s,e.c].filter(Boolean).join(' · '))+'</p>'+(e.x?'<p>'+marks(e.x,Q)+'</p>':'')+
       (g!=='concept'&&f?'<p class="s-px">'+marks(f[4].replace(f[1],'').trim(),Q,520)+'</p>':'');}
     h+=L2(e.u,q,'<span class="s-open">פתיחה ←</span>');}
@@ -1133,13 +1196,13 @@ HASH_JS = """<script>
 var el=document.getElementById(id);if(!el)return;var pane=el.closest('.pane');
 if(pane){var tab=document.querySelector('[data-pane="'+pane.id+'"]');if(tab&&tab.getAttribute('aria-selected')!=='true')tab.click();}
 var d=el.closest('details');while(d){d.open=true;d=d.parentElement&&d.parentElement.closest('details');}
-if(el.tagName==='DETAILS')el.open=true;setTimeout(function(){el.scrollIntoView({block:'start'});},60);}
+if(el.tagName==='DETAILS')el.open=true;setTimeout(function(){el.scrollIntoView({block:el.tagName==='FIGURE'?'center':'start'});if(el.tagName==='FIGURE'){el.classList.add('x-figflash');setTimeout(function(){el.classList.remove('x-figflash');},2200);}},60);}
 addEventListener('load',go);addEventListener('hashchange',go);})();
 </script>"""
 
 
 def write_summary(s):
-    c, root, text = s["course"], rel_root(s["rel"]), s["text"]
+    c, root, text = s["course"], rel_root(s["rel"]), add_fig_ids(s["text"])
     course_link = rel_root(s["rel"]) + c["url"]
     label = kind_label(s) if s["kind"] != "reading" else "קריאה · " + lesson_label(s)
     where = (f'<nav class="where" aria-label="מיקום"><a href="{root}index.html">סיכומים</a> · '
@@ -1434,6 +1497,24 @@ def write_search(summaries):
             entries.append({"t": k["term"], "x": k["def"][:600], "e": k["en"], "s": st, "c": c, "u": f"{u}#{k['id']}", "k": "concept", "l": "מושג", "g": "concept"})
         for t in s["tools"]:
             entries.append({"t": t["title"], "x": "", "s": st, "c": c, "u": f"{u}#{t['id']}", "k": "combined", "l": "כלי", "g": "topic"})
+        tnames = {t["id"]: t["title"] for t in s["topics"]}
+        for f in figures(s["text"]):
+            e = {"t": f["cap"] or f["note"][:80], "x": f["note"][:400], "s": st, "c": c, "u": f"{u}#{f['id']}", "k": "fig",
+                 "l": {"table": "טבלה", "chart": "גרף", "image": "תמונה", "diagram": "תרשים"}[f["kind"]], "g": "fig", "f": f["kind"]}
+            if f["topic"] in tnames:
+                e["s"] = f"{st} › {tnames[f['topic']]}"
+            if "img" in f or "svg" in f:
+                data = base64.b64decode(f["img"][1]) if "img" in f else f["svg"].encode("utf-8")
+                ext = ("jpg" if f["img"][0] == "jpeg" else f["img"][0].split("+")[0]) if "img" in f else "svg"
+                if ext == "svg" and b"xmlns=" not in data[:300]:
+                    data = data.replace(b"<svg", b'<svg xmlns="http://www.w3.org/2000/svg"', 1)
+                name = hashlib.sha1(data).hexdigest()[:14] + "." + ext
+                (OUT / "figs").mkdir(exist_ok=True)
+                (OUT / "figs" / name).write_bytes(data)
+                e["m"] = "figs/" + name
+            elif "table" in f:
+                e["h"] = f["table"]
+            entries.append(e)
         for tid, title, body in section_texts(s["text"]):
             texts.append([f"{u}#{tid}" if tid else u, title or st, st, c, body])
     (OUT / "search.json").write_text(json.dumps(entries, ensure_ascii=False), encoding="utf-8")
