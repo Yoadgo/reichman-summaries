@@ -144,6 +144,23 @@ def add_fig_ids(text):
     return re.sub(r"<figure\b([^>]*)>", one, text)
 
 
+def svg_file(svg):
+    """Make an inline SVG valid as a stand-alone file; None if it still is not valid XML."""
+    from xml.parsers import expat
+    if "xmlns=" not in svg[:300]:
+        svg = svg.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"', 1)
+    # a stray " inside a label attribute (e.g. סבא"א) ends the attribute early in XML
+    svg = re.sub(r'(\s(?:aria-label|title|alt)=")(.*?)("(?=\s+[\w:-]+=|\s*/?>))',
+                 lambda m: m.group(1) + m.group(2).replace('"', "&quot;") + m.group(3), svg, flags=re.S)
+    svg = re.sub(r"&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)(\w+);",
+                 lambda m: html.unescape("&" + m.group(1) + ";"), svg)
+    try:
+        expat.ParserCreate().Parse(svg, True)
+    except Exception:
+        return None
+    return svg.encode("utf-8")
+
+
 def figures(text):
     """[{id, cap, note, kind, img|svg|table, topic}] for every graphic in a summary."""
     topics = [(m.start(), m.group(1)) for m in re.finditer(r'<details class="topic" id="([^"]+)"', text)]
@@ -510,6 +527,20 @@ a.s-it.sel{background:color-mix(in srgb,var(--accent) 13%,transparent);box-shado
 .s-ptb{overflow:auto;max-height:340px;background:var(--surface);color:var(--ink);font-size:12.5px}
 .s-ptb table{border-collapse:collapse;width:100%}.s-ptb td,.s-ptb th{border-bottom:.5px solid var(--rule);padding:5px 8px;text-align:start;vertical-align:top}
 figure.x-figflash{outline:3px solid var(--accent);outline-offset:6px;border-radius:12px;transition:outline-color 1.5s ease}
+
+/* v4: graphics always show a small picture on the left */
+.s-th{flex:0 0 auto;width:66px;height:40px;margin-inline-start:auto;border-radius:8px;border:.5px solid var(--rule);background:#fff;overflow:hidden;display:grid;place-items:center;pointer-events:none}
+.s-th img{display:block;width:100%;height:100%;object-fit:contain}
+.s-tht{place-items:start;background:var(--surface)}
+.s-thtb{display:block;width:300%;transform:scale(.3333);transform-origin:top right;font-size:12px;color:var(--ink)}
+.s-thtb table{border-collapse:collapse;width:100%}.s-thtb td,.s-thtb th{border-bottom:.5px solid var(--rule);padding:4px 6px;text-align:start;vertical-align:top}
+.s-best .s-thb{width:33%;height:auto;min-height:96px;max-height:150px;align-self:stretch}
+.s-best:has(.s-thb) .s-go{display:none}
+
+@media (max-width:640px){.s-th{width:64px;height:42px}.s-best .s-thb{width:33%;min-height:80px;max-height:110px;align-self:center;height:90px}
+.s-fig:has(.s-th){display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:10px;align-items:center}
+.s-fig:has(.s-th) .s-fi{grid-row:1/3}.s-fig:has(.s-th) b{grid-column:2;max-width:none}.s-fig:has(.s-th) small{grid-column:2;padding:0}
+.s-fig:has(.s-th) .s-th{grid-column:3;grid-row:1/3}}
 """
 
 SITE_CSS = SHARED_CSS + r"""
@@ -755,17 +786,21 @@ function marks(text,Q,max){var o=nm(text),rs=[];(Q||[]).forEach(function(q){var 
   if(max&&text.length>max){st=rs.length?Math.max(0,rs[0][0]-60):0;en=Math.min(text.length,st+max);}
   var out='',at=st;rs.forEach(function(r){if(r[0]<at||r[1]>en)return;out+=esc(text.slice(at,r[0]))+'<mark class="x-hl">'+esc(text.slice(r[0],r[1]))+'</mark>';at=r[1];});
   return (st?'…':'')+out+esc(text.slice(at,en))+(en<text.length?'…':'');}
+function thumb(e,big){var c='s-th'+(big?' s-thb':'');
+  if(e.m)return '<span class="'+c+'"><img src="'+ROOT+e.m+'" loading="lazy" alt=""></span>';
+  if(e.h)return '<span class="'+c+' s-tht"><span class="s-thtb">'+e.h.replace(/<\/?a\b[^>]*>/g,'').replace(/\sid="[^"]*"/g,'')+'</span></span>';
+  return '';}
 function A(u,cls,q,inner,it){var i=it?IT.push(it)-1:-1;return '<a class="s-it '+cls+'" href="'+href(u)+'"'+(q?' data-q="'+esc(q)+'"':'')+(i>=0?' data-i="'+i+'"':'')+'>'+inner+'</a>';}
 function tagOf(e){return e.k==='combined'&&e.t.indexOf(e.l)===0?'':e.l;}
 var ROW={
   course:function(e,Q){return A(e.u,'s-chip','',(e.i?e.i+' ':'')+marks(e.t,Q),{e:e,Q:Q});},
   sum:function(e,Q,q){var tg=tagOf(e);return A(e.u,'s-line',q,(tg?'<span class="s-tag">'+esc(tg)+'</span>':'')+'<b>'+marks(e.t,Q)+'</b><small>'+esc(e.c)+'</small>',{e:e,Q:Q});},
   topic:function(e,Q,q){return A(e.u,'s-line',q,'<span class="s-hash">#</span><b>'+marks(e.t,Q)+'</b><small>'+esc(e.s||'')+'</small>',{e:e,Q:Q});},
-  fig:function(e,Q,q){return A(e.u,'s-line s-fig',q,'<span class="s-fi">'+svg('f-'+e.f)+'</span><b>'+marks(e.t,Q)+'</b><small>'+esc(e.s||'')+'</small>',{e:e,Q:Q});},
+  fig:function(e,Q,q){return A(e.u,'s-line s-fig',q,'<span class="s-fi">'+svg('f-'+e.f)+'</span><b>'+marks(e.t,Q)+'</b><small>'+esc(e.s||'')+'</small>'+thumb(e),{e:e,Q:Q});},
   concept:function(e,Q,q){return A(e.u,'s-line s-con',q,'<b>'+marks(e.t,Q)+'</b>'+(e.e?'<span class="s-en">'+esc(e.e)+'</span>':'')+'<span class="s-def">'+esc(e.x||'')+'</span>',{e:e,Q:Q});},
   text:function(g,Q,q){var e=g.hits[0].e,n=g.hits.length;return A(e[0],'s-txt',q,'<small><b>'+esc(e[2])+'</b>'+(n>1?' · '+n+' מופעים':e[1]&&e[1]!==e[2]?' › '+esc(e[1]):'')+'</small><span class="s-snip">'+marks(e[4],Q,200)+'</span>',{tg:g,Q:Q});}};
 function best(e,Q,q){var k=e.g==='course'?'':e.g,ctx=[e.s,e.c].filter(Boolean).join(' · '),sub=e.g==='course'?(e.x?'מרצה: '+e.x:''):(e.x||'');
-  return A(e.u,'s-best',q,'<span class="s-ic">'+(e.g==='course'?(e.i||svg('sum')):svg(k))+'</span><span class="s-body"><span class="s-kind">'+esc(e.l)+(ctx&&e.g!=='course'?' · '+esc(ctx):'')+'</span><b>'+marks(e.t,Q)+(e.e?' <span class="s-en">'+esc(e.e)+'</span>':'')+'</b>'+(sub?'<span class="s-snip">'+esc(sub)+'</span>':'')+'</span><span class="s-go">Enter</span>',{e:e,Q:Q});}
+  return A(e.u,'s-best',q,'<span class="s-ic">'+(e.g==='course'?(e.i||svg('sum')):svg(k))+'</span><span class="s-body"><span class="s-kind">'+esc(e.l)+(ctx&&e.g!=='course'?' · '+esc(ctx):'')+'</span><b>'+marks(e.t,Q)+(e.e?' <span class="s-en">'+esc(e.e)+'</span>':'')+'</b>'+(sub?'<span class="s-snip">'+esc(sub)+'</span>':'')+'</span><span class="s-go">Enter</span>'+(e.g==='fig'?thumb(e,1):''),{e:e,Q:Q});}
 function group(id,title,rows,max){if(!rows.length)return '';var more=rows.length>max;
   return '<div class="s-grp" data-grp="'+id+'"><div class="s-sec"><span>'+title+'</span><em>'+rows.length+'</em>'+(more?'<button type="button" class="s-more">הצגת כל '+rows.length+'</button>':'')+'</div>'+
     (id==='course'?'<div class="s-chips">'+rows.join('')+'</div>':rows.map(function(r,i){return i<max?r:r.replace('class="s-it ','class="s-it s-hide ');}).join(''))+'</div>';}
@@ -1503,11 +1538,9 @@ def write_search(summaries):
                  "l": {"table": "טבלה", "chart": "גרף", "image": "תמונה", "diagram": "תרשים"}[f["kind"]], "g": "fig", "f": f["kind"]}
             if f["topic"] in tnames:
                 e["s"] = f"{st} › {tnames[f['topic']]}"
-            if "img" in f or "svg" in f:
-                data = base64.b64decode(f["img"][1]) if "img" in f else f["svg"].encode("utf-8")
+            data = base64.b64decode(f["img"][1]) if "img" in f else svg_file(f["svg"]) if "svg" in f else None
+            if data:
                 ext = ("jpg" if f["img"][0] == "jpeg" else f["img"][0].split("+")[0]) if "img" in f else "svg"
-                if ext == "svg" and b"xmlns=" not in data[:300]:
-                    data = data.replace(b"<svg", b'<svg xmlns="http://www.w3.org/2000/svg"', 1)
                 name = hashlib.sha1(data).hexdigest()[:14] + "." + ext
                 (OUT / "figs").mkdir(exist_ok=True)
                 (OUT / "figs" / name).write_bytes(data)
