@@ -565,6 +565,13 @@ figure.x-figflash{outline:3px solid var(--accent);outline-offset:6px;border-radi
 .s-fig:has(.s-th){display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:10px;align-items:center}
 .s-fig:has(.s-th) .s-fi{grid-row:1/3}.s-fig:has(.s-th) b{grid-column:2;max-width:none}.s-fig:has(.s-th) small{grid-column:2;padding:0}
 .s-fig:has(.s-th) .s-th{grid-column:3;grid-row:1/3}}
+
+/* v5: context (course · summary › topic) is always present and always quieter than the title */
+.s-line small.s-ctx{font-size:12px;opacity:.85}
+.s-con .s-def{flex:1 1 0}
+.s-con small.s-ctx{flex:0 1 auto;max-width:30%;opacity:.7;font-size:11.5px}
+.s-txt small b{color:var(--ink);opacity:.8}
+@media (max-width:640px){.s-con small.s-ctx{flex:1 0 100%;max-width:none;padding:0}}
 """
 
 SITE_CSS = SHARED_CSS + r"""
@@ -814,15 +821,17 @@ function thumb(e,big){var c='s-th'+(big?' s-thb':'');
   if(e.m)return '<span class="'+c+'"><img src="'+ROOT+e.m+'" loading="lazy" alt="" onerror="this.parentNode.remove()"></span>';
   if(e.h)return '<span class="'+c+' s-tht"><span class="s-thtb">'+e.h.replace(/<\/?a\b[^>]*>/g,'').replace(/\sid="[^"]*"/g,'')+'</span></span>';
   return '';}
+function shortC(c){var w=(c||'').split(/[,:]/)[0].trim().split(/\s+/);return (w.length>3?w.slice(0,2):w).join(' ');}
+function ctx(e,where){var p=[shortC(e.c)];if(where&&where!==e.t)p.push(where);return '<small class="s-ctx">'+esc(p.join(' · '))+'</small>';}
 function A(u,cls,q,inner,it){var i=it?IT.push(it)-1:-1;return '<a class="s-it '+cls+'" href="'+href(u)+'"'+(q?' data-q="'+esc(q)+'"':'')+(i>=0?' data-i="'+i+'"':'')+'>'+inner+'</a>';}
 function tagOf(e){return e.k==='combined'&&e.t.indexOf(e.l)===0?'':e.l;}
 var ROW={
   course:function(e,Q){return A(e.u,'s-chip','',(e.i?e.i+' ':'')+marks(e.t,Q),{e:e,Q:Q});},
-  sum:function(e,Q,q){var tg=tagOf(e);return A(e.u,'s-line',q,(tg?'<span class="s-tag">'+esc(tg)+'</span>':'')+'<b>'+marks(e.t,Q)+'</b><small>'+esc(e.c)+'</small>',{e:e,Q:Q});},
-  topic:function(e,Q,q){return A(e.u,'s-line',q,'<span class="s-hash">#</span><b>'+marks(e.t,Q)+'</b><small>'+esc(e.s||'')+'</small>',{e:e,Q:Q});},
-  fig:function(e,Q,q){return A(e.u,'s-line s-fig',q,'<span class="s-fi">'+svg('f-'+e.f)+'</span><b>'+marks(e.t,Q)+'</b><small>'+esc(e.s||'')+'</small>'+thumb(e),{e:e,Q:Q});},
-  concept:function(e,Q,q){return A(e.u,'s-line s-con',q,'<b>'+marks(e.t,Q)+'</b>'+(e.e?'<span class="s-en">'+esc(e.e)+'</span>':'')+'<span class="s-def">'+esc(e.x||'')+'</span>',{e:e,Q:Q});},
-  text:function(g,Q,q){var e=g.hits[0].e,n=g.hits.length;return A(e[0],'s-txt',q,'<small><b>'+esc(e[2])+'</b>'+(n>1?' · '+n+' מופעים':e[1]&&e[1]!==e[2]?' › '+esc(e[1]):'')+'</small><span class="s-snip">'+marks(e[4],Q,200)+'</span>',{tg:g,Q:Q});}};
+  sum:function(e,Q,q){var tg=tagOf(e);return A(e.u,'s-line',q,(tg?'<span class="s-tag">'+esc(tg)+'</span>':'')+'<b>'+marks(e.t,Q)+'</b>'+ctx(e),{e:e,Q:Q});},
+  topic:function(e,Q,q){return A(e.u,'s-line',q,'<span class="s-hash">#</span><b>'+marks(e.t,Q)+'</b>'+ctx(e,e.s),{e:e,Q:Q});},
+  fig:function(e,Q,q){return A(e.u,'s-line s-fig',q,'<span class="s-fi">'+svg('f-'+e.f)+'</span><b>'+marks(e.t,Q)+'</b>'+ctx(e,e.s)+thumb(e),{e:e,Q:Q});},
+  concept:function(e,Q,q){return A(e.u,'s-line s-con',q,'<b>'+marks(e.t,Q)+'</b>'+(e.e?'<span class="s-en">'+esc(e.e)+'</span>':'')+'<span class="s-def">'+esc(e.x||'')+'</span>'+ctx(e,e.s),{e:e,Q:Q});},
+  text:function(g,Q,q){var e=g.hits[0].e,n=g.hits.length;return A(e[0],'s-txt',q,'<small><b>'+esc(e[2])+'</b> · '+esc(shortC(e[3]))+(n>1?' · '+n+' מופעים':e[1]&&e[1]!==e[2]?' › '+esc(e[1]):'')+'</small><span class="s-snip">'+marks(e[4],Q,200)+'</span>',{tg:g,Q:Q});}};
 function best(e,Q,q){var k=e.g==='course'?'':e.g,ctx=[e.s,e.c].filter(Boolean).join(' · '),sub=e.g==='course'?(e.x?'מרצה: '+e.x:''):(e.x||'');
   return A(e.u,'s-best',q,'<span class="s-ic">'+(e.g==='course'?(e.i||svg('sum')):svg(k))+'</span><span class="s-body"><span class="s-kind">'+esc(e.l)+(ctx&&e.g!=='course'?' · '+esc(ctx):'')+'</span><b>'+marks(e.t,Q)+(e.e?' <span class="s-en">'+esc(e.e)+'</span>':'')+'</b>'+(sub?'<span class="s-snip">'+esc(sub)+'</span>':'')+'</span><span class="s-go">Enter</span>'+(e.g==='fig'?thumb(e,1):''),{e:e,Q:Q});}
 function group(id,title,rows,max){if(!rows.length)return '';var more=rows.length>max;
