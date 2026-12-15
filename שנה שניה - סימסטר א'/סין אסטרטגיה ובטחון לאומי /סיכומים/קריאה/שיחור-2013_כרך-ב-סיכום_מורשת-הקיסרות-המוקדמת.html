@@ -245,8 +245,11 @@ details.expand .in{padding:0 16px 14px}
 .flash .en{font-size:12.5px;color:var(--muted);margin-bottom:8px}
 .flash .def{margin:0;font-size:14px}
 .flash .hint{display:none;font-size:12.5px;color:var(--accent);font-weight:500}
+.flash ul.sub{margin:8px 0 0;padding-inline-start:18px;font-size:14px}
+.flash ul.sub li{margin:3px 0}
+.flash ul.sub .en{display:inline;font-size:12px;margin:0}
 .quiz .flash{cursor:pointer}
-.quiz .flash:not(.shown) .def{display:none}
+.quiz .flash:not(.shown) .def,.quiz .flash:not(.shown) ul.sub{display:none}
 .quiz .flash:not(.shown) .hint{display:block}
 
 /* ---------- 13. תרשימים ---------- */
@@ -932,6 +935,84 @@ table.bitab th{min-width:7em;max-width:14em}
 table.bitab th,table.bitab td{padding-inline:10px}
 table.bitab td:not(:first-child){text-align:end;font-variant-numeric:tabular-nums}
 
+/* 1.15 · טבלאות: כותרת ועמודה ראשונה קבועות, מספרים מיושרים, מיון, פס גודל */
+.tablewrap:has(> table.sumtab),.tablewrap:has(> table.bitab){max-height:80vh;overflow:auto;overscroll-behavior:contain}
+table.sumtab thead th,table.bitab thead th{position:sticky;top:0;z-index:2;background:var(--surface)}
+table.sumtab.dt thead th{background:var(--c-violet-soft)}
+table.sumtab tbody th,table.bitab tbody td:first-child{position:sticky;inset-inline-start:0;z-index:1;background:var(--surface)}
+table.sumtab thead th:first-child,table.bitab thead th:first-child{inset-inline-start:0;z-index:3}
+td.num{font-variant-numeric:tabular-nums;text-align:end;white-space:nowrap}
+td.hasmag{position:relative}
+td .mag{position:absolute;inset-inline-end:6px;bottom:3px;height:3px;max-width:calc(100% - 12px);border-radius:2px;background:var(--c-blue);opacity:.45}
+th.sortable{cursor:pointer;user-select:none}
+th.sortable::after{content:"↕";margin-inline-start:4px;font-size:.8em;opacity:.3}
+th[aria-sort=ascending]::after{content:"↑";opacity:.9}
+th[aria-sort=descending]::after{content:"↓";opacity:.9}
+.tbreset{border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:2px 12px;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer}
+.tbbar{border-top:0;margin-top:4px;padding-top:0}
+.tbbar:not(:has(button:not([hidden]))){display:none}
+@media print{.mag,.tbreset{display:none!important} th.sortable::after{content:none}}
+/* 1.15 · "מה רואים כאן": משפט אחד מעל הגרף, המסר לפני הפרטים */
+.fig > .gist{margin:0 0 10px;padding:6px 12px;border-inline-start:3px solid var(--accent);background:var(--accent-soft);border-radius:8px;font-size:14px;line-height:1.55}
+.fig > .gist b{color:var(--accent)}
+
+/* 1.15 · החלפת תצוגה (panel.view) */
+.fig > .panel.view{display:none}
+.js .fig.altview > .panel:not(.orig):not(.view){display:none}
+.js .fig.altview > .panel.view{display:block}
+.js .fig.flip.showorig > .panel.view{display:none}
+.fig.showorig .viewsw{visibility:hidden}
+@media print{.fig > .panel.view{display:none!important}}
+
+/* 1.15 · שלב אחר שלב, וקישור שרטוט↔טקסט */
+.fig ol.steps{display:none}
+.fig [data-step]{transition:opacity .25s}
+.fig.stepping [data-step].st-off{opacity:.1}
+.fig.stepping [data-step].st-now{filter:drop-shadow(0 0 3px var(--accent))}
+.stepctl[hidden]{display:none}
+.stepctl{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.stepctl button{border:1px solid var(--rule);background:var(--surface);border-radius:99px;width:28px;height:24px;cursor:pointer;font:inherit;color:var(--ink)}
+.stepnote{margin:8px 0 0;padding:6px 12px;border-radius:8px;background:var(--accent-soft);font-size:14px}
+g.dlink{cursor:pointer}
+g.dlink:hover,g.dlink:focus-visible,g.dl-on{filter:drop-shadow(0 0 2px var(--accent)) drop-shadow(0 0 7px var(--accent))}
+g.dlink:focus{outline:none}
+.dl-flash{animation:dlflash 1.6s ease-out}
+@keyframes dlflash{0%{background:var(--accent-soft)}100%{background:transparent}}
+[data-box]{cursor:help;border-radius:6px;transition:background .15s}
+[data-box]:hover{background:var(--accent-soft)}
+@media print{.stepctl,.stepnote,.stepsw{display:none!important}.fig [data-step]{opacity:1!important}}
+
+/* 1.15 · בחן אותי */
+.fig.quiz g.qbox:not(.q-open) text{opacity:0}
+.fig.quiz g.qbox:not(.q-open){cursor:pointer}
+.fig.quiz g.qbox:not(.q-open) > rect:first-child{stroke:var(--accent)!important;stroke-width:1.6px!important;stroke-dasharray:5 4}
+.fig.quiz g.qbox.q-open text{animation:qin .25s ease-out}
+@keyframes qin{from{opacity:0}to{opacity:1}}
+table.quiz td.q:not(.q-open){color:transparent;cursor:pointer;background:repeating-linear-gradient(135deg,var(--accent-soft) 0 6px,transparent 6px 12px)}
+table.quiz td.q:not(.q-open) *{visibility:hidden}
+.quizsw.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+@media print{.quizsw{display:none!important}.fig.quiz g.qbox text{opacity:1!important}table.quiz td.q{color:inherit!important;background:none!important}table.quiz td.q *{visibility:visible!important}}
+
+/* 1.15 · פס כלים צף על הגרף, שקוף עד שעומדים עליו */
+.fig.floatbar > .figbar,.tbhost > .tbbar{position:absolute;inset-inline-start:8px;max-width:calc(100% - 16px);width:max-content;margin:0;padding:4px;border:0;border-radius:99px;
+  background:color-mix(in srgb,var(--surface) 78%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);
+  box-shadow:0 1px 2px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.10);opacity:0;transition:opacity .18s;z-index:3}
+.fig.floatbar > .figbar .figzoom{margin-inline-start:0}
+.fig.floatbar:hover > .figbar,.fig.floatbar:focus-within > .figbar,.fig.floatbar.stepping > .figbar,.fig.floatbar.quiz > .figbar,
+.tbhost:hover > .tbbar,.tbhost:focus-within > .tbbar,.tbhost:has(table.quiz) > .tbbar,.tbhost:has(table.sorted) > .tbbar{opacity:1}
+.tbhost{position:relative}
+.tbhost > .tbbar{bottom:8px}
+.barmore{display:none}
+@media (hover:none){
+  .fig.floatbar > .figbar,.tbhost > .tbbar{opacity:1}
+  .barmore{display:inline-block;border:0;background:none;font:inherit;font-size:12px;font-weight:700;color:var(--ink);padding:2px 10px;border-radius:99px;cursor:pointer}
+  .figbar:not(.open) > :not(.barmore){display:none!important}
+  .fig.stepping > .figbar > .barmore,.fig.quiz > .figbar > .barmore{display:none}
+  .fig.stepping > .figbar > :not(.barmore),.fig.quiz > .figbar > :not(.barmore){display:revert!important}
+  .fig.floatbar > .figbar .stepctl[hidden]{display:none!important}
+}
+@media print{.fig.floatbar > .figbar,.tbhost > .tbbar{display:none!important}}
+
 </style>
 <script>
 document.documentElement.classList.add('js');
@@ -998,19 +1079,19 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
     <p><span class="lbl">הטענה המרכזית</span>המורשת החשובה ביותר היא ביסוס הדגם הקיסרי כמערכת השלטון הייחודית של הסינים. אחדותה של סין נעשתה לכלל, והפיצול ליוצא מן הכלל. סוף תקופת טאנג הוא קו פרשת המים בתולדות סין. <span class="ref">עמ' <bdi dir="ltr">590–591</bdi></span></p>
   </div>
   <div class="card"><h3>הרעיונות המרכזיים</h3><ol class="ideas">
-    <li>הכוחות המאחדים, כמו השפה, הכלכלה, התרבות, האידיאולוגיה ובעיקר הזיכרון הקיבוצי, היו תמיד חזקים מהכוחות המפרקים. כל שושלת חדשה קיבלה את התפיסה הקיסרית כברירת מחדל. <span class="ref">עמ' 591</span></li>
-    <li>מעמד הקיסר התחזק ככל שהאצולה נחלשה. הפרדוקס: בקיסרות המוקדמת הפקידות הייתה פחות משוכללת ויותר אוטונומית, ובמאוחרת יותר משוכללת ופחות אוטונומית. <span class="ref">עמ' <bdi dir="ltr">592–593</bdi></span></li>
-    <li>הקונפוציאניזם לא היה מובטח כתורה השלטת. הוא שרד את תקופת הפיצול ואת הבודהיזם כי ידע להתגמש ולספוג יסודות חדשים, עד לניאו-קונפוציאניזם. <span class="ref">עמ' <bdi dir="ltr">594–595</bdi></span></li>
-    <li>האמונות בסין לא היו בלעדיות, אבל השלטון תמיד היה בלעדי: חופש יחסי של אמונה לפרט, ושום ממסד דתי עצמאי שיכול להתחרות בשלטון. <span class="ref">עמ' 595</span></li>
-    <li>שיטת המנחות נשענה בפועל על עוצמה. כשסין נחלשה, היא עצמה העלתה מנחות לשכנים חזקים ממנה. החולשה חשפה את הפיקציה, וגם את הגמישות והפרגמטיות שבשיטה. <span class="ref">עמ' <bdi dir="ltr">596–597</bdi></span></li>
-    <li>בהקשר של צפון-מזרח אסיה סין הייתה אימפריה, אבל בהשוואה לאימפריות אחרות היא לא הייתה אימפריאליסטית. <span class="ref">עמ' 599</span></li>
-    <li>בסוף התקופה איבד השלטון את אחיזתו בקרקע, במסחר ובאמצעי התשלום. צמצום מעורבות המדינה היה הבסיס לפריחה הכלכלית שנמשכה עד המאה ה-19. <span class="ref">עמ' 602</span></li>
+    <li>הכוחות המאחדים, כמו השפה, הכלכלה, התרבות, האידיאולוגיה ובעיקר הזיכרון הקיבוצי, היו תמיד חזקים מהכוחות המפרקים. כל שושלת חדשה קיבלה את התפיסה הקיסרית כברירת מחדל. <span class="basis"><b>נשען על:</b> דוגמה מהמחצית השנייה של טאנג (הפריפריה התנהלה כמעט עצמאית ובכל זאת לא קמו ממלכות עצמאיות), והפיצול הקצר יחסית אחרי נפילת טאנג. הראיות המפורטות בפרקים שהפרק מפנה אליהם</span> <span class="ref">עמ' 591</span></li>
+    <li>מעמד הקיסר התחזק ככל שהאצולה נחלשה. הפרדוקס: בקיסרות המוקדמת הפקידות הייתה פחות משוכללת ויותר אוטונומית, ובמאוחרת יותר משוכללת ופחות אוטונומית. <span class="basis"><b>נשען על:</b> השתלשלות היסטורית: בתי האב האריסטוקרטיים איבדו את מעמדם אחרי נפילת טאנג, ונתונים על הפקידות בתחילת טאנג; ופרקים אחרים בכרך</span> <span class="ref">עמ' <bdi dir="ltr">592–593</bdi></span></li>
+    <li>הקונפוציאניזם לא היה מובטח כתורה השלטת. הוא שרד את תקופת הפיצול ואת הבודהיזם כי ידע להתגמש ולספוג יסודות חדשים, עד לניאו-קונפוציאניזם. <span class="basis"><b>נשען על:</b> תיאור היסטורי של תקופת הפיצול, הדוקטרינות המתחרות והדתות שחדרו לסין, עם הפניות לפרקים אחרים בכרך</span> <span class="ref">עמ' <bdi dir="ltr">594–595</bdi></span></li>
+    <li>האמונות בסין לא היו בלעדיות, אבל השלטון תמיד היה בלעדי: חופש יחסי של אמונה לפרט, ושום ממסד דתי עצמאי שיכול להתחרות בשלטון. <span class="basis"><b>נשען על:</b> שתי רדיפות: של הממסד הבודהיסטי בשנת 845, ושל הממסד הדאואיסטי לצד הבודהיזם בשנת 574; ולהמשך עד היום, המאבק בפא-לון-גונג ובכנסייה הקתולית</span> <span class="ref">עמ' 595</span></li>
+    <li>שיטת המנחות נשענה בפועל על עוצמה. כשסין נחלשה, היא עצמה העלתה מנחות לשכנים חזקים ממנה. החולשה חשפה את הפיקציה, וגם את הגמישות והפרגמטיות שבשיטה. <span class="basis"><b>נשען על:</b> תקופות שבהן סין נחלשה, כמו השנים הראשונות של חאן ומאמצע טאנג, עם הפניות לפרקים אחרים בכרך</span> <span class="ref">עמ' <bdi dir="ltr">596–597</bdi></span></li>
+    <li>בהקשר של צפון-מזרח אסיה סין הייתה אימפריה, אבל בהשוואה לאימפריות אחרות היא לא הייתה אימפריאליסטית. <span class="basis"><b>נשען על:</b> שלושה נימוקים: הקיסרות חזרה בדרך כלל לגבולותיה, לא הייתה מיסיונרית, והייתה אוטרקית</span> <span class="ref">עמ' 599</span></li>
+    <li>בסוף התקופה איבד השלטון את אחיזתו בקרקע, במסחר ובאמצעי התשלום. צמצום מעורבות המדינה היה הבסיס לפריחה הכלכלית שנמשכה עד המאה ה-19. <span class="basis"><b>נשען על:</b> סיכום של התהליכים שהפרק מתאר קודם: כישלון שיטת השדות השווים, שחרור הסוחרים מהמגבלות, והכסף המעופף</span> <span class="ref">עמ' <bdi dir="ltr">600–602</bdi></span></li>
   </ol></div>
   <div class="card">
     <div class="deck-head"><h3>מושגים מהטקסט</h3><button class="switch" id="quizBtn" type="button" aria-pressed="false"><span class="track"></span>מצב שינון</button></div>
     <div class="deck" id="deck">
       <div class="flash" id="c-early-empire" data-concept="early-imperial-china" data-src="shichor-2013-v2-summary" tabindex="0">
-        <p class="t">הקיסרות הסינית המוקדמת</p>
+        <p class="t">הקיסרות הסינית המוקדמת</p><div class="en"><bdi lang="en">early imperial China</bdi></div>
         <p class="def">התקופה משנת 206 לפני הספירה, עליית שושלת חאן, ועד שנת 907 לספירה, נפילת שושלת טאנג. כ-1,100 שנה, שכשליש מהן סין הייתה מפוצלת. הפרק רואה בה תקופת מעבר ממושכת בין התקופה שלפני הקיסרות לקיסרות המאוחרת. <span class="ref">עמ' 590</span></p>
         <span class="hint">לחצו כדי לראות את ההגדרה</span>
       </div>
@@ -1020,12 +1101,12 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
         <span class="hint">לחצו כדי לראות את ההגדרה</span>
       </div>
       <div class="flash" id="c-neo-confucianism" data-concept="neo-confucianism" data-src="shichor-2013-v2-summary" tabindex="0">
-        <p class="t">ניאו-קונפוציאניזם</p>
+        <p class="t">ניאו-קונפוציאניזם</p><div class="en"><bdi lang="en">Neo-Confucianism</bdi></div>
         <p class="def">שם לא סיני לדוקטרינה הקונפוציאנית המתחדשת, שספגה יסודות רוחניים והטמיעה אלמנטים בודהיסטיים מובהקים. התהליך התעצם במחצית השנייה של שושלת טאנג. <span class="ref">עמ' <bdi dir="ltr">594–595</bdi></span></p>
         <span class="hint">לחצו כדי לראות את ההגדרה</span>
       </div>
       <div class="flash" id="c-tribute" data-concept="tribute-system" data-src="shichor-2013-v2-summary" tabindex="0">
-        <p class="t">שיטת המנחות</p>
+        <p class="t">שיטת המנחות</p><div class="en"><bdi lang="en">tribute system</bdi></div>
         <p class="def">הבסיס של קשרי החוץ של סין. היא שיקפה תפיסה של עליונות תרבותית: "הממלכה המרכזית" שולטת על כל אשר מתחת לשמיים, והעמים שסביבה מכירים בעליונותה. בפועל הייתה קשורה לעוצמה הפוליטית, הכלכלית ובעיקר הצבאית של סין. <span class="ref">עמ' <bdi dir="ltr">596–597</bdi></span></p>
         <span class="hint">לחצו כדי לראות את ההגדרה</span>
       </div>
@@ -1035,17 +1116,17 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
         <span class="hint">לחצו כדי לראות את ההגדרה</span>
       </div>
       <div class="flash" id="c-buffer" data-concept="buffer-states" data-src="shichor-2013-v2-summary" tabindex="0">
-        <p class="t">מדינות חיץ</p>
+        <p class="t">מדינות חיץ</p><div class="en"><bdi lang="en">buffer states</bdi></div>
         <p class="def">המדינות שהקיפו את הקיסרות בסוף התקופה, וחיקו במידה זו או אחרת את התרבות הסינית. הן המשיכו להעלות מנחות ולכאורה היו כפופות, אבל בפועל היו עצמאיות, ולעיתים חזקות מסין. <span class="ref">עמ' 599</span></p>
         <span class="hint">לחצו כדי לראות את ההגדרה</span>
       </div>
       <div class="flash" id="c-flying-money" data-concept="flying-money" data-src="shichor-2013-v2-summary" tabindex="0">
-        <p class="t">כסף מעופף</p>
+        <p class="t">כסף מעופף</p><div class="en"><bdi lang="en">flying money</bdi></div>
         <p class="def">שטרות כסף מנייר שהוחל בהדפסתם בשנת 811, ושימשו את סוחרי התה מהדרום כשבאו לסחור בבירה. לפי הפרק זה הפתרון החדשני ביותר לבעיית התשלום, והראשון מסוגו בעולם שלפני העת החדשה. <span class="ref">עמ' 601</span></p>
         <span class="hint">לחצו כדי לראות את ההגדרה</span>
       </div>
       <div class="flash" id="c-equal-fields" data-concept="equal-field-system" data-src="shichor-2013-v2-summary" tabindex="0">
-        <p class="t">שיטת השדות השווים</p>
+        <p class="t">שיטת השדות השווים</p><div class="en"><bdi lang="en">equal-field system</bdi></div>
         <p class="def">הקצאת הקרקעות בידי המדינה. מהמחצית השנייה של שושלת טאנג השלטונות הכירו בכך שנכשלה, ולמעשה נוצרה כלכלת שוק חקלאי חופשית. <span class="ref">עמ' 601</span></p>
         <span class="hint">לחצו כדי לראות את ההגדרה</span>
       </div>
@@ -1058,6 +1139,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
   <h2>תוכן הטקסט</h2>
   <figure class="fig">
     <figcaption>מהלך הפרק · לחצו על שלב כדי לעבור אליו</figcaption>
+    <p class="gist"><b>מה רואים כאן:</b> הסדר שבו הפרק עובר על מורשת הקיסרות המוקדמת: המסגרת, הדגם הקיסרי, המנגנון, האידיאולוגיה, הדת, היחס לנכרים, הצבא וההתפשטות, והכלכלה. הפרק עצמו רציף, בלי כותרות משנה <span class="ref">עמ' <bdi dir="ltr">590–602</bdi></span></p>
     <ol class="flow">
       <li><a href="#t1" data-topic="t1"><b>המסגרת</b>תקופת מעבר של אי-ודאות, וקו פרשת מים בסופה <span class="ref">עמ' <bdi dir="ltr">590–591</bdi></span></a></li>
       <li><a href="#t2" data-topic="t2"><b>הדגם הקיסרי</b>האחדות ככלל, ושתי דרכים לעלות לשלטון <span class="ref">עמ' <bdi dir="ltr">591–592</bdi></span></a></li>
@@ -1102,8 +1184,10 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
       <h4>הפקידות והבחינות</h4>
       <p>אחת התרומות של הקיסרות המוקדמת היא מיסוד המערכת הביורוקרטית. אבל שיטת הבחינות נעשתה מסלול הגיוס העיקרי רק בקיסרות המאוחרת. ברוב התקופה המוקדמת אוישה המערכת בבני האצולה, לפי זכויות תורשתיות, המלצות והערכות. לפי הפרק, המסלולים האלה סיפקו ברוב המקרים פקידים ראויים לא פחות. <span class="ref">עמ' 593</span></p>
       <div class="data-row">
-        <div class="box data" data-checked="תמונה"><span class="num">10%</span><p><span class="lbl">נתון</span>רק מעט יותר מ-10 אחוזים מהפקידים נקלטו בזכות עמידה בבחינות, גם בתקופות של פתיחות יחסית, וגם הם היו ברובם מבתי האב האריסטוקרטיים <span class="ref">עמ' 593</span></p></div>
-        <div class="box data" data-checked="תמונה"><span class="num">13,500</span><p><span class="lbl">נתון</span>פקידים "בתוך הזרם" ניהלו את סין בתחילת שושלת טאנג, כשמנתה יותר מ-50 מיליון בני אדם: פקיד בכיר אחד לכל 3,700 בני אדם <span class="ref">עמ' 593</span></p></div>
+        <div class="box data" data-checked="תמונה"><span class="num">10%</span><p><span class="lbl">נתון</span>רק מעט יותר מ-10 אחוזים מהפקידים נקלטו בזכות עמידה בבחינות, גם בתקופות של פתיחות יחסית, וגם הם היו ברובם מבתי האב האריסטוקרטיים <span class="ref">עמ' 593</span></p>
+          <p class="dctx"><span><b>יחידה:</b> אחוז מהפקידים</span><span><b>תקופה:</b> רוב הקיסרות המוקדמת, גם בתקופות של פתיחות יחסית</span><span><b>מי נבדק:</b> הפקידים שנקלטו בזכות הבחינות</span><span><b>לעומת:</b> השאר, שנקלטו לפי זכויות תורשתיות, המלצות והערכות. הפרק מסייג: "נראה"</span> <span class="ref">עמ' 593</span></p></div>
+        <div class="box data" data-checked="תמונה"><span class="num">13,500</span><p><span class="lbl">נתון</span>פקידים "בתוך הזרם" ניהלו את סין בתחילת שושלת טאנג, כשמנתה יותר מ-50 מיליון בני אדם: פקיד בכיר אחד לכל 3,700 בני אדם <span class="ref">עמ' 593</span></p>
+          <p class="dctx"><span><b>יחידה:</b> מספר פקידים</span><span><b>תקופה:</b> תחילת שושלת טאנג, אמצע המאה השביעית</span><span><b>מי נבדק:</b> הפקידים "בתוך הזרם"</span><span><b>לעומת:</b> גודל האוכלוסייה: יותר מ-50 מיליון</span> <span class="ref">עמ' 593</span></p></div>
       </div>
       <p>המיעוט הזה התאפשר בזכות מעורבות מצומצמת יחסית של המדינה בניהול החברה, ובזכות כוח אדם מקומי, לא רשמי ולפעמים התנדבותי: <a class="term" href="#c-in-stream" data-def="c-in-stream">פקידים "מחוץ לזרם"</a> וראשי קהילות כפריות. <span class="ref">עמ' <bdi dir="ltr">593–594</bdi></span></p>
       <button class="learned" type="button" data-topic="t3" aria-pressed="false">✓ סימנתי כנלמד</button>
@@ -1116,7 +1200,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
     <div class="body">
       <p>בתחילת הקיסרות המוקדמת לא היה ברור שהקונפוציאניזם יהיה התורה הרשמית. לצידו היו דוקטרינות אחרות שהשפיעו על השלטון, כמו הלגליזם והדאואיזם. המיסוד שלו בשושלת חאן היה הצלחה חלקית, ולא תופעה קבועה או בלעדית. <span class="ref">עמ' 594</span></p>
       <p>תקופת הפיצול חשפה את החולשה שלו: הוא לא סיפק מענה אידיאולוגי למשבר מתמשך. הדאואיזם במישור האישי והלגליזם במישור המדיני הציעו לכאורה תשובות טובות יותר. מאמצע חאן, ועוד יותר בתקופת הפיצול, חדרו גם דתות חדשות, ובראשן הבודהיזם, ואחריו הדת הזורואסטרית, הנצרות הנסטוריאנית, המניכאיזם והאסלאם. <span class="ref">עמ' 594</span></p>
-      <p>ובכל זאת הקונפוציאניזם לא דעך. הוא הסתגל לתנאים של היעדר שלטון מרכזי, ועם שיקום הקיסרות בסוף המאה השישית חזר למלא תפקיד מרכזי במנהל. ההתחזקות התאפשרה בזכות ספיגה חלקית של ממדים רוחניים שחסרו לו, והובילה ל<a class="term" href="#c-neo-confucianism" data-def="c-neo-confucianism">ניאו-קונפוציאניזם</a>. <span class="ref">עמ' <bdi dir="ltr">594–595</bdi></span></p>
+      <p>ובכל זאת הקונפוציאניזם לא דעך. הוא הסתגל לתנאים של היעדר שלטון מרכזי, ועם שיקום הקיסרות בסוף המאה השישית חזר למלא תפקיד מרכזי במנהל. ההתחזקות התאפשרה בזכות ספיגה חלקית של ממדים רוחניים שחסרו לו, והובילה ל<a class="term" href="#c-neo-confucianism" data-def="c-neo-confucianism">ניאו-קונפוציאניזם</a> (<bdi lang="en">Neo-Confucianism</bdi>). <span class="ref">עמ' <bdi dir="ltr">594–595</bdi></span></p>
       <button class="learned" type="button" data-topic="t4" aria-pressed="false">✓ סימנתי כנלמד</button>
     </div>
   </details>
@@ -1141,7 +1225,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
       <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
     <div class="body">
       <p>בקיסרות המוקדמת מופיעים ניצנים ראשונים של מתח בין מגמה אוניברסלית למגמה פרטיקולרית. לכאורה התורות הסיניות לא היו קשורות לקבוצה אתנית: מי שקיבל אותן, גם זר, נעשה חלק מהקולקטיב. אבל חדירת הדתות הזרות, ובעיקר הבודהיזם, חשפה מגמות ראשוניות של אתנוצנטריות. במחצית השנייה של טאנג ניכרה לראשונה עליונות שהתפרשה גם במונחים אתניים. הפרק מדגיש שאין הכוונה לשורשים של לאומיות סינית, מושג אנכרוניסטי לתקופה, אלא לשניות שבזהות העצמית: תרבותיות אוניברסלית מצד אחד, ואתניות פרטיקולרית מצד שני. <span class="ref">עמ' 596</span></p>
-      <p>כפילות דומה הייתה במדיניות כלפי הנכרים. <a class="term" href="#c-tribute" data-def="c-tribute">שיטת המנחות</a> פעלה כשסין הייתה חזקה. כשנחלשה, למשל בשנים הראשונות של חאן או מאמצע טאנג, השתנו היחסים: בפועל, אם לא להלכה, סין היא שהעלתה מנחות לעמים חזקים ממנה. לפי הפרק, הגמישות והפרגמטיות האלה הן אולי אחד ההסברים העיקריים לרציפות של הקיסרות. <span class="ref">עמ' <bdi dir="ltr">596–597</bdi></span></p>
+      <p>כפילות דומה הייתה במדיניות כלפי הנכרים. <a class="term" href="#c-tribute" data-def="c-tribute">שיטת המנחות</a> (<bdi lang="en">tribute system</bdi>) פעלה כשסין הייתה חזקה. כשנחלשה, למשל בשנים הראשונות של חאן או מאמצע טאנג, השתנו היחסים: בפועל, אם לא להלכה, סין היא שהעלתה מנחות לעמים חזקים ממנה. לפי הפרק, הגמישות והפרגמטיות האלה הן אולי אחד ההסברים העיקריים לרציפות של הקיסרות. <span class="ref">עמ' <bdi dir="ltr">596–597</bdi></span></p>
       <p>בתקופה הזאת התנסתה סין לראשונה גם בכיבוש של חלקים גדולים משטחה בידי שכנים. הכובשים לא החריבו אותה, ואף תרמו לשיקומה. הפרק מנסח כלל: המפתח להצלחה של גורמים זרים בסין, עמים, דתות ודוקטרינות, היה היכולת להסתגל לתרבותה. פולשים ששמרו על זהותם, ובעיקר על הנוודות, שלטו זמן קצר. פולשים שאימצו את התרבות הסינית שלטו זמן רב יותר, ואיבדו חלק ניכר מזהותם. <span class="ref">עמ' 597</span></p>
       <button class="learned" type="button" data-topic="t6" aria-pressed="false">✓ סימנתי כנלמד</button>
     </div>
@@ -1155,6 +1239,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
       <p>למרות מקרים בולטים של מרדנות, הממסד הצבאי היה בדרך כלל כפוף לממשל האזרחי, ולפי הפרק המורשת הזאת נשארה עד היום. לא נבנתה עילית צבאית אריסטוקרטית, והנורמה הייתה הכשרת כוח אדם משכיל ואזרחי למנהל. גם השבטים שכבשו את סין מגב הסוס לא הצליחו לשלוט בה מעליו. עם זאת, הפרק מסייג: הקיסרות לא הייתה "צמחונית". הצבא מילא תפקיד מרכזי במדיניות החוץ ובקביעת הגבולות. <span class="ref">עמ' 598</span></p>
       <figure class="fig">
         <figcaption>שלושת אפיקי ההתפשטות של הקיסרות המוקדמת <span class="redrawn">שורטט מחדש מתוך עמ' <bdi dir="ltr">598–599</bdi></span></figcaption>
+        <p class="gist"><b>מה רואים כאן:</b> שלושת אפיקי ההתפשטות שהפרק מונה: הדרום, שבו ההשתלטות הייתה הדרגתית; מרכז אסיה, שבו השליטה לא הייתה יציבה; והצפון-מזרח, שבו ההצלחה הייתה מועטה יחסית <span class="ref">עמ' <bdi dir="ltr">598–599</bdi></span></p>
         <div class="arenas">
           <div class="arena"><h4>הדרום</h4><ol><li>השתלטות הדרגתית מימי צ'ין וחאן</li><li>לימים: מרכז הכובד הדמוגרפי והכלכלי</li><li>יוצאת מן הכלל: צפון וייטנאם, שהתנתקה מהמאה העשירית</li></ol></div>
           <div class="arena"><h4>מרכז אסיה</h4><ol><li>מושבות צבאיות-אזרחיות ואזורי חסות</li><li>שליטה לא יציבה: אבדו ונכבשו לסירוגין</li><li>במאה השמינית ננטשו כליל</li></ol></div>
@@ -1174,9 +1259,9 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
     <div class="body">
       <p>לפי הפרק התרחשו בתקופה שתי מהפכות כלכליות. הראשונה נבעה מהתפתחויות טכנולוגיות של תקופת המדינות הלוחמות, והביאה לשגשוג בתקופת צ'ין וחאן המוקדמת: תעשיית ברזל, מסחר ועיור. אחריה באה נסיגה. השנייה התחילה דווקא בימי המשבר של טאנג, במאות השמינית והתשיעית. <span class="ref">עמ' 600</span></p>
       <p><b>הדרום.</b> אחד הגורמים היה האכלוס המואץ של הדרום. בתחילת המאה השביעית מנתה האוכלוסייה הרשומה שם כשמינית מאוכלוסיית הקיסרות. באמצע המאה שאחריה כבר יותר מרבע, ובתוך מאה שנה אחרי נפילת טאנג יותר ממחצית. בזכות האדמה הפורייה והאקלים היציב נעשה הדרום למקור העיקרי של התוצרת החקלאית, ולכן גם של המסים. <span class="ref">עמ' <bdi dir="ltr">600–601</bdi></span></p>
-      <p><b>הקרקע.</b> ייתכן שאחד הגורמים לגידול בתפוקה היה דווקא אובדן השליטה של המדינה בחלוקת הקרקע, אחרי כישלון <a class="term" href="#c-equal-fields" data-def="c-equal-fields">שיטת השדות השווים</a>. שום שושלת לא הצליחה עוד לכפות חלוקת קרקעות ברמה הממלכתית, עד הרפורמה האגררית והקולקטיביזציה של סין הקומוניסטית. חלק ניכר מהקרקע עובד בידי אריסים. הפרק מציין שהשיטה כרוכה בניצול, אבל היו לה גם יתרונות לאריס: בעל קרקע גדול יכול להשקיע בטיוב, ולהגן עליו מפני גובה המסים. <span class="ref">עמ' 601</span></p>
+      <p><b>הקרקע.</b> ייתכן שאחד הגורמים לגידול בתפוקה היה דווקא אובדן השליטה של המדינה בחלוקת הקרקע, אחרי כישלון <a class="term" href="#c-equal-fields" data-def="c-equal-fields">שיטת השדות השווים</a> (<bdi lang="en">equal-field system</bdi>). שום שושלת לא הצליחה עוד לכפות חלוקת קרקעות ברמה הממלכתית, עד הרפורמה האגררית והקולקטיביזציה של סין הקומוניסטית. חלק ניכר מהקרקע עובד בידי אריסים. הפרק מציין שהשיטה כרוכה בניצול, אבל היו לה גם יתרונות לאריס: בעל קרקע גדול יכול להשקיע בטיוב, ולהגן עליו מפני גובה המסים. <span class="ref">עמ' 601</span></p>
       <p><b>הסוחרים.</b> מאז צ'ין וחאן המוקדמת נתפסו הסוחרים כטפילים, ופעלו תחת הגבלות. לקראת סוף התקופה הם השתחררו בהדרגה מהמגבלות והתחילו לשגשג. המסחר נעשה למעשה, אם כי אף פעם לא להלכה, מוקד של עניין ופעילות של השלטון. <span class="ref">עמ' 600</span></p>
-      <p><b>הכסף.</b> השגשוג יצר בעיה של העברת תשלומים למרחקים. במשך מאות שנים שילמו בעיקר במשי ובדגנים. מאמצע המאה השמינית גבר השימוש במטבעות, והביקוש עלה על מה שהייצור הממשלתי יכול היה לספק. הפתרון החדשני היה <a class="term" href="#c-flying-money" data-def="c-flying-money">הכסף המעופף</a>, שהיה קשור גם להופעה של בנקאות פרטית. <span class="ref">עמ' 601</span></p>
+      <p><b>הכסף.</b> השגשוג יצר בעיה של העברת תשלומים למרחקים. במשך מאות שנים שילמו בעיקר במשי ובדגנים. מאמצע המאה השמינית גבר השימוש במטבעות, והביקוש עלה על מה שהייצור הממשלתי יכול היה לספק. הפתרון החדשני היה <a class="term" href="#c-flying-money" data-def="c-flying-money">הכסף המעופף</a> (<bdi lang="en">flying money</bdi>), שהיה קשור גם להופעה של בנקאות פרטית. <span class="ref">עמ' 601</span></p>
       <p>המסקנה של הפרק: בסוף הקיסרות המוקדמת איבד השלטון המרכזי את אחיזתו בחקלאות ובקרקע, ויתר על השליטה במסחר ובסוחרים, ולא שמר על הפיקוח על אמצעי התשלום. אף שושלת לא שיקמה את האחיזה בשלושת התחומים. לדבריו, בסוף התקופה כבר הייתה סין הכלכלה הגדולה בעולם, עם מאפיינים של מודרניות. <span class="ref">עמ' 602</span></p>
       <button class="learned" type="button" data-topic="t8" aria-pressed="false">✓ סימנתי כנלמד</button>
     </div>
@@ -1214,8 +1299,10 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
   <div class="card"><h3>נתונים</h3>
     <p>שני הנתונים על הפקידות מופיעים בנושא 3 שבטאב "תוכן הטקסט". נתונים נוספים: <span class="ref">עמ' 593</span></p>
     <div class="data-row">
-    <div class="box data" data-checked="תמונה"><span class="num">1,100</span><p><span class="lbl">נתון</span>שנה בקירוב נמשכה הקיסרות המוקדמת, משנת 206 לפני הספירה עד 907 לספירה <span class="ref">עמ' 590</span></p></div>
-    <div class="box data" data-checked="תמונה"><span class="num">370</span><p><span class="lbl">נתון</span>שנה בקירוב הייתה סין מפוצלת בין חאן לטאנג, כשליש מהתקופה <span class="ref">עמ' 590</span></p></div>
+    <div class="box data" data-checked="תמונה"><span class="num">1,100</span><p><span class="lbl">נתון</span>שנה בקירוב נמשכה הקיסרות המוקדמת, משנת 206 לפני הספירה עד 907 לספירה <span class="ref">עמ' 590</span></p>
+          <p class="dctx"><span><b>יחידה:</b> שנים, בקירוב</span><span><b>תקופה:</b> מעליית חאן עד נפילת טאנג</span> <span class="ref">עמ' 590</span></p></div>
+    <div class="box data" data-checked="תמונה"><span class="num">370</span><p><span class="lbl">נתון</span>שנה בקירוב הייתה סין מפוצלת בין חאן לטאנג, כשליש מהתקופה <span class="ref">עמ' 590</span></p>
+          <p class="dctx"><span><b>יחידה:</b> שנים, בקירוב</span><span><b>תקופה:</b> בין חאן לטאנג, עד האיחוד תחת סוי בשלהי המאה השישית</span><span><b>לעומת:</b> כל התקופה: כשליש</span> <span class="ref">עמ' 590</span></p></div>
   </div></div>
   <div class="card">
     <h3>טבלאות</h3>
@@ -1937,6 +2024,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
       function hide(){ tip.classList.remove('show'); }
       function show(el){
         if(fig.classList.contains('tr')) return;
+        if(fig.classList.contains('quiz') && el.closest('g.qbox:not(.q-open)')) return;
         var r = el.getBoundingClientRect(), f = fig.getBoundingClientRect();
         tip.textContent = el.getAttribute('data-tr');
         tip.style.left = (r.left + r.width / 2 - f.left) + 'px'; tip.style.top = (r.top - f.top) + 'px';
@@ -1945,7 +2033,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
       Array.prototype.forEach.call(fig.querySelectorAll('.l-src[data-tr]'), function(el){
         el.addEventListener('mouseenter', function(){ show(el); });
         el.addEventListener('mouseleave', hide);
-        el.addEventListener('click', function(e){ e.stopPropagation(); if(tip.classList.contains('show') && tip.textContent === el.getAttribute('data-tr')) hide(); else show(el); });
+        el.addEventListener('click', function(e){ if(el.closest('g.dlink')) return; e.stopPropagation(); if(tip.classList.contains('show') && tip.textContent === el.getAttribute('data-tr')) hide(); else show(el); });
       });
       document.addEventListener('click', hide);
     });
@@ -1967,6 +2055,208 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
     });
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else setTimeout(run, 0);
+})();
+
+/* 1.15 · טבלאות: כותרת ועמודה ראשונה קבועות, מספרים מיושרים, מיון בלחיצה על כותרת עם "חזרה לסדר המקור", ופס גודל בתאים מספריים */
+(function(){
+  var NUM = /^[\s~≈<>]*[-−]?\d[\d,.\s]*%?\s*$/;
+  function val(td){ var t = (td.textContent || '').replace(/[,\s%~≈<>]/g, '').replace('−', '-'); return parseFloat(t); }
+  function run(){
+    Array.prototype.forEach.call(document.querySelectorAll('main table.sumtab, main table.bitab, main table.dt'), function(tb){
+      if(tb.dataset.ready) return; tb.dataset.ready = '1';
+      var body = tb.tBodies[0], head = tb.tHead; if(!body || !head) return;
+      var rows = Array.prototype.slice.call(body.rows), hr = head.rows[head.rows.length - 1];
+      if(!hr) return;
+      var ncol = hr.cells.length;
+      rows.forEach(function(r, i){ r.dataset.i = i; });
+      /* עמודה מספרית: כל התאים בה (חוץ משורת סיכום) הם מספר */
+      var numeric = [];
+      for(var c = 0; c < ncol; c++){
+        var cells = rows.filter(function(r){ return !r.classList.contains('sum'); }).map(function(r){ return r.cells[c]; }).filter(Boolean);
+        var isNum = cells.length > 1 && cells.every(function(td){ return NUM.test(td.textContent); });
+        numeric.push(isNum);
+        if(isNum){
+          var max = Math.max.apply(null, cells.map(val));
+          rows.forEach(function(r){ var td = r.cells[c]; if(!td) return; td.classList.add('num');
+            if(max > 0 && !r.classList.contains('sum') && rows.length >= 4){ var b = document.createElement('span'); b.className = 'mag'; b.style.width = Math.max(2, 100 * val(td) / max) + '%'; b.setAttribute('aria-hidden', 'true'); td.appendChild(b); td.classList.add('hasmag'); }
+          });
+        }
+      }
+      if(rows.length < 4) return;   /* מיון רק כשיש מה למיין */
+      var state = {col: -1, dir: 0}, reset;
+      function apply(){
+        var order = rows.slice();
+        if(state.col >= 0){
+          var c = state.col, n = numeric[c];
+          order.sort(function(a, b){
+            if(a.classList.contains('sum') !== b.classList.contains('sum')) return a.classList.contains('sum') ? 1 : -1;
+            var x = a.cells[c], y = b.cells[c]; if(!x || !y) return 0;
+            var r = n ? val(x) - val(y) : x.textContent.trim().localeCompare(y.textContent.trim(), 'he');
+            return r * state.dir || (+a.dataset.i - +b.dataset.i);
+          });
+        }
+        order.forEach(function(r){ body.appendChild(r); });
+        Array.prototype.forEach.call(hr.cells, function(th, i){ th.setAttribute('aria-sort', i === state.col ? (state.dir > 0 ? 'ascending' : 'descending') : 'none'); });
+        if(reset) reset.hidden = state.col < 0;
+        tb.classList.toggle('sorted', state.col >= 0);
+      }
+      Array.prototype.forEach.call(hr.cells, function(th, i){
+        th.classList.add('sortable'); th.tabIndex = 0; th.title = 'מיון לפי העמודה הזו';
+        function go(){ if(state.col === i){ state.dir = -state.dir; } else { state.col = i; state.dir = numeric[i] ? -1 : 1; } apply(); }
+        th.addEventListener('click', function(e){ if(e.target.closest('.l-src') && e.detail === 0) return; go(); });
+        th.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
+      });
+      reset = document.createElement('button'); reset.type = 'button'; reset.className = 'tbreset'; reset.textContent = '↺ חזרה לסדר המקור'; reset.hidden = true;
+      reset.addEventListener('click', function(){ state = {col: -1, dir: 0}; apply(); });
+      var fig = tb.closest('figure'), bar;
+      if(fig){ bar = fig.querySelector(':scope > .figbar'); }
+      if(!bar){ var wrap = tb.closest('.tablewrap') || tb; bar = document.createElement('div'); bar.className = 'figbar tbbar'; var host = document.createElement('div'); host.className = 'tbhost'; wrap.parentNode.insertBefore(host, wrap); host.appendChild(wrap); host.appendChild(bar); }
+      bar.insertBefore(reset, bar.firstChild);
+      apply();
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(run, 0); }); else setTimeout(run, 0);
+})();
+
+/* 1.15 · החלפת תצוגה: figure עם div.panel.view[data-view] מקבל בפס הכלים מתג בין התצוגה של המקור (ברירת המחדל) לתצוגה נוספת */
+(function(){
+  function run(){
+    Array.prototype.forEach.call(document.querySelectorAll('main figure'), function(fig){
+      var alt = fig.querySelector(':scope > .panel.view'); if(!alt || fig.querySelector('.viewsw')) return;
+      var sw = document.createElement('span'); sw.className = 'flipsw viewsw'; sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', 'תצוגה');
+      sw.innerHTML = '<button type="button" class="on" aria-pressed="true"></button><button type="button" aria-pressed="false"></button>';
+      sw.children[0].textContent = fig.getAttribute('data-view-main') || 'כמו במקור';
+      sw.children[1].textContent = alt.getAttribute('data-view');
+      sw.addEventListener('click', function(e){
+        var b = e.target.closest('button'); if(!b) return;
+        var on = b === sw.children[1]; fig.classList.toggle('altview', on);
+        Array.prototype.forEach.call(sw.children, function(x){ var a = x === b; x.classList.toggle('on', a); x.setAttribute('aria-pressed', a); });
+      });
+      var bar = fig.querySelector(':scope > .figbar');
+      if(!bar){ bar = document.createElement('div'); bar.className = 'figbar'; fig.appendChild(bar); }
+      var after = bar.querySelector('.flipsw'); bar.insertBefore(sw, after ? after.nextSibling : bar.firstChild);
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(run, 0); }); else setTimeout(run, 0);
+})();
+
+/* 1.15 · שלב אחר שלב: גרף עם [data-step] מקבל בפס הכלים כפתור "שלב אחר שלב". כל לחיצה על "הבא" מדליקה את השלב הבא; ההסבר של כל שלב בא מ-ol.steps שבתוך ה-figure, או מרשימה בטקסט שה-figure מצביע עליה ב-data-steps="#id" */
+(function(){
+  function run(){
+    Array.prototype.forEach.call(document.querySelectorAll('main figure'), function(fig){
+      var main = fig.querySelector(':scope > .panel:not(.orig):not(.view)') || fig;
+      var els = main.querySelectorAll('[data-step]'); if(!els.length || fig.querySelector('.stepsw')) return;
+      var max = 0; Array.prototype.forEach.call(els, function(e){ max = Math.max(max, +e.getAttribute('data-step')); });
+      var src = fig.getAttribute('data-steps'), notes = src ? document.querySelectorAll(src + ' > li') : fig.querySelectorAll('ol.steps > li');
+      var bar = fig.querySelector(':scope > .figbar'); if(!bar){ bar = document.createElement('div'); bar.className = 'figbar'; fig.appendChild(bar); }
+      var go = document.createElement('button'); go.type = 'button'; go.className = 'trsw stepsw'; go.textContent = '▶ שלב אחר שלב';
+      var ctl = document.createElement('span'); ctl.className = 'stepctl'; ctl.hidden = true;
+      ctl.innerHTML = '<button type="button" class="prev" aria-label="השלב הקודם">→</button><span class="cnt"></span><button type="button" class="next" aria-label="השלב הבא">←</button>';
+      var say = document.createElement('p'); say.className = 'stepnote'; say.hidden = true; say.setAttribute('aria-live', 'polite');
+      main.parentNode.insertBefore(say, main.nextSibling);
+      var cur = 0;
+      function show(k){
+        cur = Math.max(1, Math.min(max, k));
+        Array.prototype.forEach.call(els, function(e){ var s = +e.getAttribute('data-step'); e.classList.toggle('st-off', s > cur); e.classList.toggle('st-now', s === cur); });
+        ctl.querySelector('.cnt').textContent = 'שלב ' + cur + ' מתוך ' + max;
+        var li = notes[cur - 1]; say.innerHTML = li ? li.innerHTML : ''; say.hidden = !li;
+      }
+      function stop(){ fig.classList.remove('stepping'); Array.prototype.forEach.call(els, function(e){ e.classList.remove('st-off', 'st-now'); }); ctl.hidden = true; say.hidden = true; go.textContent = '▶ שלב אחר שלב'; go.classList.remove('on'); }
+      go.addEventListener('click', function(){ if(fig.classList.contains('stepping')) return stop(); fig.classList.add('stepping'); ctl.hidden = false; go.textContent = '■ להציג הכול'; go.classList.add('on'); show(1); });
+      ctl.querySelector('.prev').addEventListener('click', function(){ show(cur - 1); });
+      ctl.querySelector('.next').addEventListener('click', function(){ show(cur + 1); });
+      var after = bar.querySelector('.trsw:not(.stepsw)') || bar.querySelector('.flipsw');
+      bar.insertBefore(go, after ? after.nextSibling : bar.firstChild); bar.insertBefore(ctl, go.nextSibling);
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(run, 0); }); else setTimeout(run, 0);
+})();
+
+/* 1.15 · קישור בין השרטוט לטקסט: קופסה עם data-href מובילה לפסקה שמסבירה אותה; טקסט עם data-box="key" מדליק בריחוף את הקופסה g[data-key] */
+(function(){
+  function flash(t){ t.classList.remove('dl-flash'); void t.offsetWidth; t.classList.add('dl-flash'); }
+  function open(t){ var d = t.closest('details'); while(d){ d.open = true; d = d.parentElement && d.parentElement.closest('details'); } }
+  function run(){
+    Array.prototype.forEach.call(document.querySelectorAll('main g.dlink[data-href]'), function(g){
+      function go(){
+        var h = g.getAttribute('data-href');
+        if(h.charAt(0) === '#'){ var t = document.getElementById(h.slice(1)); if(!t) return; open(t); t.scrollIntoView({behavior: 'smooth', block: 'center'}); flash(t); }
+        else location.href = h;
+      }
+      g.addEventListener('click', go);
+      g.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('main [data-box]'), function(el){
+      var k = el.getAttribute('data-box');
+      function boxes(){ return document.querySelectorAll('main g[data-key="' + k + '"]'); }
+      el.addEventListener('mouseenter', function(){ Array.prototype.forEach.call(boxes(), function(b){ b.classList.add('dl-on'); }); });
+      el.addEventListener('mouseleave', function(){ Array.prototype.forEach.call(boxes(), function(b){ b.classList.remove('dl-on'); }); });
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+})();
+
+/* 1.15 · בחן אותי (אחרון בפס הכלים): בשרטוט מסתיר את הטקסט שבקופסאות (g.qbox), בטבלה מסתיר את התאים שאחרי העמודה הראשונה; לחיצה על קופסה או תא חושפת אותם. לחיצה נוספת על הכפתור מחזירה הכול */
+(function(){
+  function button(bar, on, off){
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'trsw quizsw'; b.textContent = '? בחן אותי';
+    b.addEventListener('click', function(){ var now = b.classList.toggle('on'); b.setAttribute('aria-pressed', now); b.textContent = now ? '✓ לסיים' : '? בחן אותי'; (now ? on : off)(); });
+    var z = bar.querySelector('.figzoom'); bar.insertBefore(b, z || null); return b;
+  }
+  function reveal(el, root){ el.addEventListener('click', function(e){ if(!root.classList.contains('quiz') || el.classList.contains('q-open')) return; e.stopPropagation(); e.preventDefault(); el.classList.add('q-open'); }, true); }
+  function run(){
+    Array.prototype.forEach.call(document.querySelectorAll('main figure'), function(fig){
+      var main = fig.querySelector(':scope > .panel:not(.orig):not(.view)') || fig;
+      var boxes = main.querySelectorAll('g.qbox'); if(boxes.length < 3 || fig.querySelector('.quizsw')) return;
+      var bar = fig.querySelector(':scope > .figbar'); if(!bar){ bar = document.createElement('div'); bar.className = 'figbar'; fig.appendChild(bar); }
+      Array.prototype.forEach.call(boxes, function(g){ reveal(g, fig); });
+      button(bar, function(){ fig.classList.add('quiz'); }, function(){ fig.classList.remove('quiz'); Array.prototype.forEach.call(boxes, function(g){ g.classList.remove('q-open'); }); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('main table.sumtab, main table.bitab, main table.dt'), function(tb){
+      var body = tb.tBodies[0]; if(!body || body.rows.length < 2 || tb.dataset.quiz) return; tb.dataset.quiz = '1';
+      var cells = [];
+      Array.prototype.forEach.call(body.rows, function(r){ Array.prototype.forEach.call(r.cells, function(td, i){ if(i > 0 && td.tagName === 'TD'){ td.classList.add('q'); cells.push(td); reveal(td, tb); } }); });
+      if(!cells.length) return;
+      var wrap = tb.closest('.tablewrap') || tb, fig = tb.closest('figure'), bar = fig ? fig.querySelector(':scope > .figbar') : null;
+      if(!bar){ bar = wrap.nextElementSibling; if(!bar || !bar.classList.contains('tbbar')){ bar = document.createElement('div'); bar.className = 'figbar tbbar'; var host = document.createElement('div'); host.className = 'tbhost'; wrap.parentNode.insertBefore(host, wrap); host.appendChild(wrap); host.appendChild(bar); } }
+      button(bar, function(){ tb.classList.add('quiz'); }, function(){ tb.classList.remove('quiz'); cells.forEach(function(td){ td.classList.remove('q-open'); }); });
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(run, 20); }); else setTimeout(run, 20);
+})();
+
+/* 1.15 · פס כלים צף: הפס יושב על התחתית של הגרף עצמו (החלון הגלוי: שרטוט, השקף המקורי או תצוגה אחרת), שקוף עד שעומדים על הגרף, כדי לא לתפוס שטח */
+(function(){
+  function visiblePanel(fig){
+    var ps = fig.querySelectorAll(':scope > .panel'), v = null;
+    Array.prototype.forEach.call(ps, function(p){ if(!v && p.offsetParent !== null && p.offsetHeight) v = p; });
+    return v || fig.querySelector(':scope > .gmwrap, :scope > svg, :scope > img, :scope > .tablewrap, :scope > p > img');
+  }
+  function place(fig, bar){
+    var g = visiblePanel(fig); if(!g){ bar.style.top = ''; return; }
+    var r = g.getBoundingClientRect(), f = fig.getBoundingClientRect();
+    bar.style.top = Math.max(0, r.bottom - f.top - bar.offsetHeight - 8) + 'px';
+  }
+  /* במסך מגע אין ריחוף: הפס מתקפל לכפתור קטן "⋯ כלים" שפותח אותו */
+  function more(bar){
+    if(bar.querySelector('.barmore')) return;
+    var m = document.createElement('button'); m.type = 'button'; m.className = 'barmore'; m.textContent = '⋯ כלים'; m.setAttribute('aria-expanded', 'false');
+    m.addEventListener('click', function(e){ e.stopPropagation(); var o = bar.classList.toggle('open'); m.setAttribute('aria-expanded', o); m.textContent = o ? '✕' : '⋯ כלים'; });
+    bar.insertBefore(m, bar.firstChild);
+  }
+  function run(){
+    Array.prototype.forEach.call(document.querySelectorAll('main .tbhost > .tbbar'), more);
+    Array.prototype.forEach.call(document.querySelectorAll('main figure'), function(fig){
+      var bar = fig.querySelector(':scope > .figbar'); if(!bar || fig.closest('.figov')) return;
+      fig.classList.add('floatbar'); more(bar);
+      var go = function(){ requestAnimationFrame(function(){ place(fig, bar); }); };
+      go();
+      if(window.ResizeObserver){ var ro = new ResizeObserver(go); ro.observe(fig); Array.prototype.forEach.call(fig.querySelectorAll(':scope > .panel'), function(p){ ro.observe(p); }); }
+      fig.addEventListener('click', go); window.addEventListener('resize', go);
+      var d = fig.closest('details'); if(d) d.addEventListener('toggle', go);
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(run, 60); }); else setTimeout(run, 60);
 })();
 
 </script>

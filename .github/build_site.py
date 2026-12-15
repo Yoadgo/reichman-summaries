@@ -278,7 +278,8 @@ def parse_summary(rel, text):
     gist = re.sub(r'<span class="(lbl|ref|rs|rf)\b[^"]*">.*?</span>', "", gist.group(1), flags=re.S) if gist else ""
     title = metas.get("lesson-title") or metas.get("title") or rel.stem
     combined = "סיכום-כולל" in rel.name or title.startswith("סיכום כולל")
-    kind = "reading" if metas["type"] == "reading" else "combined" if combined else "lesson"
+    page = len(rel.parts) >= 4 and rel.parts[-3] == "סיכומים" and rel.parts[-2] == "קורס"   # עמוד קורס: ציר זמן, מילון מושגים
+    kind = "page" if page else "reading" if metas["type"] == "reading" else "combined" if combined else "lesson"
     return {"rel": rel, "meta": metas, "kind": kind, "title": title, "tabs": tabs, "topics": topics,
             "concepts": concepts, "tools": tools, "parts": parts, "gist": strip_tags(gist), "range": lesson_range(metas.get("lesson")),
             "learned": len(re.findall(r'class="learned"', text)),
@@ -1139,6 +1140,8 @@ def kind_label(s):
         return "קריאה"
     if s["kind"] == "combined":
         return "סיכום כולל"
+    if s["kind"] == "page":
+        return "עמוד קורס"
     lo, hi = s["range"] or (0, 0)
     return f"שיעור {lo}" if lo == hi else f"שיעורים ⁦{lo}–{hi}⁩"
 
@@ -1229,6 +1232,7 @@ def build():
         readings = [x for x in c["items"] if x["kind"] == "reading"]
         c["lessons"], c["readings"] = lessons, readings
         c["combined"] = [x for x in c["items"] if x["kind"] == "combined"]
+        c["pages"] = sorted([x for x in c["items"] if x["kind"] == "page"], key=lambda x: x["rel"].name)
         for r in readings:
             r["home"] = next((l for l in lessons if r["range"] and l["range"] and l["range"][0] <= r["range"][0] <= l["range"][1]), None)
         for i, l in enumerate(lessons):
@@ -1398,6 +1402,11 @@ def write_course(c):
         main.append(f'<div class="gist"><span class="lbl">{lbl}</span>{esc(cs["gist"] or cs["title"])}'
                     f'<span class="x-open"><span>{esc(cs["meta"].get("sources", ""))} · עודכן {short_date(cs["updated"])}</span>'
                     f'<a class="x-btn" href="{here(cs)}">לפתיחת הסיכום ←</a></span></div>')
+    if c["pages"]:
+        main.append('<div class="x-rows x-pages">' + "".join(
+            f'<a class="x-row" href="{here(p)}" data-k="page"><span class="x-pill">עמוד קורס</span>'
+            f'<span class="x-head"><b>{esc(p["title"])}</b><small>{esc(p["meta"].get("sources", ""))}</small></span>'
+            f'<span class="x-end">{short_date(p["updated"])}</span></a>' for p in c["pages"]) + "</div>")
     rows, kinds = [], set()
     for cs in c["combined"]:
         rows.append(f'<a class="x-row" href="{here(cs)}" data-k="combined" {track(cs)}><span class="x-pill r">סיכום כולל</span>'
@@ -1433,7 +1442,7 @@ def write_course(c):
         flt = [("all", "הכל")] + [(k, n) for k, n in (("combined", "סיכום כולל"), ("lesson", "שיעורים"), ("reading", "קריאות"), ("plan", "עוד לא סוכם")) if k in kinds]
         flt += [("todo", "לא נלמד עד הסוף"), ("new", "חדש")]
         btns = "".join(f'<button type="button" data-f="{k}" aria-pressed="{str(k == "all").lower()}">{n}</button>' for k, n in flt)
-        main.append(f'<h2 class="x-h2">כל הסיכומים בקורס <span class="x-c">{len(c["items"])}</span></h2>'
+        main.append(f'<h2 class="x-h2">כל הסיכומים בקורס <span class="x-c">{len(c["items"]) - len(c["pages"])}</span></h2>'
                     f'<div class="x-filter" data-for="x-list" role="toolbar" aria-label="סינון">{btns}'
                     f'<button type="button" class="x-search" data-x-search data-scope="{esc(c["name"])}" style="width:auto;flex:1;min-width:180px;box-shadow:none;padding:0 12px;border-radius:999px">{ICON_SEARCH}<span class="x-ph" style="font-size:14px;padding:6px 0">חיפוש בקורס: נושא, מושג, טקסט</span><kbd>/</kbd></button></div>'
                     f'<div class="x-rows" id="x-list">{"".join(rows)}<div class="x-empty" hidden>אין סיכומים שמתאימים לסינון</div></div>')
@@ -1463,7 +1472,7 @@ def write_course(c):
             panes.append(("x" + pid, f'{esc(name)}<span class="count">{len(ts)}</span>', f'<div class="x-rows">{rows}</div>'))
 
     # ---- concept glossary + flashcards
-    concepts = [(x, k) for x in c["items"] for k in x["concepts"]]
+    concepts = [(x, k) for x in c["items"] if x["kind"] != "page" for k in x["concepts"]]
     if concepts:
         cards = "".join(
             f'<a class="x-term" href="{here(x)}#{k["id"]}" data-k="term" data-t="{esc(k["term"])}" data-en="{esc(k["en"])}" data-d="{esc(k["def"])}" data-s="{esc(k["src"] or kind_label(x))}">'
@@ -1571,7 +1580,9 @@ def write_search(summaries):
             seen.add(c)
             entries.append({"t": c, "x": cc["lecturer"], "c": c, "u": cc["url"], "k": "course", "l": "קורס", "g": "course", "i": ic})
         entries.append({"t": st, "x": s["meta"].get("title", "") if s["kind"] == "reading" else s["gist"][:320],
-                        "c": c, "u": u, "k": s["kind"], "l": kind_label(s), "g": "sum"})
+                        "c": c, "u": u, "k": "lesson" if s["kind"] == "page" else s["kind"], "l": kind_label(s), "g": "sum"})
+        if s["kind"] == "page":   # עמוד קורס חוזר על תוכן הסיכומים: רק שורה אחת בחיפוש
+            continue
         for t in s["topics"]:
             entries.append({"t": t["title"], "x": t["gist"], "s": st, "c": c, "u": f"{u}#{t['id']}", "k": "lesson", "l": "נושא", "g": "topic"})
         for k in s["concepts"]:

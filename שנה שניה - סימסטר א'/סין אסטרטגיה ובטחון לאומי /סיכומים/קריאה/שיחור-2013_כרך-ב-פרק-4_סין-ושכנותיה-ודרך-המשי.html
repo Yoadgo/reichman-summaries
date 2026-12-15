@@ -245,8 +245,11 @@ details.expand .in{padding:0 16px 14px}
 .flash .en{font-size:12.5px;color:var(--muted);margin-bottom:8px}
 .flash .def{margin:0;font-size:14px}
 .flash .hint{display:none;font-size:12.5px;color:var(--accent);font-weight:500}
+.flash ul.sub{margin:8px 0 0;padding-inline-start:18px;font-size:14px}
+.flash ul.sub li{margin:3px 0}
+.flash ul.sub .en{display:inline;font-size:12px;margin:0}
 .quiz .flash{cursor:pointer}
-.quiz .flash:not(.shown) .def{display:none}
+.quiz .flash:not(.shown) .def,.quiz .flash:not(.shown) ul.sub{display:none}
 .quiz .flash:not(.shown) .hint{display:block}
 
 /* ---------- 13. תרשימים ---------- */
@@ -932,6 +935,84 @@ table.bitab th{min-width:7em;max-width:14em}
 table.bitab th,table.bitab td{padding-inline:10px}
 table.bitab td:not(:first-child){text-align:end;font-variant-numeric:tabular-nums}
 
+/* 1.15 · טבלאות: כותרת ועמודה ראשונה קבועות, מספרים מיושרים, מיון, פס גודל */
+.tablewrap:has(> table.sumtab),.tablewrap:has(> table.bitab){max-height:80vh;overflow:auto;overscroll-behavior:contain}
+table.sumtab thead th,table.bitab thead th{position:sticky;top:0;z-index:2;background:var(--surface)}
+table.sumtab.dt thead th{background:var(--c-violet-soft)}
+table.sumtab tbody th,table.bitab tbody td:first-child{position:sticky;inset-inline-start:0;z-index:1;background:var(--surface)}
+table.sumtab thead th:first-child,table.bitab thead th:first-child{inset-inline-start:0;z-index:3}
+td.num{font-variant-numeric:tabular-nums;text-align:end;white-space:nowrap}
+td.hasmag{position:relative}
+td .mag{position:absolute;inset-inline-end:6px;bottom:3px;height:3px;max-width:calc(100% - 12px);border-radius:2px;background:var(--c-blue);opacity:.45}
+th.sortable{cursor:pointer;user-select:none}
+th.sortable::after{content:"↕";margin-inline-start:4px;font-size:.8em;opacity:.3}
+th[aria-sort=ascending]::after{content:"↑";opacity:.9}
+th[aria-sort=descending]::after{content:"↓";opacity:.9}
+.tbreset{border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:2px 12px;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer}
+.tbbar{border-top:0;margin-top:4px;padding-top:0}
+.tbbar:not(:has(button:not([hidden]))){display:none}
+@media print{.mag,.tbreset{display:none!important} th.sortable::after{content:none}}
+/* 1.15 · "מה רואים כאן": משפט אחד מעל הגרף, המסר לפני הפרטים */
+.fig > .gist{margin:0 0 10px;padding:6px 12px;border-inline-start:3px solid var(--accent);background:var(--accent-soft);border-radius:8px;font-size:14px;line-height:1.55}
+.fig > .gist b{color:var(--accent)}
+
+/* 1.15 · החלפת תצוגה (panel.view) */
+.fig > .panel.view{display:none}
+.js .fig.altview > .panel:not(.orig):not(.view){display:none}
+.js .fig.altview > .panel.view{display:block}
+.js .fig.flip.showorig > .panel.view{display:none}
+.fig.showorig .viewsw{visibility:hidden}
+@media print{.fig > .panel.view{display:none!important}}
+
+/* 1.15 · שלב אחר שלב, וקישור שרטוט↔טקסט */
+.fig ol.steps{display:none}
+.fig [data-step]{transition:opacity .25s}
+.fig.stepping [data-step].st-off{opacity:.1}
+.fig.stepping [data-step].st-now{filter:drop-shadow(0 0 3px var(--accent))}
+.stepctl[hidden]{display:none}
+.stepctl{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.stepctl button{border:1px solid var(--rule);background:var(--surface);border-radius:99px;width:28px;height:24px;cursor:pointer;font:inherit;color:var(--ink)}
+.stepnote{margin:8px 0 0;padding:6px 12px;border-radius:8px;background:var(--accent-soft);font-size:14px}
+g.dlink{cursor:pointer}
+g.dlink:hover,g.dlink:focus-visible,g.dl-on{filter:drop-shadow(0 0 2px var(--accent)) drop-shadow(0 0 7px var(--accent))}
+g.dlink:focus{outline:none}
+.dl-flash{animation:dlflash 1.6s ease-out}
+@keyframes dlflash{0%{background:var(--accent-soft)}100%{background:transparent}}
+[data-box]{cursor:help;border-radius:6px;transition:background .15s}
+[data-box]:hover{background:var(--accent-soft)}
+@media print{.stepctl,.stepnote,.stepsw{display:none!important}.fig [data-step]{opacity:1!important}}
+
+/* 1.15 · בחן אותי */
+.fig.quiz g.qbox:not(.q-open) text{opacity:0}
+.fig.quiz g.qbox:not(.q-open){cursor:pointer}
+.fig.quiz g.qbox:not(.q-open) > rect:first-child{stroke:var(--accent)!important;stroke-width:1.6px!important;stroke-dasharray:5 4}
+.fig.quiz g.qbox.q-open text{animation:qin .25s ease-out}
+@keyframes qin{from{opacity:0}to{opacity:1}}
+table.quiz td.q:not(.q-open){color:transparent;cursor:pointer;background:repeating-linear-gradient(135deg,var(--accent-soft) 0 6px,transparent 6px 12px)}
+table.quiz td.q:not(.q-open) *{visibility:hidden}
+.quizsw.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+@media print{.quizsw{display:none!important}.fig.quiz g.qbox text{opacity:1!important}table.quiz td.q{color:inherit!important;background:none!important}table.quiz td.q *{visibility:visible!important}}
+
+/* 1.15 · פס כלים צף על הגרף, שקוף עד שעומדים עליו */
+.fig.floatbar > .figbar,.tbhost > .tbbar{position:absolute;inset-inline-start:8px;max-width:calc(100% - 16px);width:max-content;margin:0;padding:4px;border:0;border-radius:99px;
+  background:color-mix(in srgb,var(--surface) 78%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);
+  box-shadow:0 1px 2px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.10);opacity:0;transition:opacity .18s;z-index:3}
+.fig.floatbar > .figbar .figzoom{margin-inline-start:0}
+.fig.floatbar:hover > .figbar,.fig.floatbar:focus-within > .figbar,.fig.floatbar.stepping > .figbar,.fig.floatbar.quiz > .figbar,
+.tbhost:hover > .tbbar,.tbhost:focus-within > .tbbar,.tbhost:has(table.quiz) > .tbbar,.tbhost:has(table.sorted) > .tbbar{opacity:1}
+.tbhost{position:relative}
+.tbhost > .tbbar{bottom:8px}
+.barmore{display:none}
+@media (hover:none){
+  .fig.floatbar > .figbar,.tbhost > .tbbar{opacity:1}
+  .barmore{display:inline-block;border:0;background:none;font:inherit;font-size:12px;font-weight:700;color:var(--ink);padding:2px 10px;border-radius:99px;cursor:pointer}
+  .figbar:not(.open) > :not(.barmore){display:none!important}
+  .fig.stepping > .figbar > .barmore,.fig.quiz > .figbar > .barmore{display:none}
+  .fig.stepping > .figbar > :not(.barmore),.fig.quiz > .figbar > :not(.barmore){display:revert!important}
+  .fig.floatbar > .figbar .stepctl[hidden]{display:none!important}
+}
+@media print{.fig.floatbar > .figbar,.tbhost > .tbbar{display:none!important}}
+
 </style>
 <script>
 document.documentElement.classList.add('js');
@@ -998,12 +1079,12 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
     <p><span class="lbl">הטענה המרכזית</span>את התמריץ העיקרי של הסיונג-נו צריך לחפש בתחום הפוליטי, ולא בכלכלי בלבד: השליטים שלהם נזקקו למשאבים מסין לא כדי לשרוד, אלא כדי לקיים מערכת פוליטית מורכבת ויציבה. ועל דרך המשי: החשיבות ההיסטורית של הקשרים ארוכי הטווח נובעת מעצם קיומם, יותר מאשר מההשפעה הישירה שלהם. <span class="ref">עמ' 94</span> <span class="ref">עמ' 114</span></p>
   </div>
   <div class="card"><h3>הרעיונות המרכזיים</h3><ol class="ideas">
-    <li>במשך כאלפיים שנה התקבל התיאור של המקורות הסיניים כאמת היחידה. הפרק בודק אותו מול הארכאולוגיה ומול ההבנה האנתרופולוגית של אורח החיים של עמי הערבה. <span class="ref">עמ' 90</span></li>
-    <li>המרעה הנוודי אינו שלב פרימיטיבי שקדם לחקלאות, אלא מערכת מתוחכמת שהתפתחה מאוחר יחסית. יש לה חולשות מבניות, כמו רכוש לא יציב וקושי לקיים שלטון היררכי, ויתרון צבאי ברור. <span class="ref">עמ' <bdi dir="ltr">91–93</bdi></span></li>
-    <li>מנהיג הסיונג-נו לא צרך את מוצרי המותרות שקיבל מסין. הוא חילק אותם כדי לממן את חצרו ולקנות את נאמנות ראשי השבטים. <span class="ref">עמ' 96</span></li>
-    <li>שבירת כוחם של הסיונג-נו דווקא ערערה את הגבול: במקום כתובת אחת למשא ומתן קמו מנהיגים מקומיים רבים, והגנת הגבול התייקרה מאוד. <span class="ref">עמ' 97</span></li>
-    <li>בדרום לא עמד מול חאן כוח שווה ערך. החדירה לשם הייתה זחילה מתמדת וסיפוח תרבותי יותר מפוליטי, ולתהליך האיטי הזה היו השלכות מרחיקות לכת על סין המאוחרת. <span class="ref">עמ' <bdi dir="ltr">97–98</bdi></span></li>
-    <li>השם "דרך המשי" יוצר דימוי מוטעה של דרך ברורה ומגעים ישירים. בפועל היו כמה דרכים, המגעים היו עקיפים ולא סדירים, והידע בסין על המערב היה מועט ומעורפל. <span class="ref">עמ' 114</span></li>
+    <li>במשך כאלפיים שנה התקבל התיאור של המקורות הסיניים כאמת היחידה. הפרק בודק אותו מול הארכאולוגיה ומול ההבנה האנתרופולוגית של אורח החיים של עמי הערבה. <span class="basis"><b>נשען על:</b> תיאור מצב המחקר: היסטוריונים וארכאולוגים שבשנים האחרונות בוחנים את הנרטיב הסיני לאור התרבות החומרית של עמי הערבה; בהערת שוליים, השמות הסיניים שעוותו, כמו "סיונג-נו"</span> <span class="ref">עמ' 90</span></li>
+    <li>המרעה הנוודי אינו שלב פרימיטיבי שקדם לחקלאות, אלא מערכת מתוחכמת שהתפתחה מאוחר יחסית. יש לה חולשות מבניות, כמו רכוש לא יציב וקושי לקיים שלטון היררכי, ויתרון צבאי ברור. <span class="basis"><b>נשען על:</b> השתלשלות היסטורית (עד האלף השני לפני הספירה התקיימו בערבות חקלאות ויישובי קבע), תיאור של כלכלת המרעה, ובהערת שוליים תיאור של סה-מא צ'יין איך ילדי הסיונג-נו לומדים לרכוב ולצוד</span> <span class="ref">עמ' <bdi dir="ltr">91–93</bdi></span></li>
+    <li>מנהיג הסיונג-נו לא צרך את מוצרי המותרות שקיבל מסין. הוא חילק אותם כדי לממן את חצרו ולקנות את נאמנות ראשי השבטים. <span class="basis"><b>נשען על:</b> פרשנות של הכותבים לתפקיד המתנות; בהערת שוליים, סיפור של סה-מא צ'יין על "מלכודת הדבש" הסינית ועל הסריס שהפציר בצ'אן-יו לדחות את המתנות</span> <span class="ref">עמ' 96</span></li>
+    <li>שבירת כוחם של הסיונג-נו דווקא ערערה את הגבול: במקום כתובת אחת למשא ומתן קמו מנהיגים מקומיים רבים, והגנת הגבול התייקרה מאוד. <span class="basis"><b>נשען על:</b> המקרה של שבטי הסיין-בי, שמילאו את החלל: פשיטות של מנהיגים מקומיים רבים, פליטים שברחו דרומה, ומחיר הגנה שהאמיר</span> <span class="ref">עמ' 97</span></li>
+    <li>בדרום לא עמד מול חאן כוח שווה ערך. החדירה לשם הייתה זחילה מתמדת וסיפוח תרבותי יותר מפוליטי, ולתהליך האיטי הזה היו השלכות מרחיקות לכת על סין המאוחרת. <span class="basis"><b>נשען על:</b> השוואה בין הגבולות: בצפון גבול ברור בין אזורי מזרע למרעה, ובדרום גבול אקולוגי מטושטש. ההשלכות על סין המאוחרת נטענות כאן בלי פירוט</span> <span class="ref">עמ' <bdi dir="ltr">97–98</bdi></span></li>
+    <li>השם "דרך המשי" יוצר דימוי מוטעה של דרך ברורה ומגעים ישירים. בפועל היו כמה דרכים, המגעים היו עקיפים ולא סדירים, והידע בסין על המערב היה מועט ומעורפל. <span class="basis"><b>נשען על:</b> שני מקרים: הניסיון היחיד הידוע ליצור קשר ישיר עם רומא, שנעצר בגבול הפרתי, והמשלחת "הרומית" שהגיעה עם סחורות של הודו ודרום-מזרח אסיה</span> <span class="ref">עמ' 114</span></li>
   </ol></div>
   <div class="card">
     <div class="deck-head"><h3>מושגים מהטקסט</h3><button class="switch" id="quizBtn" type="button" aria-pressed="false"><span class="track"></span>מצב שינון</button></div>
@@ -1014,32 +1095,32 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
         <span class="hint">לחצו כדי לראות את ההגדרה</span>
       </div>
       <div class="flash" id="c-xiongnu" data-concept="xiongnu" data-src="shichor-2013-v2-ch4" tabindex="0">
-        <p class="t">סיונג-נו</p>
+        <p class="t">סיונג-נו</p><div class="en"><bdi lang="en">Xiongnu</bdi></div>
         <p class="def">פדרציה של שבטי ערבה שהופיעה בשלהי המאה השלישית לפני הספירה, בהנהגת מאו-דון. הפירוש המילולי של השם בסינית הוא "עבדים פורעים", והפרק מציין שהוא ודאי אינו משקף את המשמעות המקורית. <span class="ref">עמ' <bdi dir="ltr">90–91</bdi></span></p>
         <span class="hint">לחצו כדי לראות את ההגדרה</span>
       </div>
       <div class="flash" id="c-chanyu" data-concept="chanyu" data-src="shichor-2013-v2-ch4" tabindex="0">
-        <p class="t">צ'אן-יו</p>
+        <p class="t">צ'אן-יו</p><div class="en"><bdi lang="en">Chanyu</bdi></div>
         <p class="def">התואר של השליט העליון של הסיונג-נו: שליט לא רק של שבט המוצא שלו אלא של קונפדרציה שבטית אזורית. מתחתיו שני סגנים, ותחתיהם 24 מפקדי רבבות. <span class="ref">עמ' <bdi dir="ltr">94–95</bdi></span></p>
         <span class="hint">לחצו כדי לראות את ההגדרה</span>
       </div>
       <div class="flash" id="c-trade-or-raid" data-concept="trade-or-raid" data-src="shichor-2013-v2-ch4" tabindex="0">
-        <p class="t">סחר או שוד</p>
+        <p class="t">סחר או שוד</p><div class="en"><bdi lang="en">trade or raid</bdi></div>
         <p class="def">דגם מקובל להסבר ההתנהגות של הסיונג-נו: המלחמות אינן דחף לשוד אלא ביטוי לצורך כלכלי. כלכלת מרעה מחייבת להחליף תוצרת בדגנים, וכשהקיסרות סגרה את הסחר בגבול, נשארה רק ביזה. הפרק מקבל אותו חלקית. <span class="ref">עמ' <bdi dir="ltr">93–94</bdi></span></p>
         <span class="hint">לחצו כדי לראות את ההגדרה</span>
       </div>
       <div class="flash" id="c-heqin" data-concept="heqin-harmonious-kinship" data-src="shichor-2013-v2-ch4" tabindex="0">
-        <p class="t">הרמוניה של קרבה</p>
+        <p class="t">הרמוניה של קרבה</p><div class="en"><bdi lang="en">Heqin</bdi></div>
         <p class="def">ההסכמים שקיסרי חאן הראשונים נאלצו לחתום עם הסיונג-נו בלחץ צבאי: מתנות נאות בתמורה לשקט בגבולות. <span class="ref">עמ' 96</span></p>
         <span class="hint">לחצו כדי לראות את ההגדרה</span>
       </div>
-      <div class="flash" id="c-tribute" data-concept="tribute-system-han" data-src="shichor-2013-v2-ch4" tabindex="0">
-        <p class="t">שיטת המנחות</p>
+      <div class="flash" id="c-tribute" data-concept="tribute-system" data-src="shichor-2013-v2-ch4" tabindex="0">
+        <p class="t">שיטת המנחות</p><div class="en"><bdi lang="en">tribute system</bdi></div>
         <p class="def">דפוס היחסים שבא אחרי ההרמוניה של קרבה: המנהיג הזר מכיר בכפיפותו לקיסר ומעלה מנחה לחצר, ומקבל מתנות בתמורה. שני הדפוסים פותחו מול השכנים מצפון, והוחלו לימים גם על ישויות אחרות. <span class="ref">עמ' 97</span> <span class="ref">עמ' 115</span></p>
         <span class="hint">לחצו כדי לראות את ההגדרה</span>
       </div>
       <div class="flash" id="c-sinification" data-concept="sinification" data-src="shichor-2013-v2-ch4" tabindex="0">
-        <p class="t">סיניפיקציה</p>
+        <p class="t">סיניפיקציה</p><div class="en"><bdi lang="en">sinification</bdi></div>
         <p class="def">החלת התרבות והזהות הסיניות על התושבים של אזורי הספר. לפי הפרק, בה נמדדת בסופו של דבר ההצלחה של ההתפשטות דרומה. הממצאים מראים שההשפעה הייתה גם הדדית. <span class="ref">עמ' 102</span> <span class="ref">עמ' 105</span></p>
         <span class="hint">לחצו כדי לראות את ההגדרה</span>
       </div>
@@ -1049,7 +1130,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
         <span class="hint">לחצו כדי לראות את ההגדרה</span>
       </div>
       <div class="flash" id="c-silk-road" data-concept="silk-road" data-src="shichor-2013-v2-ch4" tabindex="0">
-        <p class="t">דרך המשי</p>
+        <p class="t">דרך המשי</p><div class="en"><bdi lang="en">Silk Road</bdi></div>
         <p class="def">מונח שנטבע בשלהי המאה ה-19 בגרמניה לתיאור המסחר הטרנס-אסיאני. לפי הפרק דבקה בו רומנטיקה אוריינטליסטית, והוא יוצר דימוי מוטעה של דרך אחת וקשר ישיר. <span class="ref">עמ' 91</span> <span class="ref">עמ' 114</span></p>
         <span class="hint">לחצו כדי לראות את ההגדרה</span>
       </div>
@@ -1062,6 +1143,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
   <h2>תוכן הטקסט</h2>
   <figure class="fig">
     <figcaption>מהלך הפרק · לחצו על שלב כדי לעבור אליו</figcaption>
+    <p class="gist"><b>מה רואים כאן:</b> סדר הפרק לפי הכותרות שלו: פתיחה, החברה של עמי הערבה, הסיונג-נו, הקשרים עם העמים ממערב ומדרום, "דרך המשי", סיכום, ונספח על "המומיות של הטארים" <span class="ref">עמ' <bdi dir="ltr">90–121</bdi></span></p>
     <ol class="flow">
       <li><a href="#t1" data-topic="t1"><b>פתיחה</b>לקרוא את הסיפור גם מהצד של השכנים <span class="ref">עמ' <bdi dir="ltr">90–91</bdi></span></a></li>
       <li><a href="#t2" data-topic="t2"><b>הערבה</b>איך עובדת חברה של רועים נוודים <span class="ref">עמ' <bdi dir="ltr">91–93</bdi></span></a></li>
@@ -1089,7 +1171,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
     <summary><span class="n">2</span><span class="head"><h3>החברה של עמי הערבה</h3><span class="tgist">מערכת מתוחכמת ומאוחרת, עם חולשות פוליטיות ויתרון צבאי.</span></span>
       <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
     <div class="body">
-      <p>ההצלחות של הסיונג-נו, ושל ממלכות ערבה מאוחרות יותר כמו התורכים והמונגולים, נעוצות ב<a class="term" href="#c-pastoral" data-def="c-pastoral">פסטורליזם הנומדי</a>. בניגוד לדעה הנפוצה, זה אינו אורח חיים פרימיטיבי שקדם לחקלאות. עד האלף השני לפני הספירה תושבי הערבות קיימו חקלאות ויישובי קבע. הפסטורליזם המתמחה התפתח בזכות שיפור הדרגתי של זני הכבשים והעיזים, ביות הסוס וטכנולוגיית הרכיבה, והוא דרש גם מנגנונים חברתיים: כללים לשימוש במרעה ובמים, ומפגשים עונתיים לשמירה על קשרים שבטיים. הוא נעשה דומיננטי רק אחרי כאלף שנות הסתגלות. <span class="ref">עמ' <bdi dir="ltr">91–92</bdi></span></p>
+      <p>ההצלחות של הסיונג-נו (<bdi lang="en">Xiongnu</bdi>), ושל ממלכות ערבה מאוחרות יותר כמו התורכים והמונגולים, נעוצות ב<a class="term" href="#c-pastoral" data-def="c-pastoral">פסטורליזם הנומדי</a>. בניגוד לדעה הנפוצה, זה אינו אורח חיים פרימיטיבי שקדם לחקלאות. עד האלף השני לפני הספירה תושבי הערבות קיימו חקלאות ויישובי קבע. הפסטורליזם המתמחה התפתח בזכות שיפור הדרגתי של זני הכבשים והעיזים, ביות הסוס וטכנולוגיית הרכיבה, והוא דרש גם מנגנונים חברתיים: כללים לשימוש במרעה ובמים, ומפגשים עונתיים לשמירה על קשרים שבטיים. הוא נעשה דומיננטי רק אחרי כאלף שנות הסתגלות. <span class="ref">עמ' <bdi dir="ltr">91–92</bdi></span></p>
       <p>מבחינה תזונתית אי אפשר להתקיים רק על בשר וחלב. חברות רועים חייבות אספקה של דגנים. פתרון אחד הוא שמיעוט מהאוכלוסייה יעסוק בחקלאות. הפתרון השני, שעדיף מבחינת ניצול הערבה, הוא סחר חליפין עם חברות חקלאיות, אבל הוא יוצר תלות כלכלית ופוליטית בגורם חיצוני. <span class="ref">עמ' 92</span></p>
       <p>כלכלת המרעה דורשת מעט ידיים עובדות: שני רועים רכובים על סוסים יכולים להשגיח על עדר של כאלפיים ראשי צאן. לכן צפיפות האוכלוסייה הנוודית קטנה מאוד ביחס לאוכלוסייה חקלאית. <span class="ref">עמ' 92</span></p>
       <p>לחברה כזאת כמה חולשות מבניות. העדרים הם הרכוש העיקרי, והוא אינו יציב: מגפות ופגעי טבע יכולים להשמיד חלק ניכר מהם בתוך חודשים. מכיוון שאנשים קשורים פחות לקרקע מסוימת, ויחידת המשפחה אוטונומית יותר, קשה לייסד ולקיים לאורך זמן מערכת שלטון היררכית ויציבה. <span class="ref">עמ' <bdi dir="ltr">92–93</bdi></span></p>
@@ -1105,19 +1187,21 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
       <p>השאלה מה הניע את הסיונג-נו הטרידה את חצר חאן, ומעסיקה היסטוריונים עד היום. הפרק מונה ארבע גישות, שלפעמים סותרות זו את זו. <span class="ref">עמ' 93</span></p>
       <figure class="fig">
         <figcaption>ארבע גישות להסבר ההתנהגות של הסיונג-נו <span class="redrawn">שורטט מחדש מתוך עמ' 93</span></figcaption>
+        <p class="gist"><b>מה רואים כאן:</b> ארבע הגישות של חוקרים למניעי הסיונג-נו, שהפרק מונה בזו אחר זו, ושלדבריו סותרות לעיתים זו את זו <span class="ref">עמ' 93</span></p>
         <div class="arenas">
           <div class="arena"><h4>הגישות, לפי סדר הפרק</h4><ol><li>חמסנים תאבי בצע, שניצלו כל הזדמנות לפלוש ולשדוד</li><li>מתגוננים: בני סין השתלטו על אדמות המרעה שלהם</li><li>עניים שתלויים בסין, ופלשו רק כשנסגרו שוקי הגבול</li><li>מפעילי לחץ פוליטי, כדי להבטיח את המשך היחסים הכלכליים שנחוצים למערך הפוליטי שלהם</li></ol></div>
         </div>
       </figure>
-      <p>הדגם של <a class="term" href="#c-trade-or-raid" data-def="c-trade-or-raid">סחר או שוד</a> מסביר למה הסיונג-נו חזרו ודרשו לפתוח את השווקים בגבול. אבל לפי הפרק הוא אינו מביא בחשבון שהם יכלו לגדל דגנים בעצמם. מחקרים ארכאולוגיים הראו שהסיונג-נו, או קבוצות חסות שלהם, לא היו נוודים טהורים: התקיימה אצלם חקלאות, וכנראה היו להם גם יישובי קבע. לכן דגנים מסין לא היו בהכרח צורך קיומי. <span class="ref">עמ' 94</span></p>
+      <p>הדגם של <a class="term" href="#c-trade-or-raid" data-def="c-trade-or-raid">סחר או שוד</a> (<bdi lang="en">trade or raid</bdi>) מסביר למה הסיונג-נו חזרו ודרשו לפתוח את השווקים בגבול. אבל לפי הפרק הוא אינו מביא בחשבון שהם יכלו לגדל דגנים בעצמם. מחקרים ארכאולוגיים הראו שהסיונג-נו, או קבוצות חסות שלהם, לא היו נוודים טהורים: התקיימה אצלם חקלאות, וכנראה היו להם גם יישובי קבע. לכן דגנים מסין לא היו בהכרח צורך קיומי. <span class="ref">עמ' 94</span></p>
       <p>מכאן העמדה של הכותבים: התמריץ העיקרי היה פוליטי, או פוליטי-כלכלי. שכבת העילית של הסיונג-נו נזקקה לקשרים עם סין כדי לקיים מערכת פוליטית מורכבת ויציבה. <span class="ref">עמ' 94</span></p>
       <h4>עלייתו של מאו-דון</h4>
       <p>אחרי שצבאות צ'ין כבשו את אזור האורדוס ב-215 לפני הספירה, נאלץ שליט הסיונג-נו לסגת צפונה, אל מעבר למדבר גובי. כשצ'ין קרסה הוא חזר, אבל אנשיו היו חלשים משכניהם. בנו הבכור, מאו-דון, נשלח כבן ערובה, ברח, אסף חבורת לוחמים נאמנים, חיסל בעזרתם את אביו ותפס את השלטון. בתוך שנים אחדות הפך ממנהיג של שבט אחד לשליט-על של שבטי הערבה, והטיל את חיתתו על הקיסרים הראשונים של חאן. <span class="ref">עמ' 95</span></p>
       <p>ההתחזקות התאפשרה כנראה בגלל היחלשות המערכת השבטית בלחץ של צ'ין. מאו-דון ויורשיו לא ביטלו את המבנה השבטי. הם הקימו מעליו מערכת שמיעטה להתערב בשבטים, ובעיקר תיאמה ביניהם וייצגה אותם מול סין. ההיסטוריון סה-מא צ'יין מתאר ארגון ריכוזי והיררכי, שבראשו ה<a class="term" href="#c-chanyu" data-def="c-chanyu">צ'אן-יו</a>. לפי הפרק התיאור מפריז: הנאמנות של הלוחמים הייתה קודם כול למנהיגי השבטים שלהם. <span class="ref">עמ' 95</span></p>
       <p>לקונפדרציה היו שתי חולשות מבניות. לצ'אן-יו לא הייתה יכולת ממוסדת להטיל מרות על פקודיו, שהיו קודם כול ראשי שבטים. ובלי מנגנון מסודר של גביית מסים, שכמעט אי אפשר להפעיל על אוכלוסייה נוודית, היה קושי תמידי לממן את החצר. המדיניות של הצ'אן-יו נבעה במידה רבה מהצורך לענות על שתי המצוקות האלה. <span class="ref">עמ' 95</span></p>
       <h4>מתנות, פשיטות ומלחמה</h4>
-      <p>הלחץ הצבאי אילץ את קיסרי חאן הראשונים לחתום על הסכמי <a class="term" href="#c-heqin" data-def="c-heqin">הרמוניה של קרבה</a>. חלק מיועצי הקיסרים קיוו שהמשי, המשקאות והמעדנים יפנקו את מנהיגי הסיונג-נו ויחלישו אותם. בפועל הצ'אן-יו לא התמכר למותרות: הוא השתמש בהם כדי לממן את החצר ולקנות נאמנות. בשלום הם הגיעו כמתנות, ובמלחמה כביזה. כך קיבל מקור הכנסה יציב שבא מחוץ למערכת השבטית, וחיזק את התלות האישית של ראשי השבטים בו. <span class="ref">עמ' 96</span></p>
-      <div class="box data" data-checked="תמונה"><span class="num">50</span><p><span class="lbl">נתון</span>כחמישים מיליון נתיני חאן, מול לא יותר ממיליון נפש בפדרציה של הסיונג-נו בשיאה. בגלל הנחיתות הזאת לא הייתה להם כוונה, וגם לא יכולת, להשתלט על האזורים החקלאיים <span class="ref">עמ' 96</span></p></div>
+      <p>הלחץ הצבאי אילץ את קיסרי חאן הראשונים לחתום על הסכמי <a class="term" href="#c-heqin" data-def="c-heqin">הרמוניה של קרבה</a> (<bdi lang="en">heqin</bdi>). חלק מיועצי הקיסרים קיוו שהמשי, המשקאות והמעדנים יפנקו את מנהיגי הסיונג-נו ויחלישו אותם. בפועל הצ'אן-יו לא התמכר למותרות: הוא השתמש בהם כדי לממן את החצר ולקנות נאמנות. בשלום הם הגיעו כמתנות, ובמלחמה כביזה. כך קיבל מקור הכנסה יציב שבא מחוץ למערכת השבטית, וחיזק את התלות האישית של ראשי השבטים בו. <span class="ref">עמ' 96</span></p>
+      <div class="box data" data-checked="תמונה"><span class="num">50</span><p><span class="lbl">נתון</span>כחמישים מיליון נתיני חאן, מול לא יותר ממיליון נפש בפדרציה של הסיונג-נו בשיאה. בגלל הנחיתות הזאת לא הייתה להם כוונה, וגם לא יכולת, להשתלט על האזורים החקלאיים <span class="ref">עמ' 96</span></p>
+          <p class="dctx"><span><b>יחידה:</b> מיליוני נפש</span><span><b>תקופה:</b> תקופת חאן; הסיונג-נו "אפילו בשיאה"</span><span><b>מי נבדק:</b> נתיני חאן</span><span><b>לעומת:</b> הפדרציה של הסיונג-נו</span> <span class="ref">עמ' 96</span></p></div>
       <p>לפני עליית הקיסר וו-די, הפשיטות על הגבול הצפוני נועדו לשוד ולהפעלת לחץ פוליטי, ולא לכיבוש. גם כשהתחילה המתקפה הכללית של וו-די, המערך של הסיונג-נו לא קרס בקלות: אפיק המתנות נסגר, אבל הצ'אן-יו שמר על מעמדו כמפקד צבאי, והניידות אפשרה לסגת אל מעבר לגובי ולחזור כשצבאות חאן שבו לבסיסיהם. <span class="ref">עמ' 96</span></p>
       <p>הלחץ הסיני ובעיות פנימיות הביאו בסוף לפיצול. בשנת 51 לפני הספירה הכיר אחד השליטים בכפיפותו לקיסר וקיבל עליו להעלות מנחה לחצר. במאה הראשונה לספירה פולגה הממלכה סופית: הפלגים הדרומיים התיישבו באזורי הספר הצפוניים של סין, והפלג הצפוני הובס כליל בשנת 89 לספירה. <span class="ref">עמ' 97</span></p>
       <h4>האירוניה של הניצחון</h4>
@@ -1136,7 +1220,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
       <p>אחרי האיחוד של 221 לפני הספירה שלח הקיסר הראשון של צ'ין צבא אדיר, שמוערך בכחצי מיליון חיילים, אל האזורים שמדרום לרכס נאן-לינג. האזור נכבש וסופח, אבל כשצ'ין התמוטטה קרסה גם השליטה. ממלכת נאן-יואה, שהקים אחד המושלים מטעם צ'ין, הייתה כפופה לחאן באופן נומינלי בלבד. בשנים <bdi dir="ltr">112–111</bdi> לפני הספירה חזר וו-די והשתלט על כל האזור, עד אגן הנהר האדום בצפון וייטנאם. <span class="ref">עמ' <bdi dir="ltr">98–99</bdi></span></p>
       <p>במשך כ-150 שנה השליטה הסינית לא עוררה התנגדות של ממש. המתח גבר רק בתקופת חאן המאוחרת, כשזרם המתיישבים מהצפון התחזק. בשנת 40 לספירה פרץ מרד רחב בהנהגת שתי אחיות לבית טראנג, שהיו לימים לגיבורות הלאומיות הווייטנאמית. <span class="ref">עמ' 99</span></p>
       <div class="box example"><span class="lbl">דוגמה מהטקסט</span><p>קברו של המלך השני של נאן-יואה, ג'או מו, נבנה מלוחות אבן בסגנון של קברי חאן, והמלך נטמן בחליפת ג'ייד, כבוד שהיה שמור אז לקיסרי חאן ולמשפחותיהם. בקבר נמצאו יותר מאלף חפצים, ובהם גם כלים בסגנון מקומי, כלים בהשפעת תרבות דונג-סון של צפון וייטנאם, ואפילו כלים ממרכז אסיה או ממערבה. לא נמצאו בו מטבעות סיניים, מה שרומז אולי על מערכת כלכלית אוטונומית. <span class="ref">עמ' <bdi dir="ltr">99–100</bdi></span></p></div>
-      <p>באלפי קברים צנועים יותר בדרום סין ובצפון וייטנאם ניכרת סינתזה תרבותית גם במעמדות נמוכים יותר. מכיוון שייתכן שהקברים שייכים גם למתיישבים מהצפון, הפרק מסיק שההשפעה הייתה הדדית: לא רק <a class="term" href="#c-sinification" data-def="c-sinification">סיניפיקציה</a> של עמי הדרום, אלא גם אימוץ של מאפיינים מקומיים בידי המתיישבים. <span class="ref">עמ' 102</span></p>
+      <p>באלפי קברים צנועים יותר בדרום סין ובצפון וייטנאם ניכרת סינתזה תרבותית גם במעמדות נמוכים יותר. מכיוון שייתכן שהקברים שייכים גם למתיישבים מהצפון, הפרק מסיק שההשפעה הייתה הדדית: לא רק <a class="term" href="#c-sinification" data-def="c-sinification">סיניפיקציה</a> (<bdi lang="en">sinification</bdi>) של עמי הדרום, אלא גם אימוץ של מאפיינים מקומיים בידי המתיישבים. <span class="ref">עמ' 102</span></p>
       <h4>יון-נאן וממלכת דיין</h4>
       <p>בדרום-מערב התחילה המעורבות הסינית הישירה מאוחר יחסית: משלחת ראשונה יצאה בשנת 122 לפני הספירה, והאזור נכבש בשנת 109. לפני כן, הקשרים העקיפים עם סין ועם אזורים אחרים שימשו זרז להתפתחות חברתית: מוצרי מותרות וטכנולוגיה מבחוץ אפשרו לעילית המקומית לבצר את מעמדה. בקברים שליד אגן דיין נמצאו תופי ברונזה מקומיים לצד מראות ומטבעות סיניים. <span class="ref">עמ' <bdi dir="ltr">102–104</bdi></span></p>
       <p>אחרי הכיבוש הוקם פיקוד סיני להלכה, ובפועל עוצבה שליטה עקיפה: שליט דיין הוכר כמלך מטעם חאן, והמשיך לנהל את ממלכתו באופן אוטונומי למדי. חותם זהב שנמצא בקבר הוא ההוכחה הארכאולוגית לכך. ובכל זאת, מרידות פרצו כבר בשנות השמונים של המאה הראשונה לפני הספירה, והשליטה נשארה רופפת עד שלהי התקופה הקיסרית. <span class="ref">עמ' <bdi dir="ltr">104–105</bdi></span></p>
@@ -1157,8 +1241,10 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
       <p>אגן טארים הוא מהאזורים הצחיחים בעולם, אגן פנימי בלי מוצא. חיים שם התאפשרו בזכות מי ההפשרה מההרים, שיוצרים רצועה של נאות מדבר בשולי האגן. ההתיישבות התחילה לכל המאוחר באלף השני לפני הספירה, וחברות גדולות עם היררכיה פוליטית הופיעו רק סמוך לסוף האלף הראשון. <span class="ref">עמ' 106</span></p>
       <p>התנאים הכתיבו אוטונומיה פוליטית כמעט באופן בלתי נמנע: כל ישות ישבה בנווה מדבר צפוף, וביניהן מדבר שומם. כך נשמר גיוון תרבותי ניכר. התושבים דיברו בשפות ממשפחות שונות, ומעמדם הגבוה של מתורגמנים מעיד על הפסיפס הזה. <span class="ref">עמ' 107</span></p>
       <div class="data-row">
-        <div class="box data"><span class="num">231</span><p><span class="lbl">נתון</span>נפש, ב-41 בתי אב: האוכלוסייה של אחת מ<a class="term" href="#c-oasis-state" data-def="c-oasis-state">ערי המדינה</a> הקטנות, לפי ספר ההיסטוריה של חאן <span class="ref">עמ' 107</span></p></div>
-        <div class="box data"><span class="num">18,650</span><p><span class="lbl">נתון</span>נפש בקירוב, ב-1,510 בתי אב: האוכלוסייה של עיר המדינה שו-לה, סמוך לקשגר של היום, בתקופת חאן המוקדמת <span class="ref">עמ' 107</span></p></div>
+        <div class="box data"><span class="num">231</span><p><span class="lbl">נתון</span>נפש, ב-41 בתי אב: האוכלוסייה של אחת מ<a class="term" href="#c-oasis-state" data-def="c-oasis-state">ערי המדינה</a> הקטנות, לפי ספר ההיסטוריה של חאן <span class="ref">עמ' 107</span></p>
+          <p class="dctx"><span><b>יחידה:</b> נפש ובתי אב</span><span><b>תקופה:</b> תקופת חאן (הטקסט לא מפרט)</span><span><b>מי נבדק:</b> עיר המדינה וו-טאן-דזה-לי, לפי ספר ההיסטוריה של חאן</span><span><b>לעומת:</b> ערי מדינה אחרות שכללו רבבות תושבים, כמו שו-לה</span> <span class="ref">עמ' 107</span></p></div>
+        <div class="box data"><span class="num">18,650</span><p><span class="lbl">נתון</span>נפש בקירוב, ב-1,510 בתי אב: האוכלוסייה של עיר המדינה שו-לה, סמוך לקשגר של היום, בתקופת חאן המוקדמת <span class="ref">עמ' 107</span></p>
+          <p class="dctx"><span><b>יחידה:</b> נפש ובתי אב</span><span><b>תקופה:</b> חאן המוקדמת</span><span><b>מי נבדק:</b> עיר המדינה שו-לה</span><span><b>לעומת:</b> חאן המאוחרת, שבה הגיע המספר לכ-21,000 בתי אב, כנראה עם נאות מדבר נוספים</span> <span class="ref">עמ' 107</span></p></div>
       </div>
       <p>השלטון היה אריסטוקרטי. בראש סדר העדיפויות עמדו היחסים עם הנוודים שסביב: התמודדויות צבאיות לצד מגעים דיפלומטיים וכלכליים, וסימביוזה כלכלית בין יושבי הקבע לנוודים. אחדות פוליטית של האזור כולו הושגה רק בתקופות של כיבוש חיצוני, ולזמן קצר. <span class="ref">עמ' 107</span> <span class="ref">עמ' 109</span></p>
       <p>השגשוג נבע בעיקר ממסחר. הערים סיפקו שירותים למשלחות, תיווכו, וגם סיפקו סחורה: העיר חותן, למשל, סיפקה ג'ייד איכותי לשווקים בסין. הן היו גם האפיק המרכזי שדרכו חדר הבודהיזם לסין, מהמאות השנייה והשלישית לספירה, ונעשו בעצמן מרכזים בודהיסטיים. <span class="ref">עמ' 109</span></p>
@@ -1174,8 +1260,10 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
       <p>השינוי קשור קודם כול לפוליטיקה. הסחורות הסיניות שהגיעו בכמויות לסיונג-נו, כשלל, כמתנות וכתמורה למנחות, מצאו את דרכן למרכז אסיה ועד אירופה. והיריבות עם הסיונג-נו הגבירה את העניין של הסינים באזורים שמצפון וממערב. <span class="ref">עמ' 111</span></p>
       <div class="box example"><span class="lbl">דוגמה מהטקסט</span><p>ג'אנג צ'יין, פקיד זוטר בארמון של וו-די, יצא בשנת 138 לפני הספירה בראש משלחת מערבה, כדי לכרות ברית נגד הסיונג-נו עם שבט שנמלט מפניהם והקים ממלכה בבקטריה. הוא נפל בשבי הסיונג-נו וחי אצלם עשור, נמלט, הגיע ליעדו, ונדחה. בשנת 126, תריסר שנים אחרי שיצא, חזר לבירה. השליחות נכשלה, אבל המידע שאסף היה בעל ערך מודיעיני רב, ושימש בסיס לידע הסיני על "האזורים המערביים". דרכו נודע לסינים לראשונה על תרבויות חקלאיות ועירוניות מפותחות מחוץ לקיסרות, ועל העניין של הנכרים במשי. <span class="ref">עמ' <bdi dir="ltr">111–112</bdi></span></p></div>
       <div class="data-row">
-        <div class="box data" data-checked="תמונה"><span class="num">100,000</span><p><span class="lbl">נתון</span>מ"ר בקירוב של בדי משי בכל שנה: ההערכה למה שקיבלו הסיונג-נו בתקופת ההרמוניה של קרבה <span class="ref">עמ' 112</span></p></div>
-        <div class="box data" data-checked="תמונה"><span class="num">270,000</span><p><span class="lbl">נתון</span>מ"ר בקירוב של בדי משי, וכ-7,300 ק"ג של משי גולמי, שהועברו למנהיג הסיונג-נו בביקורו בחצר בשנת 1 לפני הספירה <span class="ref">עמ' 112</span></p></div>
+        <div class="box data" data-checked="תמונה"><span class="num">100,000</span><p><span class="lbl">נתון</span>מ"ר בקירוב של בדי משי בכל שנה: ההערכה למה שקיבלו הסיונג-נו בתקופת ההרמוניה של קרבה <span class="ref">עמ' 112</span></p>
+          <p class="dctx"><span><b>יחידה:</b> מ"ר של בדי משי בשנה, בקירוב (הערכה)</span><span><b>תקופה:</b> תקופת קשרי "ההרמוניה של קרבה"</span><span><b>מי נבדק:</b> הסיונג-נו</span><span><b>לעומת:</b> הכמויות שגדלו עוד אחרי כינון שיטת המנחות</span> <span class="ref">עמ' 112</span></p></div>
+        <div class="box data" data-checked="תמונה"><span class="num">270,000</span><p><span class="lbl">נתון</span>מ"ר בקירוב של בדי משי, וכ-7,300 ק"ג של משי גולמי, שהועברו למנהיג הסיונג-נו בביקורו בחצר בשנת 1 לפני הספירה <span class="ref">עמ' 112</span></p>
+          <p class="dctx"><span><b>יחידה:</b> מ"ר של בדי משי, וק"ג של משי גולמי</span><span><b>תקופה:</b> ביקור אחד בחצר, בשנת 1 לפני הספירה, לפי המקורות</span><span><b>מי נבדק:</b> מנהיג הסיונג-נו</span> <span class="ref">עמ' 112</span></p></div>
       </div>
       <p>לנוודים לא היה צורך רב בסחורות האלה, והן עברו מיד ליד עד שהגיעו לקיסרות הפרתית ולקיסרות הרומית. כך התפתח סחר בין-לאומי בהיקף ניכר, אם כי לא ישיר. המשמעות הכלכלית שלו שנויה במחלוקת, אבל לפי הפרק ברור שמשי סיני לא היה נדיר מאוד בעולם הרומי: הסנט קבע כללים לשימוש בו כבר בשנת 14 לספירה, ובפלמירה נמצאו בדי משי, חלקם מעוטרים בכתב סיני. <span class="ref">עמ' <bdi dir="ltr">112–113</bdi></span></p>
       <p>החשיבות של המשי נבעה גם מפער המחירים. בסין הוא יוצר בממדים תעשייתיים ומחירו היה נמוך. המיתוס שהסינים שמרו את סוד הייצור אינו נכון, אבל בפועל מחוץ לסין עדיין לא ידעו לגדל את רפרף המשי, והמחיר עלה ככל שהתרחקו מסין. יש עדויות שברומא נמכר משי בזהב במשקל זהה. לא ברור אילו סחורות רומיות הגיעו לסין: מטבעות רומיים נמצאו בהודו, ולא בסין. <span class="ref">עמ' 113</span></p>
@@ -1192,6 +1280,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
       <p>לפי הפרק, רק מאז הקמת הקיסרות המאוחדת, ובמיוחד מאז חאן, נעשתה שאלת המגע עם העולם החיצון לאחת הבעיות המהותיות של סין. הוא מבחין בין שלושת הגבולות. <span class="ref">עמ' 115</span></p>
       <figure class="fig">
         <figcaption>שלושת הגבולות, לפי סיכום הפרק <span class="redrawn">שורטט מחדש מתוך עמ' <bdi dir="ltr">115–116</bdi></span></figcaption>
+        <p class="gist"><b>מה רואים כאן:</b> סיכום הפרק משווה בין שלושת הגבולות: המגע עם הצפון היה המהותי ביותר, הדרום היה פחות מאיים אבל מוקד ההתפשטות, וחשיבות המערב הייתה בעיקר תרבותית <span class="ref">עמ' <bdi dir="ltr">115–116</bdi></span></p>
         <div class="arenas">
           <div class="arena"><h4>הצפון</h4><ol><li>המגע המהותי ביותר</li><li>אתגר כפול: צבאי ותרבותי</li><li>כאן פותחו ההרמוניה של קרבה ושיטת המנחות</li></ol></div>
           <div class="arena"><h4>הדרום</h4><ol><li>פחות מאיים, ולכן פחות חשוב למדינאים</li><li>מוקד ההתפשטות הטריטוריאלית והתרבותית</li><li>עם הזמן: מוקד תרבותי וכלכלי חשוב</li></ol></div>
@@ -1250,9 +1339,12 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
   <div class="card"><h3>נתונים</h3>
     <p>הנתונים משולבים בנושאים שבטאב "תוכן הטקסט": האוכלוסיות בנושא 3, ערי המדינה בנושא 5, והמשי בנושא 6. נתונים נוספים: <span class="ref">עמ' <bdi dir="ltr">92–112</bdi></span></p>
     <div class="data-row">
-    <div class="box data"><span class="num">24</span><p><span class="lbl">נתון</span>מפקדי רבבות, שפעלו תחת שני הסגנים של הצ'אן-יו, לפי התיאור של סה-מא צ'יין <span class="ref">עמ' 95</span></p></div>
-    <div class="box data"><span class="num">20</span><p><span class="lbl">נתון</span>יותר מ-20 ישויות פוליטיות באגן טארים, לפי המקורות הסיניים הראשונים מתקופת חאן <span class="ref">עמ' 107</span></p></div>
-    <div class="box data"><span class="num">75%</span><p><span class="lbl">נתון</span>ממשקלן, בקירוב, איבדו הגופות בטארים בתהליך ההתייבשות, בתוך פחות מחודשיים <span class="ref">עמ' 117</span></p></div>
+    <div class="box data"><span class="num">24</span><p><span class="lbl">נתון</span>מפקדי רבבות, שפעלו תחת שני הסגנים של הצ'אן-יו, לפי התיאור של סה-מא צ'יין <span class="ref">עמ' 95</span></p>
+          <p class="dctx"><span><b>יחידה:</b> מספר מפקדים</span><span><b>מי נבדק:</b> ממלכת הסיונג-נו, לפי סה-מא צ'יין</span> <span class="ref">עמ' 95</span></p></div>
+    <div class="box data"><span class="num">20</span><p><span class="lbl">נתון</span>יותר מ-20 ישויות פוליטיות באגן טארים, לפי המקורות הסיניים הראשונים מתקופת חאן <span class="ref">עמ' 107</span></p>
+          <p class="dctx"><span><b>יחידה:</b> מספר ישויות פוליטיות</span><span><b>תקופה:</b> תקופת חאן</span><span><b>מי נבדק:</b> אגן טארים, לפי המקורות הסיניים</span> <span class="ref">עמ' 107</span></p></div>
+    <div class="box data"><span class="num">75%</span><p><span class="lbl">נתון</span>ממשקלן, בקירוב, איבדו הגופות בטארים בתהליך ההתייבשות, בתוך פחות מחודשיים <span class="ref">עמ' 117</span></p>
+          <p class="dctx"><span><b>יחידה:</b> אחוז ממשקל הגוף</span><span><b>תקופה:</b> פחות מחודשיים אחרי הקבורה</span><span><b>מי נבדק:</b> הגופות שנטמנו בקברים בטארים</span> <span class="ref">עמ' 117</span></p></div>
   </div></div>
   <div class="card">
     <h3>מפות, איורים וטבלאות</h3>
@@ -1973,6 +2065,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
       function hide(){ tip.classList.remove('show'); }
       function show(el){
         if(fig.classList.contains('tr')) return;
+        if(fig.classList.contains('quiz') && el.closest('g.qbox:not(.q-open)')) return;
         var r = el.getBoundingClientRect(), f = fig.getBoundingClientRect();
         tip.textContent = el.getAttribute('data-tr');
         tip.style.left = (r.left + r.width / 2 - f.left) + 'px'; tip.style.top = (r.top - f.top) + 'px';
@@ -1981,7 +2074,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
       Array.prototype.forEach.call(fig.querySelectorAll('.l-src[data-tr]'), function(el){
         el.addEventListener('mouseenter', function(){ show(el); });
         el.addEventListener('mouseleave', hide);
-        el.addEventListener('click', function(e){ e.stopPropagation(); if(tip.classList.contains('show') && tip.textContent === el.getAttribute('data-tr')) hide(); else show(el); });
+        el.addEventListener('click', function(e){ if(el.closest('g.dlink')) return; e.stopPropagation(); if(tip.classList.contains('show') && tip.textContent === el.getAttribute('data-tr')) hide(); else show(el); });
       });
       document.addEventListener('click', hide);
     });
@@ -2003,6 +2096,208 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
     });
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else setTimeout(run, 0);
+})();
+
+/* 1.15 · טבלאות: כותרת ועמודה ראשונה קבועות, מספרים מיושרים, מיון בלחיצה על כותרת עם "חזרה לסדר המקור", ופס גודל בתאים מספריים */
+(function(){
+  var NUM = /^[\s~≈<>]*[-−]?\d[\d,.\s]*%?\s*$/;
+  function val(td){ var t = (td.textContent || '').replace(/[,\s%~≈<>]/g, '').replace('−', '-'); return parseFloat(t); }
+  function run(){
+    Array.prototype.forEach.call(document.querySelectorAll('main table.sumtab, main table.bitab, main table.dt'), function(tb){
+      if(tb.dataset.ready) return; tb.dataset.ready = '1';
+      var body = tb.tBodies[0], head = tb.tHead; if(!body || !head) return;
+      var rows = Array.prototype.slice.call(body.rows), hr = head.rows[head.rows.length - 1];
+      if(!hr) return;
+      var ncol = hr.cells.length;
+      rows.forEach(function(r, i){ r.dataset.i = i; });
+      /* עמודה מספרית: כל התאים בה (חוץ משורת סיכום) הם מספר */
+      var numeric = [];
+      for(var c = 0; c < ncol; c++){
+        var cells = rows.filter(function(r){ return !r.classList.contains('sum'); }).map(function(r){ return r.cells[c]; }).filter(Boolean);
+        var isNum = cells.length > 1 && cells.every(function(td){ return NUM.test(td.textContent); });
+        numeric.push(isNum);
+        if(isNum){
+          var max = Math.max.apply(null, cells.map(val));
+          rows.forEach(function(r){ var td = r.cells[c]; if(!td) return; td.classList.add('num');
+            if(max > 0 && !r.classList.contains('sum') && rows.length >= 4){ var b = document.createElement('span'); b.className = 'mag'; b.style.width = Math.max(2, 100 * val(td) / max) + '%'; b.setAttribute('aria-hidden', 'true'); td.appendChild(b); td.classList.add('hasmag'); }
+          });
+        }
+      }
+      if(rows.length < 4) return;   /* מיון רק כשיש מה למיין */
+      var state = {col: -1, dir: 0}, reset;
+      function apply(){
+        var order = rows.slice();
+        if(state.col >= 0){
+          var c = state.col, n = numeric[c];
+          order.sort(function(a, b){
+            if(a.classList.contains('sum') !== b.classList.contains('sum')) return a.classList.contains('sum') ? 1 : -1;
+            var x = a.cells[c], y = b.cells[c]; if(!x || !y) return 0;
+            var r = n ? val(x) - val(y) : x.textContent.trim().localeCompare(y.textContent.trim(), 'he');
+            return r * state.dir || (+a.dataset.i - +b.dataset.i);
+          });
+        }
+        order.forEach(function(r){ body.appendChild(r); });
+        Array.prototype.forEach.call(hr.cells, function(th, i){ th.setAttribute('aria-sort', i === state.col ? (state.dir > 0 ? 'ascending' : 'descending') : 'none'); });
+        if(reset) reset.hidden = state.col < 0;
+        tb.classList.toggle('sorted', state.col >= 0);
+      }
+      Array.prototype.forEach.call(hr.cells, function(th, i){
+        th.classList.add('sortable'); th.tabIndex = 0; th.title = 'מיון לפי העמודה הזו';
+        function go(){ if(state.col === i){ state.dir = -state.dir; } else { state.col = i; state.dir = numeric[i] ? -1 : 1; } apply(); }
+        th.addEventListener('click', function(e){ if(e.target.closest('.l-src') && e.detail === 0) return; go(); });
+        th.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
+      });
+      reset = document.createElement('button'); reset.type = 'button'; reset.className = 'tbreset'; reset.textContent = '↺ חזרה לסדר המקור'; reset.hidden = true;
+      reset.addEventListener('click', function(){ state = {col: -1, dir: 0}; apply(); });
+      var fig = tb.closest('figure'), bar;
+      if(fig){ bar = fig.querySelector(':scope > .figbar'); }
+      if(!bar){ var wrap = tb.closest('.tablewrap') || tb; bar = document.createElement('div'); bar.className = 'figbar tbbar'; var host = document.createElement('div'); host.className = 'tbhost'; wrap.parentNode.insertBefore(host, wrap); host.appendChild(wrap); host.appendChild(bar); }
+      bar.insertBefore(reset, bar.firstChild);
+      apply();
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(run, 0); }); else setTimeout(run, 0);
+})();
+
+/* 1.15 · החלפת תצוגה: figure עם div.panel.view[data-view] מקבל בפס הכלים מתג בין התצוגה של המקור (ברירת המחדל) לתצוגה נוספת */
+(function(){
+  function run(){
+    Array.prototype.forEach.call(document.querySelectorAll('main figure'), function(fig){
+      var alt = fig.querySelector(':scope > .panel.view'); if(!alt || fig.querySelector('.viewsw')) return;
+      var sw = document.createElement('span'); sw.className = 'flipsw viewsw'; sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', 'תצוגה');
+      sw.innerHTML = '<button type="button" class="on" aria-pressed="true"></button><button type="button" aria-pressed="false"></button>';
+      sw.children[0].textContent = fig.getAttribute('data-view-main') || 'כמו במקור';
+      sw.children[1].textContent = alt.getAttribute('data-view');
+      sw.addEventListener('click', function(e){
+        var b = e.target.closest('button'); if(!b) return;
+        var on = b === sw.children[1]; fig.classList.toggle('altview', on);
+        Array.prototype.forEach.call(sw.children, function(x){ var a = x === b; x.classList.toggle('on', a); x.setAttribute('aria-pressed', a); });
+      });
+      var bar = fig.querySelector(':scope > .figbar');
+      if(!bar){ bar = document.createElement('div'); bar.className = 'figbar'; fig.appendChild(bar); }
+      var after = bar.querySelector('.flipsw'); bar.insertBefore(sw, after ? after.nextSibling : bar.firstChild);
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(run, 0); }); else setTimeout(run, 0);
+})();
+
+/* 1.15 · שלב אחר שלב: גרף עם [data-step] מקבל בפס הכלים כפתור "שלב אחר שלב". כל לחיצה על "הבא" מדליקה את השלב הבא; ההסבר של כל שלב בא מ-ol.steps שבתוך ה-figure, או מרשימה בטקסט שה-figure מצביע עליה ב-data-steps="#id" */
+(function(){
+  function run(){
+    Array.prototype.forEach.call(document.querySelectorAll('main figure'), function(fig){
+      var main = fig.querySelector(':scope > .panel:not(.orig):not(.view)') || fig;
+      var els = main.querySelectorAll('[data-step]'); if(!els.length || fig.querySelector('.stepsw')) return;
+      var max = 0; Array.prototype.forEach.call(els, function(e){ max = Math.max(max, +e.getAttribute('data-step')); });
+      var src = fig.getAttribute('data-steps'), notes = src ? document.querySelectorAll(src + ' > li') : fig.querySelectorAll('ol.steps > li');
+      var bar = fig.querySelector(':scope > .figbar'); if(!bar){ bar = document.createElement('div'); bar.className = 'figbar'; fig.appendChild(bar); }
+      var go = document.createElement('button'); go.type = 'button'; go.className = 'trsw stepsw'; go.textContent = '▶ שלב אחר שלב';
+      var ctl = document.createElement('span'); ctl.className = 'stepctl'; ctl.hidden = true;
+      ctl.innerHTML = '<button type="button" class="prev" aria-label="השלב הקודם">→</button><span class="cnt"></span><button type="button" class="next" aria-label="השלב הבא">←</button>';
+      var say = document.createElement('p'); say.className = 'stepnote'; say.hidden = true; say.setAttribute('aria-live', 'polite');
+      main.parentNode.insertBefore(say, main.nextSibling);
+      var cur = 0;
+      function show(k){
+        cur = Math.max(1, Math.min(max, k));
+        Array.prototype.forEach.call(els, function(e){ var s = +e.getAttribute('data-step'); e.classList.toggle('st-off', s > cur); e.classList.toggle('st-now', s === cur); });
+        ctl.querySelector('.cnt').textContent = 'שלב ' + cur + ' מתוך ' + max;
+        var li = notes[cur - 1]; say.innerHTML = li ? li.innerHTML : ''; say.hidden = !li;
+      }
+      function stop(){ fig.classList.remove('stepping'); Array.prototype.forEach.call(els, function(e){ e.classList.remove('st-off', 'st-now'); }); ctl.hidden = true; say.hidden = true; go.textContent = '▶ שלב אחר שלב'; go.classList.remove('on'); }
+      go.addEventListener('click', function(){ if(fig.classList.contains('stepping')) return stop(); fig.classList.add('stepping'); ctl.hidden = false; go.textContent = '■ להציג הכול'; go.classList.add('on'); show(1); });
+      ctl.querySelector('.prev').addEventListener('click', function(){ show(cur - 1); });
+      ctl.querySelector('.next').addEventListener('click', function(){ show(cur + 1); });
+      var after = bar.querySelector('.trsw:not(.stepsw)') || bar.querySelector('.flipsw');
+      bar.insertBefore(go, after ? after.nextSibling : bar.firstChild); bar.insertBefore(ctl, go.nextSibling);
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(run, 0); }); else setTimeout(run, 0);
+})();
+
+/* 1.15 · קישור בין השרטוט לטקסט: קופסה עם data-href מובילה לפסקה שמסבירה אותה; טקסט עם data-box="key" מדליק בריחוף את הקופסה g[data-key] */
+(function(){
+  function flash(t){ t.classList.remove('dl-flash'); void t.offsetWidth; t.classList.add('dl-flash'); }
+  function open(t){ var d = t.closest('details'); while(d){ d.open = true; d = d.parentElement && d.parentElement.closest('details'); } }
+  function run(){
+    Array.prototype.forEach.call(document.querySelectorAll('main g.dlink[data-href]'), function(g){
+      function go(){
+        var h = g.getAttribute('data-href');
+        if(h.charAt(0) === '#'){ var t = document.getElementById(h.slice(1)); if(!t) return; open(t); t.scrollIntoView({behavior: 'smooth', block: 'center'}); flash(t); }
+        else location.href = h;
+      }
+      g.addEventListener('click', go);
+      g.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('main [data-box]'), function(el){
+      var k = el.getAttribute('data-box');
+      function boxes(){ return document.querySelectorAll('main g[data-key="' + k + '"]'); }
+      el.addEventListener('mouseenter', function(){ Array.prototype.forEach.call(boxes(), function(b){ b.classList.add('dl-on'); }); });
+      el.addEventListener('mouseleave', function(){ Array.prototype.forEach.call(boxes(), function(b){ b.classList.remove('dl-on'); }); });
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+})();
+
+/* 1.15 · בחן אותי (אחרון בפס הכלים): בשרטוט מסתיר את הטקסט שבקופסאות (g.qbox), בטבלה מסתיר את התאים שאחרי העמודה הראשונה; לחיצה על קופסה או תא חושפת אותם. לחיצה נוספת על הכפתור מחזירה הכול */
+(function(){
+  function button(bar, on, off){
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'trsw quizsw'; b.textContent = '? בחן אותי';
+    b.addEventListener('click', function(){ var now = b.classList.toggle('on'); b.setAttribute('aria-pressed', now); b.textContent = now ? '✓ לסיים' : '? בחן אותי'; (now ? on : off)(); });
+    var z = bar.querySelector('.figzoom'); bar.insertBefore(b, z || null); return b;
+  }
+  function reveal(el, root){ el.addEventListener('click', function(e){ if(!root.classList.contains('quiz') || el.classList.contains('q-open')) return; e.stopPropagation(); e.preventDefault(); el.classList.add('q-open'); }, true); }
+  function run(){
+    Array.prototype.forEach.call(document.querySelectorAll('main figure'), function(fig){
+      var main = fig.querySelector(':scope > .panel:not(.orig):not(.view)') || fig;
+      var boxes = main.querySelectorAll('g.qbox'); if(boxes.length < 3 || fig.querySelector('.quizsw')) return;
+      var bar = fig.querySelector(':scope > .figbar'); if(!bar){ bar = document.createElement('div'); bar.className = 'figbar'; fig.appendChild(bar); }
+      Array.prototype.forEach.call(boxes, function(g){ reveal(g, fig); });
+      button(bar, function(){ fig.classList.add('quiz'); }, function(){ fig.classList.remove('quiz'); Array.prototype.forEach.call(boxes, function(g){ g.classList.remove('q-open'); }); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('main table.sumtab, main table.bitab, main table.dt'), function(tb){
+      var body = tb.tBodies[0]; if(!body || body.rows.length < 2 || tb.dataset.quiz) return; tb.dataset.quiz = '1';
+      var cells = [];
+      Array.prototype.forEach.call(body.rows, function(r){ Array.prototype.forEach.call(r.cells, function(td, i){ if(i > 0 && td.tagName === 'TD'){ td.classList.add('q'); cells.push(td); reveal(td, tb); } }); });
+      if(!cells.length) return;
+      var wrap = tb.closest('.tablewrap') || tb, fig = tb.closest('figure'), bar = fig ? fig.querySelector(':scope > .figbar') : null;
+      if(!bar){ bar = wrap.nextElementSibling; if(!bar || !bar.classList.contains('tbbar')){ bar = document.createElement('div'); bar.className = 'figbar tbbar'; var host = document.createElement('div'); host.className = 'tbhost'; wrap.parentNode.insertBefore(host, wrap); host.appendChild(wrap); host.appendChild(bar); } }
+      button(bar, function(){ tb.classList.add('quiz'); }, function(){ tb.classList.remove('quiz'); cells.forEach(function(td){ td.classList.remove('q-open'); }); });
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(run, 20); }); else setTimeout(run, 20);
+})();
+
+/* 1.15 · פס כלים צף: הפס יושב על התחתית של הגרף עצמו (החלון הגלוי: שרטוט, השקף המקורי או תצוגה אחרת), שקוף עד שעומדים על הגרף, כדי לא לתפוס שטח */
+(function(){
+  function visiblePanel(fig){
+    var ps = fig.querySelectorAll(':scope > .panel'), v = null;
+    Array.prototype.forEach.call(ps, function(p){ if(!v && p.offsetParent !== null && p.offsetHeight) v = p; });
+    return v || fig.querySelector(':scope > .gmwrap, :scope > svg, :scope > img, :scope > .tablewrap, :scope > p > img');
+  }
+  function place(fig, bar){
+    var g = visiblePanel(fig); if(!g){ bar.style.top = ''; return; }
+    var r = g.getBoundingClientRect(), f = fig.getBoundingClientRect();
+    bar.style.top = Math.max(0, r.bottom - f.top - bar.offsetHeight - 8) + 'px';
+  }
+  /* במסך מגע אין ריחוף: הפס מתקפל לכפתור קטן "⋯ כלים" שפותח אותו */
+  function more(bar){
+    if(bar.querySelector('.barmore')) return;
+    var m = document.createElement('button'); m.type = 'button'; m.className = 'barmore'; m.textContent = '⋯ כלים'; m.setAttribute('aria-expanded', 'false');
+    m.addEventListener('click', function(e){ e.stopPropagation(); var o = bar.classList.toggle('open'); m.setAttribute('aria-expanded', o); m.textContent = o ? '✕' : '⋯ כלים'; });
+    bar.insertBefore(m, bar.firstChild);
+  }
+  function run(){
+    Array.prototype.forEach.call(document.querySelectorAll('main .tbhost > .tbbar'), more);
+    Array.prototype.forEach.call(document.querySelectorAll('main figure'), function(fig){
+      var bar = fig.querySelector(':scope > .figbar'); if(!bar || fig.closest('.figov')) return;
+      fig.classList.add('floatbar'); more(bar);
+      var go = function(){ requestAnimationFrame(function(){ place(fig, bar); }); };
+      go();
+      if(window.ResizeObserver){ var ro = new ResizeObserver(go); ro.observe(fig); Array.prototype.forEach.call(fig.querySelectorAll(':scope > .panel'), function(p){ ro.observe(p); }); }
+      fig.addEventListener('click', go); window.addEventListener('resize', go);
+      var d = fig.closest('details'); if(d) d.addEventListener('toggle', go);
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(run, 60); }); else setTimeout(run, 60);
 })();
 
 </script>

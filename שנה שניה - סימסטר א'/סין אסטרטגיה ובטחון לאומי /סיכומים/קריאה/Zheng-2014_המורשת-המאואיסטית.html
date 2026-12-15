@@ -245,8 +245,11 @@ details.expand .in{padding:0 16px 14px}
 .flash .en{font-size:12.5px;color:var(--muted);margin-bottom:8px}
 .flash .def{margin:0;font-size:14px}
 .flash .hint{display:none;font-size:12.5px;color:var(--accent);font-weight:500}
+.flash ul.sub{margin:8px 0 0;padding-inline-start:18px;font-size:14px}
+.flash ul.sub li{margin:3px 0}
+.flash ul.sub .en{display:inline;font-size:12px;margin:0}
 .quiz .flash{cursor:pointer}
-.quiz .flash:not(.shown) .def{display:none}
+.quiz .flash:not(.shown) .def,.quiz .flash:not(.shown) ul.sub{display:none}
 .quiz .flash:not(.shown) .hint{display:block}
 
 /* ---------- 13. תרשימים ---------- */
@@ -932,6 +935,84 @@ table.bitab th{min-width:7em;max-width:14em}
 table.bitab th,table.bitab td{padding-inline:10px}
 table.bitab td:not(:first-child){text-align:end;font-variant-numeric:tabular-nums}
 
+/* 1.15 · טבלאות: כותרת ועמודה ראשונה קבועות, מספרים מיושרים, מיון, פס גודל */
+.tablewrap:has(> table.sumtab),.tablewrap:has(> table.bitab){max-height:80vh;overflow:auto;overscroll-behavior:contain}
+table.sumtab thead th,table.bitab thead th{position:sticky;top:0;z-index:2;background:var(--surface)}
+table.sumtab.dt thead th{background:var(--c-violet-soft)}
+table.sumtab tbody th,table.bitab tbody td:first-child{position:sticky;inset-inline-start:0;z-index:1;background:var(--surface)}
+table.sumtab thead th:first-child,table.bitab thead th:first-child{inset-inline-start:0;z-index:3}
+td.num{font-variant-numeric:tabular-nums;text-align:end;white-space:nowrap}
+td.hasmag{position:relative}
+td .mag{position:absolute;inset-inline-end:6px;bottom:3px;height:3px;max-width:calc(100% - 12px);border-radius:2px;background:var(--c-blue);opacity:.45}
+th.sortable{cursor:pointer;user-select:none}
+th.sortable::after{content:"↕";margin-inline-start:4px;font-size:.8em;opacity:.3}
+th[aria-sort=ascending]::after{content:"↑";opacity:.9}
+th[aria-sort=descending]::after{content:"↓";opacity:.9}
+.tbreset{border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:2px 12px;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer}
+.tbbar{border-top:0;margin-top:4px;padding-top:0}
+.tbbar:not(:has(button:not([hidden]))){display:none}
+@media print{.mag,.tbreset{display:none!important} th.sortable::after{content:none}}
+/* 1.15 · "מה רואים כאן": משפט אחד מעל הגרף, המסר לפני הפרטים */
+.fig > .gist{margin:0 0 10px;padding:6px 12px;border-inline-start:3px solid var(--accent);background:var(--accent-soft);border-radius:8px;font-size:14px;line-height:1.55}
+.fig > .gist b{color:var(--accent)}
+
+/* 1.15 · החלפת תצוגה (panel.view) */
+.fig > .panel.view{display:none}
+.js .fig.altview > .panel:not(.orig):not(.view){display:none}
+.js .fig.altview > .panel.view{display:block}
+.js .fig.flip.showorig > .panel.view{display:none}
+.fig.showorig .viewsw{visibility:hidden}
+@media print{.fig > .panel.view{display:none!important}}
+
+/* 1.15 · שלב אחר שלב, וקישור שרטוט↔טקסט */
+.fig ol.steps{display:none}
+.fig [data-step]{transition:opacity .25s}
+.fig.stepping [data-step].st-off{opacity:.1}
+.fig.stepping [data-step].st-now{filter:drop-shadow(0 0 3px var(--accent))}
+.stepctl[hidden]{display:none}
+.stepctl{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.stepctl button{border:1px solid var(--rule);background:var(--surface);border-radius:99px;width:28px;height:24px;cursor:pointer;font:inherit;color:var(--ink)}
+.stepnote{margin:8px 0 0;padding:6px 12px;border-radius:8px;background:var(--accent-soft);font-size:14px}
+g.dlink{cursor:pointer}
+g.dlink:hover,g.dlink:focus-visible,g.dl-on{filter:drop-shadow(0 0 2px var(--accent)) drop-shadow(0 0 7px var(--accent))}
+g.dlink:focus{outline:none}
+.dl-flash{animation:dlflash 1.6s ease-out}
+@keyframes dlflash{0%{background:var(--accent-soft)}100%{background:transparent}}
+[data-box]{cursor:help;border-radius:6px;transition:background .15s}
+[data-box]:hover{background:var(--accent-soft)}
+@media print{.stepctl,.stepnote,.stepsw{display:none!important}.fig [data-step]{opacity:1!important}}
+
+/* 1.15 · בחן אותי */
+.fig.quiz g.qbox:not(.q-open) text{opacity:0}
+.fig.quiz g.qbox:not(.q-open){cursor:pointer}
+.fig.quiz g.qbox:not(.q-open) > rect:first-child{stroke:var(--accent)!important;stroke-width:1.6px!important;stroke-dasharray:5 4}
+.fig.quiz g.qbox.q-open text{animation:qin .25s ease-out}
+@keyframes qin{from{opacity:0}to{opacity:1}}
+table.quiz td.q:not(.q-open){color:transparent;cursor:pointer;background:repeating-linear-gradient(135deg,var(--accent-soft) 0 6px,transparent 6px 12px)}
+table.quiz td.q:not(.q-open) *{visibility:hidden}
+.quizsw.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+@media print{.quizsw{display:none!important}.fig.quiz g.qbox text{opacity:1!important}table.quiz td.q{color:inherit!important;background:none!important}table.quiz td.q *{visibility:visible!important}}
+
+/* 1.15 · פס כלים צף על הגרף, שקוף עד שעומדים עליו */
+.fig.floatbar > .figbar,.tbhost > .tbbar{position:absolute;inset-inline-start:8px;max-width:calc(100% - 16px);width:max-content;margin:0;padding:4px;border:0;border-radius:99px;
+  background:color-mix(in srgb,var(--surface) 78%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);
+  box-shadow:0 1px 2px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.10);opacity:0;transition:opacity .18s;z-index:3}
+.fig.floatbar > .figbar .figzoom{margin-inline-start:0}
+.fig.floatbar:hover > .figbar,.fig.floatbar:focus-within > .figbar,.fig.floatbar.stepping > .figbar,.fig.floatbar.quiz > .figbar,
+.tbhost:hover > .tbbar,.tbhost:focus-within > .tbbar,.tbhost:has(table.quiz) > .tbbar,.tbhost:has(table.sorted) > .tbbar{opacity:1}
+.tbhost{position:relative}
+.tbhost > .tbbar{bottom:8px}
+.barmore{display:none}
+@media (hover:none){
+  .fig.floatbar > .figbar,.tbhost > .tbbar{opacity:1}
+  .barmore{display:inline-block;border:0;background:none;font:inherit;font-size:12px;font-weight:700;color:var(--ink);padding:2px 10px;border-radius:99px;cursor:pointer}
+  .figbar:not(.open) > :not(.barmore){display:none!important}
+  .fig.stepping > .figbar > .barmore,.fig.quiz > .figbar > .barmore{display:none}
+  .fig.stepping > .figbar > :not(.barmore),.fig.quiz > .figbar > :not(.barmore){display:revert!important}
+  .fig.floatbar > .figbar .stepctl[hidden]{display:none!important}
+}
+@media print{.fig.floatbar > .figbar,.tbhost > .tbbar{display:none!important}}
+
 </style>
 <script>
 document.documentElement.classList.add('js');
@@ -1003,12 +1084,12 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
     <p><span class="lbl">הטענה המרכזית</span>הרפורמה שאחרי מאו מוגבלת מאוד בידי המורשת שלו: הכלכלה השתנתה באופן דרמטי, והמבנה הפוליטי נשאר כפי שהיה. והקומוניזם המאואיסטי הגיע לקיצו בעיקר בגלל הטבע ההרסני של עצמו, ולא בגלל הרפורמה. <span class="ref">עמ' <bdi dir="ltr">1–2</bdi></span></p>
   </div>
   <div class="card"><h3>הרעיונות המרכזיים</h3><ol class="ideas">
-    <li>המערכת הפוליטית של מאו היא תוצר של חיפוש ארוך אחרי מדינה מודרנית וחזקה, מסוף שושלת צ'ינג. את הרעיון לבנות מדינה דרך ארגון מפלגתי אימץ כבר סון יאט-סן, מהמודל הרוסי. <span class="ref">עמ' <bdi dir="ltr">2–3</bdi></span></li>
-    <li>המפלגה שולטת בממשלה דרך כמה מנגנונים שקיימים עד היום: מערכת הנומנקלטורה, קבוצות ההובלה המרכזיות, השי-טונג, קבוצות המפלגה, והקשר ההדוק עם הצבא. <span class="ref">עמ' <bdi dir="ltr">4–8</bdi></span></li>
-    <li>בניגוד לקיסרות ולמשטר הלאומני, המפלגה הקומוניסטית הצליחה לחדור לכל פינה בחברה, בין השאר דרך רישום משקי הבית ויחידת העבודה. <span class="ref">עמ' 9</span></li>
-    <li>בכלכלה המתוכננת לא היו כוחות שוק ולא תמריצים חומריים, ולכן המנוע של הפיתוח היה קמפיינים פוליטיים. הקפיצה הגדולה קדימה קרסה והביאה לרעב. <span class="ref">עמ' <bdi dir="ltr">10–11</bdi></span> <span class="ref">עמ' 14</span></li>
-    <li>פוליטיקת האליטה של מאו התאפיינה בטיהורים חוזרים, ובמאבקי ירושה שבהם מאו תמרן בין רדיקלים לפרגמטיסטים. <span class="ref">עמ' <bdi dir="ltr">12–14</bdi></span></li>
-    <li>למורשת יש גם צד שהכותב מכנה חיובי: מי ששרד את הקמפיינים, כמו דנג שיאו-פינג, הסיק שיציבות היא תנאי לפיתוח. הפחד מכאוס חברתי מניע את רוב המדיניות שאחרי מאו. <span class="ref">עמ' 15</span></li>
+    <li>המערכת הפוליטית של מאו היא תוצר של חיפוש ארוך אחרי מדינה מודרנית וחזקה, מסוף שושלת צ'ינג. את הרעיון לבנות מדינה דרך ארגון מפלגתי אימץ כבר סון יאט-סן, מהמודל הרוסי. <span class="basis"><b>נשען על:</b> סקירה היסטורית שנשענת על מחקרים שבהערות, וציטוט של סון יאט-סן</span> <span class="ref">עמ' <bdi dir="ltr">2–3</bdi></span></li>
+    <li>המפלגה שולטת בממשלה דרך כמה מנגנונים שקיימים עד היום: מערכת הנומנקלטורה, קבוצות ההובלה המרכזיות, השי-טונג, קבוצות המפלגה, והקשר ההדוק עם הצבא. <span class="basis"><b>נשען על:</b> תיאור מוסדי של כל מנגנון, עם דוגמאות (המינויים שבסמכות הפוליטבירו, רשימת מערכות השי-טונג) ומחקרים שבהערות</span> <span class="ref">עמ' <bdi dir="ltr">4–8</bdi></span></li>
+    <li>בניגוד לקיסרות ולמשטר הלאומני, המפלגה הקומוניסטית הצליחה לחדור לכל פינה בחברה, בין השאר דרך רישום משקי הבית ויחידת העבודה. <span class="basis"><b>נשען על:</b> השוואה לשלטון הקיסרי ולמשטר הלאומני, ותיאור של מנגנוני השליטה; מחקרים שבהערות</span> <span class="ref">עמ' 9</span></li>
+    <li>בכלכלה המתוכננת לא היו כוחות שוק ולא תמריצים חומריים, ולכן המנוע של הפיתוח היה קמפיינים פוליטיים. הקפיצה הגדולה קדימה קרסה והביאה לרעב. <span class="basis"><b>נשען על:</b> נתוני הצמיחה והגירעון בשנות הקפיצה הגדולה, ותיאור מהלכה</span> <span class="ref">עמ' <bdi dir="ltr">10–11</bdi></span> <span class="ref">עמ' 14</span></li>
+    <li>פוליטיקת האליטה של מאו התאפיינה בטיהורים חוזרים, ובמאבקי ירושה שבהם מאו תמרן בין רדיקלים לפרגמטיסטים. <span class="basis"><b>נשען על:</b> סקירה של מאבקי הירושה: גאו גאנג, ליו שאו-צ'י, לין ביאו, ואחריהם ואנג חונג-ון וחואה גואו-פנג</span> <span class="ref">עמ' <bdi dir="ltr">12–14</bdi></span></li>
+    <li>למורשת יש גם צד שהכותב מכנה חיובי: מי ששרד את הקמפיינים, כמו דנג שיאו-פינג, הסיק שיציבות היא תנאי לפיתוח. הפחד מכאוס חברתי מניע את רוב המדיניות שאחרי מאו. <span class="basis"><b>נשען על:</b> טיעון של הכותב, עם דנג שיאו-פינג כדוגמה; הטקסט לא מביא נתונים לטענה</span> <span class="ref">עמ' 15</span></li>
   </ol></div>
   <div class="card">
     <div class="deck-head"><h3>מושגים מהטקסט</h3><button class="switch" id="quizBtn" type="button" aria-pressed="false"><span class="track"></span>מצב שינון</button></div>
@@ -1072,6 +1153,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
   <h2>תוכן הטקסט</h2>
   <figure class="fig">
     <figcaption>מהלך הפרק · לחצו על שלב כדי לעבור אליו</figcaption>
+    <p class="gist"><b>מה רואים כאן:</b> לפי הפתיחה, הפרק מזהה את המאפיינים המוסדיים ואת כיווני המדיניות של תקופת מאו: מתחקה אחרי מקורות המערכת, מראה איך שלטון מאו שינה את המדינה, ולבסוף דן באופן שבו המערכת הובילה לרפורמה שאחריו. <span class="ref">עמ' <bdi dir="ltr">1–2</bdi></span></p>
     <ol class="flow">
       <li><a href="#t1" data-topic="t1"><b>הטענה</b>הרפורמה מוגבלת בידי המורשת של מאו <span class="ref">עמ' <bdi dir="ltr">1–2</bdi></span></a></li>
       <li><a href="#t2" data-topic="t2"><b>המקורות</b>מהתבוסות של צ'ינג ועד הניצחון של 1949 <span class="ref">עמ' <bdi dir="ltr">2–4</bdi></span></a></li>
@@ -1087,7 +1169,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
     <summary><span class="n">1</span><span class="head"><h3>הטענה: הרפורמה צמחה מתוך תקופת מאו</h3><span class="tgist">ההיסטוריה העכשווית מתחילה ב-1978, אבל השורשים שלה בעשורים שלפני.</span></span>
       <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
     <div class="body">
-      <p>לפי הכותב, ההיסטוריה העכשווית של סין התחילה כשדנג שיאו-פינג יזם ב-1978 את מדיניות הרפורמה והדלת הפתוחה, אבל היוזמות האלה צמחו מתקופת מאו. אחרי הקמת הרפובליקה העממית ב-1949 פתח מאו באחד הניסויים הגדולים בהיסטוריה האנושית: שינוי מוחלט של הפוליטיקה, הכלכלה והחברה. בעשורים הראשונים המפלגה והמדינה שלה חוללו שינויים חברתיים מרחיקי לכת, אבל מודל הפיתוח התגלה כלא בר-קיימא, כי המחיר האנושי שלו היה גבוה מאוד. בסוף שנות השבעים כל הסימנים הצביעו על קריסה, והרפורמות נעשו הכרחיות. <span class="ref">עמ' 1</span></p>
+      <p>לפי הכותב, ההיסטוריה העכשווית של סין התחילה כשדנג שיאו-פינג (<bdi lang="en">Deng Xiaoping</bdi>) יזם ב-1978 את מדיניות הרפורמה והדלת הפתוחה, אבל היוזמות האלה צמחו מתקופת מאו. אחרי הקמת הרפובליקה העממית ב-1949 פתח מאו באחד הניסויים הגדולים בהיסטוריה האנושית: שינוי מוחלט של הפוליטיקה, הכלכלה והחברה. בעשורים הראשונים המפלגה והמדינה שלה (<bdi lang="en">Party-state</bdi>) חוללו שינויים חברתיים מרחיקי לכת, אבל מודל הפיתוח התגלה כלא בר-קיימא, כי המחיר האנושי שלו היה גבוה מאוד. בסוף שנות השבעים כל הסימנים הצביעו על קריסה, והרפורמות נעשו הכרחיות. <span class="ref">עמ' 1</span></p>
       <p>הכלכלה השתנתה באופן דרמטי אחרי מאו, והמבנה הפוליטי נשאר שלם. המערכת היא תוצר של המהפכה של המאה העשרים, הלאומנית והקומוניסטית, אבל היא קשורה גם להיסטוריה הקיסרית העמוקה של סין. מאפיינים רבים של מוסדות ומדיניות מתקופת מאו הופיעו שוב אחריו. <span class="ref">עמ' 1</span></p>
       <button class="learned" type="button" data-topic="t1" aria-pressed="false">✓ סימנתי כנלמד</button>
     </div>
@@ -1098,11 +1180,11 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
       <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
     <div class="body">
       <p>ההיסטוריה המודרנית של סין התחילה עם בוא מעצמות המערב. סין הובסה שוב ושוב: בידי הבריטים בשתי מלחמות האופיום, בידי בריתות של מעצמות המערב, ובידי יפן השכנה שעברה מודרניזציה. התבוסות הביאו את האליטות לחשוב על בנייה מחדש של המדינה. הלאומיות, רעיון שיובא מיפן ומהמערב, מילאה תפקיד מכריע. <span class="ref">עמ' 2</span></p>
-      <p>בשנותיה האחרונות ניסתה חצר צ'ינג לקדם מונרכיה חוקתית, בדומה למודל היפני. אבל בעיני הלאומנים המהפכנים זה לא הספיק: סין צריכה להיות מדינה חזקה, וגם מדינה של האתניות הסינית ולא המנצ'ורית שעליה נבנתה צ'ינג. סון יאט-סן וחסידיו הובילו למהפכת 1911 ולהקמת הרפובליקה של סין ב-1912. <span class="ref">עמ' 2</span></p>
-      <p>המהפכה עצמה הייתה תוצר של ביזור הכוח, ובניית מדינה, שדורשת כוח מרכזי, נעשתה קשה מאוד. פקידי הפרובינציות חיזקו את האוטונומיה שלהם. יו'אן שה-קאי, איש הצבא החזק ביותר, ניסה להחזיר את השליטה למרכז ולחדש את המונרכיה, ונכשל. בתחילת שנות העשרים התפרקה המדינה הרפובליקנית, והגיעו כאוס ושלטון של מצביאים. <span class="ref">עמ' <bdi dir="ltr">2–3</bdi></span></p>
-      <p>סון יאט-סן האמין בתחילה בממשל רפובליקני רב-מפלגתי בנוסח המערב. אחרי שהסדר הזה נכשל, הוא הסיק שבלי מוסדות פוליטיים חזקים שום משטר דמוקרטי לא יהיה יציב, ופנה אל <a class="term" href="#c-party-building" data-def="c-party-building">בניית מדינה דרך ארגון מפלגתי</a>. לדבריו, הרוסים הציבו את המפלגה מעל המדינה, והמודל הזה מתאים לסין יותר מהמודל הליברלי. הוא חילק את ההתפתחות הפוליטית לשלושה שלבים: ממשל צבאי, ממשל סמכותני, וממשל חוקתי. <span class="ref">עמ' 3</span></p>
-      <p>המפלגה הלאומנית נעשתה מאורגנת וריכוזית. היורש של סון, צ'יאנג קאי-שק, המשיך באותו כיוון, ואחרי המסע צפונה (<bdi dir="ltr">1926–28</bdi>) סין רוכזה מחדש. אבל המשטר הלאומני שם את הדגש על שליטה בערים, והאליטות המקומיות שעליהן נשען לא שינו את חיי האיכרים. <span class="ref">עמ' 4</span></p>
-      <p>חשוב מזה, לפי הכותב: הממשלה הלאומנית לא גיבשה רעיון מדינה בר-קיימא. המפלגה הקומוניסטית, לעומתה, אימצה את רעיון ריבונות העם וגייסה בעזרתו עירוניים ואינטלקטואלים, ושלחה את אנשיה לכפרים כדי להעביר את הרעיונות שלה לאיכרים. עליית הלאומיות של האיכרים במלחמה נגד יפן (<bdi dir="ltr">1937–45</bdi>) הביאה לנפילת הלאומנים ולניצחון הקומוניסטים ב-1949. <span class="ref">עמ' 4</span></p>
+      <p>בשנותיה האחרונות ניסתה חצר צ'ינג לקדם מונרכיה חוקתית, בדומה למודל היפני. אבל בעיני הלאומנים המהפכנים זה לא הספיק: סין צריכה להיות מדינה חזקה, וגם מדינה של האתניות הסינית ולא המנצ'ורית שעליה נבנתה צ'ינג. סון יאט-סן (<bdi lang="en">Sun Yat-sen</bdi>) וחסידיו הובילו למהפכת 1911 ולהקמת הרפובליקה של סין ב-1912. <span class="ref">עמ' 2</span></p>
+      <p>המהפכה עצמה הייתה תוצר של ביזור הכוח, ובניית מדינה, שדורשת כוח מרכזי, נעשתה קשה מאוד. פקידי הפרובינציות חיזקו את האוטונומיה שלהם. יו'אן שה-קאי (<bdi lang="en">Yuan Shikai</bdi>), איש הצבא החזק ביותר, ניסה להחזיר את השליטה למרכז ולחדש את המונרכיה, ונכשל. בתחילת שנות העשרים התפרקה המדינה הרפובליקנית, והגיעו כאוס ושלטון של מצביאים. <span class="ref">עמ' <bdi dir="ltr">2–3</bdi></span></p>
+      <p>סון יאט-סן האמין בתחילה בממשל רפובליקני רב-מפלגתי בנוסח המערב. אחרי שהסדר הזה נכשל, הוא הסיק שבלי מוסדות פוליטיים חזקים שום משטר דמוקרטי לא יהיה יציב, ופנה אל <a class="term" href="#c-party-building" data-def="c-party-building">בניית מדינה דרך ארגון מפלגתי</a> (<bdi lang="en" class="long">state-building through party organization</bdi>). לדבריו, הרוסים הציבו את המפלגה מעל המדינה, והמודל הזה מתאים לסין יותר מהמודל הליברלי. הוא חילק את ההתפתחות הפוליטית לשלושה שלבים: ממשל צבאי, ממשל סמכותני, וממשל חוקתי. <span class="ref">עמ' 3</span></p>
+      <p>המפלגה הלאומנית נעשתה מאורגנת וריכוזית. היורש של סון, צ'יאנג קאי-שק (<bdi lang="en">Chiang Kai-shek</bdi>), המשיך באותו כיוון, ואחרי המסע צפונה (<bdi dir="ltr">1926–28</bdi>) סין רוכזה מחדש. אבל המשטר הלאומני שם את הדגש על שליטה בערים, והאליטות המקומיות שעליהן נשען לא שינו את חיי האיכרים. <span class="ref">עמ' 4</span></p>
+      <p>חשוב מזה, לפי הכותב: הממשלה הלאומנית לא גיבשה רעיון מדינה (<bdi lang="en">state idea</bdi>) בר-קיימא. המפלגה הקומוניסטית, לעומתה, אימצה את רעיון ריבונות העם וגייסה בעזרתו עירוניים ואינטלקטואלים, ושלחה את אנשיה לכפרים כדי להעביר את הרעיונות שלה לאיכרים. עליית הלאומיות של האיכרים במלחמה נגד יפן (<bdi dir="ltr">1937–45</bdi>) הביאה לנפילת הלאומנים ולניצחון הקומוניסטים ב-1949. <span class="ref">עמ' 4</span></p>
       <button class="learned" type="button" data-topic="t2" aria-pressed="false">✓ סימנתי כנלמד</button>
     </div>
   </details>
@@ -1114,24 +1196,25 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
       <p>המפלגה הקימה במהירות מערכת פוליטית ריכוזית מאוד, עם דגש על שליטה ארגונית ואידיאולוגית. הכותב מונה את המאפיינים המוסדיים שלה. <span class="ref">עמ' 4</span></p>
       <figure class="fig">
         <figcaption>מנגנוני השליטה של המפלגה, לפי סדר הכותרות בפרק <span class="redrawn">שורטט מחדש מתוך עמ' <bdi dir="ltr">4–8</bdi></span></figcaption>
+        <p class="gist"><b>מה רואים כאן:</b> המאפיינים המוסדיים הייחודיים שלפי הכותב יש למערכת המדינה החדשה עד היום, כל אחד תחת כותרת משלו בפרק. <span class="ref">עמ' <bdi dir="ltr">4–8</bdi></span></p>
         <div class="arenas">
-          <div class="arena"><h4>המנגנונים</h4><ol><li>מערכת הנומנקלטורה: המפלגה בוחרת את כל הפקידים</li><li>קבוצות ההובלה המרכזיות: עקרונות מנחים למדיניות</li><li>שי-טונג: פיקוח לפי תחומים, בכל הרמות</li><li>קבוצות המפלגה: ניהול בפועל של כל גוף ממשלתי</li><li>המפלגה והצבא: יחסים סימביוטיים</li></ol></div>
+          <div class="arena"><h4>המנגנונים</h4><ol><li><bdi lang="en" class="l-src" data-tr="מערכת הנומנקלטורה">The nomenklatura system</bdi><span class="l-he">מערכת הנומנקלטורה</span>: המפלגה בוחרת את כל הפקידים</li><li><bdi lang="en" class="l-src long" data-tr="קבוצות ההובלה המרכזיות">Central leading small groups (CLSGs)</bdi><span class="l-he">קבוצות ההובלה המרכזיות</span>: עקרונות מנחים למדיניות</li><li><bdi lang="en" class="l-src" data-tr="שי-טונג">Xitong</bdi><span class="l-he">שי-טונג</span>: פיקוח לפי תחומים, בכל הרמות</li><li><bdi lang="en" class="l-src" data-tr="קבוצות המפלגה">Dangzu</bdi><span class="l-he">קבוצות המפלגה</span>: ניהול בפועל של כל גוף ממשלתי</li><li><bdi lang="en" class="l-src long" data-tr="המפלגה והצבא">The party and the military</bdi><span class="l-he">המפלגה והצבא</span>: יחסים סימביוטיים</li></ol></div>
         </div>
       </figure>
       <h4>מערכת הנומנקלטורה</h4>
-      <p>ב<a class="term" href="#c-nomenklatura" data-def="c-nomenklatura">מערכת הנומנקלטורה</a> כמעט כל פקידי הממשלה, וכל הבכירים, הם חברי מפלגה. בכל גוף ממשלתי חברי המפלגה מאורגנים תחת ועדת מפלגה, שכפופה לוועדת המפלגה ברמה שמעליה. כך ההיררכיה של גופי הממשלה מכוסה בהיררכיה מקבילה של ועדות מפלגה, שמאפשרת להנהגה להוביל את עבודת הממשלה מבפנים. <span class="ref">עמ' 5</span></p>
+      <p>ב<a class="term" href="#c-nomenklatura" data-def="c-nomenklatura">מערכת הנומנקלטורה</a> (<bdi lang="en">nomenklatura system</bdi>) כמעט כל פקידי הממשלה, וכל הבכירים, הם חברי מפלגה. בכל גוף ממשלתי חברי המפלגה מאורגנים תחת ועדת מפלגה, שכפופה לוועדת המפלגה ברמה שמעליה. כך ההיררכיה של גופי הממשלה מכוסה בהיררכיה מקבילה של ועדות מפלגה, שמאפשרת להנהגה להוביל את עבודת הממשלה מבפנים. <span class="ref">עמ' 5</span></p>
       <p>מאמצע שנות החמישים ועד 1984, כל רמה במפלגה הייתה אחראית למינויים שתי רמות מתחתיה. למשל, כל התפקידים מעל רמת סגן שר נמצאים בסמכות הפוליטבירו: הוא בוחר את המועמדים, ומעביר אותם לאישור הקונגרס הלאומי העממי. ניהול הקאדרים הוא גם האמצעי היעיל ביותר נגד מקומיות: ההנהגה מחליפה מזכירי מפלגה ומושלים בין פרובינציות ומגבילה כהונות, כדי שלא יפתחו אינטרסים מקומיים. <span class="ref">עמ' 5</span></p>
       <h4>קבוצות ההובלה המרכזיות</h4>
-      <p>יש שני סוגים של קבוצות הובלה קטנות: של המרכז ושל מועצת המדינה. אלה של מועצת המדינה מתאמות את ביצוע המדיניות בממשלה. <a class="term" href="#c-clsg" data-def="c-clsg">קבוצות ההובלה המרכזיות</a> יוזמות ומנהלות מדיניות עבור הפוליטבירו, וכך מאפשרות למפלגה לשלוט בממשלה. ההמלצות שלהן משקפות הסכמה של הבכירים בגופים הנוגעים בדבר, ולעיתים הגוף שקובע מדיניות מאמץ אותן במלואן. <span class="ref">עמ' 5</span></p>
+      <p>יש שני סוגים של קבוצות הובלה קטנות: של המרכז ושל מועצת המדינה. אלה של מועצת המדינה מתאמות את ביצוע המדיניות בממשלה. <a class="term" href="#c-clsg" data-def="c-clsg">קבוצות ההובלה המרכזיות</a> (<bdi lang="en" class="long">Central Leading Small Groups</bdi>) יוזמות ומנהלות מדיניות עבור הפוליטבירו, וכך מאפשרות למפלגה לשלוט בממשלה. ההמלצות שלהן משקפות הסכמה של הבכירים בגופים הנוגעים בדבר, ולעיתים הגוף שקובע מדיניות מאמץ אותן במלואן. <span class="ref">עמ' 5</span></p>
       <p>הקבוצות עוסקות בתחומים כמו ענייני חוץ, כספים וכלכלה, עבודה כפרית, בניין המפלגה, תעמולה ואידיאולוגיה. אין להן סגל קבוע, והן נשענות על המשרד שלהן. הדרך שבה הן פועלות נותנת למנהיג שעומד בראש הקבוצה מרחב להשפיע על ההמלצות. <span class="ref">עמ' <bdi dir="ltr">5–6</bdi></span></p>
       <h4>שי-טונג</h4>
-      <p>ה<a class="term" href="#c-xitong" data-def="c-xitong">שי-טונג</a> ממלא תפקיד דומה, אבל פועל גם ברמות המקומיות. כל שי-טונג מפקח בדרך כלל על כמה משרדים וסוכנויות קשורים, ובראשו עומד ברמה המרכזית חבר בוועדה המתמדת של הפוליטבירו. הכותב מונה את המערכות העיקריות (שבע, לפי ספירת הרשימה): הצבא; הפוליטיקה והמשפט; המנהל; התעמולה; החזית המאוחדת; ארגוני ההמונים; והארגון וכוח האדם. <span class="ref">עמ' <bdi dir="ltr">6–7</bdi></span></p>
+      <p>ה<a class="term" href="#c-xitong" data-def="c-xitong">שי-טונג</a> (<bdi lang="en">xitong</bdi>) ממלא תפקיד דומה, אבל פועל גם ברמות המקומיות. כל שי-טונג מפקח בדרך כלל על כמה משרדים וסוכנויות קשורים, ובראשו עומד ברמה המרכזית חבר בוועדה המתמדת של הפוליטבירו. הכותב מונה את המערכות העיקריות (שבע, לפי ספירת הרשימה): הצבא; הפוליטיקה והמשפט; המנהל; התעמולה; החזית המאוחדת; ארגוני ההמונים; והארגון וכוח האדם. <span class="ref">עמ' <bdi dir="ltr">6–7</bdi></span></p>
       <p>מערכת התעמולה, למשל, מכסה את משרדי החינוך והתרבות, את מנהלי הרדיו, הקולנוע, הטלוויזיה והעיתונות, את האקדמיה הסינית למדעי החברה, את סוכנות הידיעות שינחואה, את יומון העם ואת כתב העת צ'יו-שה. <span class="ref">עמ' 7</span></p>
       <h4>קבוצות המפלגה</h4>
-      <p>לפי הכותב, העובדה שסין היא מערכת של מפלגה אחת אינה אומרת שאין סכסוכים בין המפלגה לממשלה. הם מתעוררים לעיתים קרובות כשהמפלגה מחליטה והממשלה מבצעת. <a class="term" href="#c-dangzu" data-def="c-dangzu">קבוצת המפלגה</a> נועדה לפתור זאת. צריך להבחין בינה לבין ועדת המפלגה. ועדת המפלגה קיימת בכל המדינות הקומוניסטיות, נבחרת לפחות עקרונית בידי חברי המפלגה בגוף, ועוסקת בענייני מפלגה: משמעת, גיוס חברים, לימוד פוליטי ודמי חבר. <span class="ref">עמ' 7</span></p>
+      <p>לפי הכותב, העובדה שסין היא מערכת של מפלגה אחת אינה אומרת שאין סכסוכים בין המפלגה לממשלה. הם מתעוררים לעיתים קרובות כשהמפלגה מחליטה והממשלה מבצעת. <a class="term" href="#c-dangzu" data-def="c-dangzu">קבוצת המפלגה</a> (<bdi lang="en">dangzu</bdi>) נועדה לפתור זאת. צריך להבחין בינה לבין ועדת המפלגה. ועדת המפלגה קיימת בכל המדינות הקומוניסטיות, נבחרת לפחות עקרונית בידי חברי המפלגה בגוף, ועוסקת בענייני מפלגה: משמעת, גיוס חברים, לימוד פוליטי ודמי חבר. <span class="ref">עמ' 7</span></p>
       <p>קבוצת המפלגה ממונה בידי ועדת המפלגה שברמה מעליה, והיא שמנהלת בפועל את הגוף הממשלתי. למזכיר שלה יש המילה האחרונה בכל עניין חשוב. בלי אישור המפלגה שום פעילות חשובה לא מתקיימת בגוף, וכך המפלגה נטלה בפועל את הכוח המנהלי. <span class="ref">עמ' 8</span></p>
       <h4>המפלגה והצבא</h4>
-      <p>היחסים בין המפלגה לצבא מוגדרים מזמן כסימביוטיים: לשני המוסדות אידיאולוגיה משותפת, מבנה כוח אדם משותף ומעמד פוליטי כמעט שווה. צבא השחרור העממי אינו חלק מהממשלה. בזכות הניסיון המהפכני שלו, השליטה של מאו בצבא הייתה בלתי מעורערת. במהפכת התרבות הוא נשען על שר ההגנה לין ביאו נגד מנהיגים אזרחיים בכירים, וכשמאו מת ב-1976, תמיכת הצבא הייתה חיונית ליורשו חואה גואו-פנג כדי לעצור את כנופיית הארבעה. <span class="ref">עמ' 8</span></p>
+      <p>היחסים בין המפלגה לצבא מוגדרים מזמן כסימביוטיים: לשני המוסדות אידיאולוגיה משותפת, מבנה כוח אדם משותף ומעמד פוליטי כמעט שווה. צבא השחרור העממי (<bdi lang="en">People’s Liberation Army</bdi>) אינו חלק מהממשלה. בזכות הניסיון המהפכני שלו, השליטה של מאו בצבא הייתה בלתי מעורערת. במהפכת התרבות הוא נשען על שר ההגנה לין ביאו נגד מנהיגים אזרחיים בכירים, וכשמאו מת ב-1976, תמיכת הצבא הייתה חיונית ליורשו חואה גואו-פנג כדי לעצור את כנופיית הארבעה. <span class="ref">עמ' 8</span></p>
       <button class="learned" type="button" data-topic="t3" aria-pressed="false">✓ סימנתי כנלמד</button>
     </div>
   </details>
@@ -1142,8 +1225,8 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
     <div class="body">
       <p>בסין המסורתית הטווח של הקיסר היה מוגבל מאוד, וכמעט לא הגיע מעבר לרמת המחוז. בכל מחוז היה רק פקיד אחד של הביורוקרטיה הארצית, ולכן הקיסר נשען על אליטות ביניים, ובעיקר על מעמד בעלי התארים. גם המפלגה הלאומנית השאירה את מבנה הממשל הזה: המחוז נשאר הרמה הנמוכה ביותר, והשלטון לא חדר לחברה הכפרית. <span class="ref">עמ' 9</span></p>
       <p>המפלגה הקומוניסטית הצליחה לחדור לכל פינה בחברה. דרך "שיתוף הפעולה הרב-מפלגתי", החלק החשוב ביותר בחזית המאוחדת, היא שולטת במה שמכונה "המפלגות הדמוקרטיות". היא גם חילקה את החברה כולה לקבוצות תפקודיות ששולבו במשטר. לפי הכותב יש היום בסין 32 קבוצות כאלה. <span class="ref">עמ' 9</span></p>
-      <p>שני מוסדות שלטו באוכלוסייה: <a class="term" href="#c-hukou" data-def="c-hukou">רישום משקי הבית</a> ו<a class="term" href="#c-danwei" data-def="c-danwei">יחידת העבודה</a>. הרישום יצר היררכיה מרחבית של מקומות עירוניים. <span class="ref">עמ' 9</span></p>
-      <p>חברה מאורגנת מאוד, יחד עם כלכלה מתוכננת, אפשרה למפלגה-מדינה לגייס קבוצות חברתיות רבות ולבצע משימות של הנדסה חברתית: רפורמה בקרקעות, קולקטיביזציה והלאמה של עסקים ומסחר. אבל עם הזמן, לפי הכותב, המפלגה-מדינה התנוונה למשטר שאחוז באידיאולוגיה וכמעט חסר בסיס חברתי אמיתי מעבר למנגנון של עצמו. <span class="ref">עמ' 9</span></p>
+      <p>שני מוסדות שלטו באוכלוסייה: <a class="term" href="#c-hukou" data-def="c-hukou">רישום משקי הבית</a> (<bdi lang="en">hukou</bdi>) ו<a class="term" href="#c-danwei" data-def="c-danwei">יחידת העבודה</a> (<bdi lang="en">danwei</bdi>). הרישום יצר היררכיה מרחבית של מקומות עירוניים. <span class="ref">עמ' 9</span></p>
+      <p>חברה מאורגנת מאוד, יחד עם כלכלה מתוכננת, אפשרה למפלגה-מדינה (<bdi lang="en">Party-state</bdi>) לגייס קבוצות חברתיות רבות ולבצע משימות של הנדסה חברתית: רפורמה בקרקעות, קולקטיביזציה והלאמה של עסקים ומסחר. אבל עם הזמן, לפי הכותב, המפלגה-מדינה התנוונה למשטר שאחוז באידיאולוגיה וכמעט חסר בסיס חברתי אמיתי מעבר למנגנון של עצמו. <span class="ref">עמ' 9</span></p>
       <button class="learned" type="button" data-topic="t4" aria-pressed="false">✓ סימנתי כנלמד</button>
     </div>
   </details>
@@ -1152,20 +1235,20 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
     <summary><span class="n">5</span><span class="head"><h3>המערכת הכלכלית: מתכנון סובייטי לקמפיינים</h3><span class="tgist">בלי שוק ובלי תמריצים, הפיתוח נשען על גיוס פוליטי. התוצאה: הקפיצה הגדולה והרעב.</span></span>
       <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
     <div class="body">
-      <p>המפלגה בנתה <a class="term" href="#c-planned" data-def="c-planned">כלכלה מתוכננת</a> לפי המודל הסובייטי. הכותב מזהיר שלא להגזים בחידוש: פיתוח כלכלי בהובלת המדינה התחיל בסין כבר בסוף המאה התשע-עשרה, במערכת של פיקוח רשמי וניהול בידי סוחרים (<bdi lang="en">guandu shangban</bdi>), והממשלה הלאומנית המשיכה את המסורת. תחת מאו תפקיד המדינה נעשה מופרז. <span class="ref">עמ' 10</span></p>
+      <p>המפלגה בנתה <a class="term" href="#c-planned" data-def="c-planned">כלכלה מתוכננת</a> (<bdi lang="en">planned economy</bdi>) לפי המודל הסובייטי. הכותב מזהיר שלא להגזים בחידוש: פיתוח כלכלי בהובלת המדינה התחיל בסין כבר בסוף המאה התשע-עשרה, במערכת של פיקוח רשמי וניהול בידי סוחרים (<bdi lang="en">guandu shangban</bdi>), והממשלה הלאומנית המשיכה את המסורת. תחת מאו תפקיד המדינה נעשה מופרז. <span class="ref">עמ' 10</span></p>
       <p>בשונה מיפן ומ"ארבעת הדרקונים", שבהם השאלה היא מה תפקיד המדינה ומה תפקיד השוק, בסין השאלה הייתה מה תפקיד השלטון המרכזי ומה תפקיד השלטון המקומי, כי כל מנגנוני השוק בוטלו. מכאן מאפיין נוסף של הכלכלה המאואיסטית: קמפיינים פוליטיים ככוח המניע של הפיתוח. <span class="ref">עמ' 10</span></p>
       <p>המפלגה ירשה כלכלה נחשלת והרוסה ממלחמות. בכפר, רפורמת הקרקעות חילקה אדמה מבעלי אחוזות ואיכרים עשירים לעניים ולחסרי קרקע. אחריה אורגנו משקי הבית בקואופרטיבים, ב-1956 בקולקטיבים בנוסח הסובייטי, וב-1958 אוחדו הקולקטיבים לקומונות עממיות. בעיר התחילה ההלאמה בקמפיינים "שלושת הנגד" ו"חמשת הנגד", ועד 1956 רוב המפעלים הפרטיים הפכו לקואופרטיבים או למפעלים משותפים עם המדינה. <span class="ref">עמ' <bdi dir="ltr">10–11</bdi></span></p>
       <h4>הקפיצה הגדולה קדימה</h4>
-      <p>המשאבים גויסו דרך תוכניות החומש. אבל המודל הסובייטי היה מוטה נגד תעשייה קטנה, נגד טכנולוגיה עתירת עבודה ונגד חקלאות, ומאו הבין שהוא אינו מתאים למשאבים של סין, לאוכלוסייה הגדולה שלה ולרמה הטכנולוגית הנמוכה. הוא ניסה מודל משלו: הקפיצה הגדולה קדימה, מ-1958 עד 1960, שקראה לפיתוח בו-זמני של חקלאות ותעשייה. גיוס המוני היה אמור להחליף את התכנון הריכוזי, והמטרה הייתה לעקוף את בריטניה בתוך 15 שנה. <span class="ref">עמ' 11</span></p>
+      <p>המשאבים גויסו דרך תוכניות החומש. אבל המודל הסובייטי היה מוטה נגד תעשייה קטנה, נגד טכנולוגיה עתירת עבודה ונגד חקלאות, ומאו הבין שהוא אינו מתאים למשאבים של סין, לאוכלוסייה הגדולה שלה ולרמה הטכנולוגית הנמוכה. הוא ניסה מודל משלו: הקפיצה הגדולה קדימה (<bdi lang="en">Great Leap Forward</bdi>), מ-1958 עד 1960, שקראה לפיתוח בו-זמני של חקלאות ותעשייה. גיוס המוני היה אמור להחליף את התכנון הריכוזי, והמטרה הייתה לעקוף את בריטניה בתוך 15 שנה. <span class="ref">עמ' 11</span></p>
       <div class="data-row">
-        <div class="box data"><span class="num">22%</span><p><span class="lbl">נתון</span>הצמיחה הכלכלית בשנה הראשונה של הקפיצה הגדולה <span class="ref">עמ' 11</span></p></div>
-        <div class="box data"><span class="num">30%</span><p><span class="lbl">נתון</span>צניחה של עד 30 אחוזים בצמיחה הכלכלית ב-1961, עם העמקת המשבר <span class="ref">עמ' 11</span></p></div>
-        <div class="box data"><span class="num">18</span><p><span class="lbl">נתון</span>יותר מ-18 מיליארד יואן: הגירעון של השלטון המרכזי בארבע השנים <bdi dir="ltr">1958–61</bdi> <span class="ref">עמ' 11</span></p></div>
+        <div class="box data"><span class="num">22%</span><p><span class="lbl">נתון</span>הצמיחה הכלכלית בשנה הראשונה של הקפיצה הגדולה <span class="ref">עמ' 11</span></p><p class="dctx"><span><b>יחידה:</b> אחוז צמיחה כלכלית</span><span><b>תקופה:</b> השנה הראשונה של הקפיצה הגדולה, שנמשכה מ-1958 עד 1960</span><span><b>מי נבדק:</b> כלכלת סין</span><span><b>לעומת:</b> הטקסט לא מציין</span> <span class="ref">עמ' 11</span></p></div>
+        <div class="box data"><span class="num">30%</span><p><span class="lbl">נתון</span>צניחה של עד 30 אחוזים בצמיחה הכלכלית ב-1961, עם העמקת המשבר <span class="ref">עמ' 11</span></p><p class="dctx"><span><b>יחידה:</b> אחוזים, בניסוח <bdi lang="en">as much as</bdi>: "עד"</span><span><b>תקופה:</b> 1961</span><span><b>מי נבדק:</b> כלכלת סין</span><span><b>לעומת:</b> הטקסט לא מציין</span> <span class="ref">עמ' 11</span></p></div>
+        <div class="box data"><span class="num">18</span><p><span class="lbl">נתון</span>יותר מ-18 מיליארד יואן: הגירעון של השלטון המרכזי בארבע השנים <bdi dir="ltr">1958–61</bdi> <span class="ref">עמ' 11</span></p><p class="dctx"><span><b>יחידה:</b> מיליארדי יואן</span><span><b>תקופה:</b> <bdi dir="ltr">1958–61</bdi>, במצטבר</span><span><b>מי נבדק:</b> השלטון המרכזי</span><span><b>לעומת:</b> הטקסט לא מציין</span> <span class="ref">עמ' 11</span></p></div>
       </div>
       <p>ההפרזות התגלו מהר: כאוס, בזבוז משאבים והזנחה של החקלאות. עם מזג אוויר רע ויבולים רעים, הקפיצה קרסה ב-1959. בפעם הראשונה אחרי המהפכה נאלצה סין לייבא חיטה מהמערב כדי למנוע רעב המוני. הביזור הרדיקלי החליש את השליטה של המרכז בכלכלה ואת היכולת שלו לגבות הכנסות. <span class="ref">עמ' 11</span></p>
       <p>הקפיצה הביאה גם לרעב הגדול, שעלה במיליוני חיי אדם. השנים <bdi dir="ltr">1962–65</bdi> היו שנים של נסיגה, צמצום והתאוששות. מנהיגים פרגמטיים ביקרו את מאו, ובמיוחד המרשל פנג דה-חוואי. אחרי הקריסה ננטש המודל הסובייטי לגמרי. <span class="ref">עמ' 11</span></p>
       <h4>מהפכת התרבות והמעבר לדנג</h4>
-      <p>מאו לא השתכנע. ב-1966 פתח במהפכת התרבות, שנתנה לו הזדמנות לקדם אסטרטגיית פיתוח של הסתמכות עצמית. לפי הכותב, הנזק הכלכלי הכולל שלה היה פחות חמור מזה של הקפיצה הגדולה: רוב הפעילות התרכזה בערים הגדולות, והחקלאות נשארה כמעט שלמה. הכלכלה צנחה לצמיחה שלילית ב-1967 וב-1968, והתאוששה בשנות השבעים. <span class="ref">עמ' <bdi dir="ltr">11–12</bdi></span></p>
+      <p>מאו לא השתכנע. ב-1966 פתח במהפכת התרבות (<bdi lang="en">Cultural Revolution</bdi>), שנתנה לו הזדמנות לקדם אסטרטגיית פיתוח של הסתמכות עצמית. לפי הכותב, הנזק הכלכלי הכולל שלה היה פחות חמור מזה של הקפיצה הגדולה: רוב הפעילות התרכזה בערים הגדולות, והחקלאות נשארה כמעט שלמה. הכלכלה צנחה לצמיחה שלילית ב-1967 וב-1968, והתאוששה בשנות השבעים. <span class="ref">עמ' <bdi dir="ltr">11–12</bdi></span></p>
       <p>מאו וג'ואו אן-לאי מתו ב-1976. מיד אחר כך ביצעו ראש הממשלה חואה גואו-פנג ומנהיגים מתונים הפיכה נגד הרדיקלים בהנהגת אשתו של מאו, ג'יאנג צ'ינג. חואה ניסה להמשיך בתכנון מרכזי מתוקן, והשיק ב-1978 תוכנית לעשר שנים שבוטלה במהרה כשאפתנית מדי. ב-1978 חזר הכוח לוותיקים הפרגמטיים בהנהגת דנג שיאו-פינג, שהבין שמשהו יסודי שגוי במערכת הכלכלית. <span class="ref">עמ' 12</span></p>
       <button class="learned" type="button" data-topic="t5" aria-pressed="false">✓ סימנתי כנלמד</button>
     </div>
@@ -1176,9 +1259,9 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
       <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
     <div class="body">
       <p>מאו רצה שמנגנון המפלגה-מדינה יגשים את החזון האישי שלו, והמדינה שדמיין הייתה מדינה בלי ביורוקרטיה חזקה. הוא ראה בעמיתיו כלים להגשמת המדינה האוטופית, ובמחלוקות איתם אתגר לסמכותו. הסמכות שלו הייתה מוחלטת מ-1949 ועד מותו. הכותב מדגיש שמאו לא נאבק על כוח לשם הכוח: בכל מאבק ירושה הוא הציב את עצמו בין הרדיקלים לפרגמטיסטים, ותמרן את הכוחות לעבר המטרה שלו. <span class="ref">עמ' <bdi dir="ltr">12–13</bdi></span></p>
-      <p><b>פרשת גאו גאנג, <bdi dir="ltr">1953–54</bdi>.</b> זה היה הטיהור הגדול הראשון בהנהגה. מאו רצה ליישם <a class="term" href="#c-two-front" data-def="c-two-front">הנהגה בשתי חזיתות</a>, וליו שאו-צ'י, היורש המיועד לפחות מאז הקונגרס השביעי ב-1945, היה אמור להוביל את החזית הראשונה. מאו נעשה ביקורתי כלפי ליו, וגילה זאת לגאו, חבר פוליטבירו והמועדף עליו. גאו ניסה לערער את ליו ולהפוך ליורש. מאו הבין את הנזק לאחדות המפלגה ופנה נגדו, והמעמד של ליו כיורש דווקא התחזק. <span class="ref">עמ' 13</span></p>
+      <p><b>פרשת גאו גאנג, <bdi dir="ltr">1953–54</bdi>.</b> זה היה הטיהור הגדול הראשון בהנהגה. מאו רצה ליישם <a class="term" href="#c-two-front" data-def="c-two-front">הנהגה בשתי חזיתות</a> (<bdi lang="en">“two-front” leadership</bdi>), וליו שאו-צ'י, היורש המיועד לפחות מאז הקונגרס השביעי ב-1945, היה אמור להוביל את החזית הראשונה. מאו נעשה ביקורתי כלפי ליו, וגילה זאת לגאו, חבר פוליטבירו והמועדף עליו. גאו ניסה לערער את ליו ולהפוך ליורש. מאו הבין את הנזק לאחדות המפלגה ופנה נגדו, והמעמד של ליו כיורש דווקא התחזק. <span class="ref">עמ' 13</span></p>
       <p><b>ליו שאו-צ'י.</b> בתחילת שנות השישים התחיל מאו לפקפק בליו. ההסדר של שתי החזיתות גרם לו להרגיש שהוא נדחק מקבלת ההחלטות. עד 1965 איבד לגמרי את האמון בו והחליט להדיח אותו. <span class="ref">עמ' 13</span></p>
-      <p><b>לין ביאו.</b> ב-1966 הציב מאו את לין ביאו כיורש חדש, בתמיכת הצבא במהפכת התרבות. לין הדהד כל עמדה של מאו. ובכל זאת, עד 1970 התחיל מאו לפקפק גם בו. במליאת לו-שאן ב-1970 מאו, שחש שהצבא צבר יותר מדי כוח, צידד באשתו נגד הקבוצה של לין ודרש מהם ביקורת עצמית. העימות הסתיים בבריחה של לין מסין בספטמבר 1971. <span class="ref">עמ' 13</span></p>
+      <p><b>לין ביאו.</b> ב-1966 הציב מאו את לין ביאו (<bdi lang="en">Lin Biao</bdi>) כיורש חדש, בתמיכת הצבא במהפכת התרבות. לין הדהד כל עמדה של מאו. ובכל זאת, עד 1970 התחיל מאו לפקפק גם בו. במליאת לו-שאן ב-1970 מאו, שחש שהצבא צבר יותר מדי כוח, צידד באשתו נגד הקבוצה של לין ודרש מהם ביקורת עצמית. העימות הסתיים בבריחה של לין מסין בספטמבר 1971. <span class="ref">עמ' 13</span></p>
       <p>אחרי לין שקל מאו כמה מנהיגים צעירים כיורשים, בעיקר הרדיקל ואנג חונג-ון, ולבסוף חואה גואו-פנג, שזכה גם לתמיכת המהפכנים הוותיקים. מאו החליף בריתות לעיתים קרובות כדי לחסל כל איום על סמכותו. עם מותו דעך המפעל הפוליטי שלו יחד איתו. <span class="ref">עמ' <bdi dir="ltr">13–14</bdi></span></p>
       <button class="learned" type="button" data-topic="t6" aria-pressed="false">✓ סימנתי כנלמד</button>
     </div>
@@ -1188,7 +1271,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
     <summary><span class="n">7</span><span class="head"><h3>המאואיזם: ניסוי, כישלון ומורשת</h3><span class="tgist">שליטה אינה יכולת לפתח. מה שנשאר מהקמפיינים הוא הפחד מכאוס.</span></span>
       <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
     <div class="body">
-      <p>כמו סון יאט-סן וצ'יאנג קאי-שק לפניו, מאו הבין את החשיבות של מדינה חזקה. אבל אף פעם לא היה ברור איזו צורה של מדינה חזקה הוא ניסה לבנות. הוא לא היה מרוצה מהמדינה שהמהפכה שלו יצרה, ולכן קרא למהפכה מתמדת שתעצב אותה שוב ושוב. <span class="ref">עמ' 14</span></p>
+      <p>כמו סון יאט-סן וצ'יאנג קאי-שק לפניו, מאו הבין את החשיבות של מדינה חזקה. אבל אף פעם לא היה ברור איזו צורה של מדינה חזקה הוא ניסה לבנות. הוא לא היה מרוצה מהמדינה שהמהפכה שלו יצרה, ולכן קרא למהפכה מתמדת (<bdi lang="en">continuous revolution</bdi>) שתעצב אותה שוב ושוב. <span class="ref">עמ' 14</span></p>
       <p>המפלגה-מדינה הצליחה להקים משטר הגמוני ולשלוט בחברה המקומית. אבל שליטה של המדינה אינה אומרת שהיא מסוגלת למודרניזציה. היכולת לפתח כלכלה וחברה תלויה גם בארגונים שבדרגים הנמוכים ובמוסדות החברתיים, ובלי היוזמה ושיתוף הפעולה שלהם קשה לגייס את האנשים. <span class="ref">עמ' 14</span></p>
       <p>הכלכלה המתוכננת פעלה נגד יוזמה כזאת: היא ביטלה את מניע הרווח של היחיד והעבירה את החלטות הייצור למתכננים. כך המאואיזם נתן לאידיאולוגיה קדימות על הכלכלה. בלי תמריצים חומריים, מאו פנה לאמצעים אחרים: קמפיינים פוליטיים, ביזור ומאבקי כוח. <span class="ref">עמ' 14</span></p>
       <p>כל התנועות הפוליטיות נפתחו מלמעלה, בעיקר בידי מאו. עד סוף שנות החמישים הן כוונו לביסוס המשטר ולשינוי החברה, וההצלחה שלהן נתנה למאו ביטחון מופרז בהנדסה חברתית. מכאן הקפיצה הגדולה, ואחריה מהפכת התרבות. <span class="ref">עמ' 14</span></p>
@@ -1240,9 +1323,9 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
   <div class="card"><h3>נתונים</h3>
     <p>שלושת הנתונים הכלכליים על הקפיצה הגדולה מופיעים בנושא 5 שבטאב "תוכן הטקסט". נתונים נוספים מהפרק: <span class="ref">עמ' 11</span></p>
     <div class="data-row">
-    <div class="box data"><span class="num">15</span><p><span class="lbl">נתון</span>שנים: הזמן שבו הקפיצה הגדולה הייתה אמורה לעקוף את בריטניה <span class="ref">עמ' 11</span></p></div>
-    <div class="box data"><span class="num">32</span><p><span class="lbl">נתון</span>קבוצות תפקודיות שהחברה הסינית מחולקת אליהן היום, לפי הכותב <span class="ref">עמ' 9</span></p></div>
-    <div class="box data"><span class="num">2</span><p><span class="lbl">נתון</span>שתי רמות: כל רמה במפלגה מינתה פקידים שתי רמות מתחתיה, מאמצע שנות החמישים ועד 1984 <span class="ref">עמ' 5</span></p></div>
+    <div class="box data"><span class="num">15</span><p><span class="lbl">נתון</span>שנים: הזמן שבו הקפיצה הגדולה הייתה אמורה לעקוף את בריטניה <span class="ref">עמ' 11</span></p><p class="dctx"><span><b>יחידה:</b> שנים</span><span><b>תקופה:</b> היעד של הקפיצה הגדולה, שהחלה ב-1958</span><span><b>מי נבדק:</b> כלכלת סין</span><span><b>לעומת:</b> בריטניה</span> <span class="ref">עמ' 11</span></p></div>
+    <div class="box data"><span class="num">32</span><p><span class="lbl">נתון</span>קבוצות תפקודיות שהחברה הסינית מחולקת אליהן היום, לפי הכותב <span class="ref">עמ' 9</span></p><p class="dctx"><span><b>יחידה:</b> קבוצות תפקודיות</span><span><b>תקופה:</b> היום, כלומר בזמן כתיבת הפרק</span><span><b>מי נבדק:</b> החברה הסינית, כפי שהמפלגה חילקה אותה</span><span><b>לעומת:</b> הטקסט לא מציין</span> <span class="ref">עמ' 9</span></p></div>
+    <div class="box data"><span class="num">2</span><p><span class="lbl">נתון</span>שתי רמות: כל רמה במפלגה מינתה פקידים שתי רמות מתחתיה, מאמצע שנות החמישים ועד 1984 <span class="ref">עמ' 5</span></p><p class="dctx"><span><b>יחידה:</b> רמות בהיררכיה</span><span><b>תקופה:</b> מאמצע שנות החמישים ועד 1984</span><span><b>מי נבדק:</b> מערכת הנומנקלטורה</span><span><b>לעומת:</b> הטקסט לא מציין</span> <span class="ref">עמ' 5</span></p></div>
   </div></div>
   <div class="card">
     <h3>גרפים ותרשימים</h3>
@@ -1965,6 +2048,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
       function hide(){ tip.classList.remove('show'); }
       function show(el){
         if(fig.classList.contains('tr')) return;
+        if(fig.classList.contains('quiz') && el.closest('g.qbox:not(.q-open)')) return;
         var r = el.getBoundingClientRect(), f = fig.getBoundingClientRect();
         tip.textContent = el.getAttribute('data-tr');
         tip.style.left = (r.left + r.width / 2 - f.left) + 'px'; tip.style.top = (r.top - f.top) + 'px';
@@ -1973,7 +2057,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
       Array.prototype.forEach.call(fig.querySelectorAll('.l-src[data-tr]'), function(el){
         el.addEventListener('mouseenter', function(){ show(el); });
         el.addEventListener('mouseleave', hide);
-        el.addEventListener('click', function(e){ e.stopPropagation(); if(tip.classList.contains('show') && tip.textContent === el.getAttribute('data-tr')) hide(); else show(el); });
+        el.addEventListener('click', function(e){ if(el.closest('g.dlink')) return; e.stopPropagation(); if(tip.classList.contains('show') && tip.textContent === el.getAttribute('data-tr')) hide(); else show(el); });
       });
       document.addEventListener('click', hide);
     });
@@ -1995,6 +2079,208 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
     });
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else setTimeout(run, 0);
+})();
+
+/* 1.15 · טבלאות: כותרת ועמודה ראשונה קבועות, מספרים מיושרים, מיון בלחיצה על כותרת עם "חזרה לסדר המקור", ופס גודל בתאים מספריים */
+(function(){
+  var NUM = /^[\s~≈<>]*[-−]?\d[\d,.\s]*%?\s*$/;
+  function val(td){ var t = (td.textContent || '').replace(/[,\s%~≈<>]/g, '').replace('−', '-'); return parseFloat(t); }
+  function run(){
+    Array.prototype.forEach.call(document.querySelectorAll('main table.sumtab, main table.bitab, main table.dt'), function(tb){
+      if(tb.dataset.ready) return; tb.dataset.ready = '1';
+      var body = tb.tBodies[0], head = tb.tHead; if(!body || !head) return;
+      var rows = Array.prototype.slice.call(body.rows), hr = head.rows[head.rows.length - 1];
+      if(!hr) return;
+      var ncol = hr.cells.length;
+      rows.forEach(function(r, i){ r.dataset.i = i; });
+      /* עמודה מספרית: כל התאים בה (חוץ משורת סיכום) הם מספר */
+      var numeric = [];
+      for(var c = 0; c < ncol; c++){
+        var cells = rows.filter(function(r){ return !r.classList.contains('sum'); }).map(function(r){ return r.cells[c]; }).filter(Boolean);
+        var isNum = cells.length > 1 && cells.every(function(td){ return NUM.test(td.textContent); });
+        numeric.push(isNum);
+        if(isNum){
+          var max = Math.max.apply(null, cells.map(val));
+          rows.forEach(function(r){ var td = r.cells[c]; if(!td) return; td.classList.add('num');
+            if(max > 0 && !r.classList.contains('sum') && rows.length >= 4){ var b = document.createElement('span'); b.className = 'mag'; b.style.width = Math.max(2, 100 * val(td) / max) + '%'; b.setAttribute('aria-hidden', 'true'); td.appendChild(b); td.classList.add('hasmag'); }
+          });
+        }
+      }
+      if(rows.length < 4) return;   /* מיון רק כשיש מה למיין */
+      var state = {col: -1, dir: 0}, reset;
+      function apply(){
+        var order = rows.slice();
+        if(state.col >= 0){
+          var c = state.col, n = numeric[c];
+          order.sort(function(a, b){
+            if(a.classList.contains('sum') !== b.classList.contains('sum')) return a.classList.contains('sum') ? 1 : -1;
+            var x = a.cells[c], y = b.cells[c]; if(!x || !y) return 0;
+            var r = n ? val(x) - val(y) : x.textContent.trim().localeCompare(y.textContent.trim(), 'he');
+            return r * state.dir || (+a.dataset.i - +b.dataset.i);
+          });
+        }
+        order.forEach(function(r){ body.appendChild(r); });
+        Array.prototype.forEach.call(hr.cells, function(th, i){ th.setAttribute('aria-sort', i === state.col ? (state.dir > 0 ? 'ascending' : 'descending') : 'none'); });
+        if(reset) reset.hidden = state.col < 0;
+        tb.classList.toggle('sorted', state.col >= 0);
+      }
+      Array.prototype.forEach.call(hr.cells, function(th, i){
+        th.classList.add('sortable'); th.tabIndex = 0; th.title = 'מיון לפי העמודה הזו';
+        function go(){ if(state.col === i){ state.dir = -state.dir; } else { state.col = i; state.dir = numeric[i] ? -1 : 1; } apply(); }
+        th.addEventListener('click', function(e){ if(e.target.closest('.l-src') && e.detail === 0) return; go(); });
+        th.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
+      });
+      reset = document.createElement('button'); reset.type = 'button'; reset.className = 'tbreset'; reset.textContent = '↺ חזרה לסדר המקור'; reset.hidden = true;
+      reset.addEventListener('click', function(){ state = {col: -1, dir: 0}; apply(); });
+      var fig = tb.closest('figure'), bar;
+      if(fig){ bar = fig.querySelector(':scope > .figbar'); }
+      if(!bar){ var wrap = tb.closest('.tablewrap') || tb; bar = document.createElement('div'); bar.className = 'figbar tbbar'; var host = document.createElement('div'); host.className = 'tbhost'; wrap.parentNode.insertBefore(host, wrap); host.appendChild(wrap); host.appendChild(bar); }
+      bar.insertBefore(reset, bar.firstChild);
+      apply();
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(run, 0); }); else setTimeout(run, 0);
+})();
+
+/* 1.15 · החלפת תצוגה: figure עם div.panel.view[data-view] מקבל בפס הכלים מתג בין התצוגה של המקור (ברירת המחדל) לתצוגה נוספת */
+(function(){
+  function run(){
+    Array.prototype.forEach.call(document.querySelectorAll('main figure'), function(fig){
+      var alt = fig.querySelector(':scope > .panel.view'); if(!alt || fig.querySelector('.viewsw')) return;
+      var sw = document.createElement('span'); sw.className = 'flipsw viewsw'; sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', 'תצוגה');
+      sw.innerHTML = '<button type="button" class="on" aria-pressed="true"></button><button type="button" aria-pressed="false"></button>';
+      sw.children[0].textContent = fig.getAttribute('data-view-main') || 'כמו במקור';
+      sw.children[1].textContent = alt.getAttribute('data-view');
+      sw.addEventListener('click', function(e){
+        var b = e.target.closest('button'); if(!b) return;
+        var on = b === sw.children[1]; fig.classList.toggle('altview', on);
+        Array.prototype.forEach.call(sw.children, function(x){ var a = x === b; x.classList.toggle('on', a); x.setAttribute('aria-pressed', a); });
+      });
+      var bar = fig.querySelector(':scope > .figbar');
+      if(!bar){ bar = document.createElement('div'); bar.className = 'figbar'; fig.appendChild(bar); }
+      var after = bar.querySelector('.flipsw'); bar.insertBefore(sw, after ? after.nextSibling : bar.firstChild);
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(run, 0); }); else setTimeout(run, 0);
+})();
+
+/* 1.15 · שלב אחר שלב: גרף עם [data-step] מקבל בפס הכלים כפתור "שלב אחר שלב". כל לחיצה על "הבא" מדליקה את השלב הבא; ההסבר של כל שלב בא מ-ol.steps שבתוך ה-figure, או מרשימה בטקסט שה-figure מצביע עליה ב-data-steps="#id" */
+(function(){
+  function run(){
+    Array.prototype.forEach.call(document.querySelectorAll('main figure'), function(fig){
+      var main = fig.querySelector(':scope > .panel:not(.orig):not(.view)') || fig;
+      var els = main.querySelectorAll('[data-step]'); if(!els.length || fig.querySelector('.stepsw')) return;
+      var max = 0; Array.prototype.forEach.call(els, function(e){ max = Math.max(max, +e.getAttribute('data-step')); });
+      var src = fig.getAttribute('data-steps'), notes = src ? document.querySelectorAll(src + ' > li') : fig.querySelectorAll('ol.steps > li');
+      var bar = fig.querySelector(':scope > .figbar'); if(!bar){ bar = document.createElement('div'); bar.className = 'figbar'; fig.appendChild(bar); }
+      var go = document.createElement('button'); go.type = 'button'; go.className = 'trsw stepsw'; go.textContent = '▶ שלב אחר שלב';
+      var ctl = document.createElement('span'); ctl.className = 'stepctl'; ctl.hidden = true;
+      ctl.innerHTML = '<button type="button" class="prev" aria-label="השלב הקודם">→</button><span class="cnt"></span><button type="button" class="next" aria-label="השלב הבא">←</button>';
+      var say = document.createElement('p'); say.className = 'stepnote'; say.hidden = true; say.setAttribute('aria-live', 'polite');
+      main.parentNode.insertBefore(say, main.nextSibling);
+      var cur = 0;
+      function show(k){
+        cur = Math.max(1, Math.min(max, k));
+        Array.prototype.forEach.call(els, function(e){ var s = +e.getAttribute('data-step'); e.classList.toggle('st-off', s > cur); e.classList.toggle('st-now', s === cur); });
+        ctl.querySelector('.cnt').textContent = 'שלב ' + cur + ' מתוך ' + max;
+        var li = notes[cur - 1]; say.innerHTML = li ? li.innerHTML : ''; say.hidden = !li;
+      }
+      function stop(){ fig.classList.remove('stepping'); Array.prototype.forEach.call(els, function(e){ e.classList.remove('st-off', 'st-now'); }); ctl.hidden = true; say.hidden = true; go.textContent = '▶ שלב אחר שלב'; go.classList.remove('on'); }
+      go.addEventListener('click', function(){ if(fig.classList.contains('stepping')) return stop(); fig.classList.add('stepping'); ctl.hidden = false; go.textContent = '■ להציג הכול'; go.classList.add('on'); show(1); });
+      ctl.querySelector('.prev').addEventListener('click', function(){ show(cur - 1); });
+      ctl.querySelector('.next').addEventListener('click', function(){ show(cur + 1); });
+      var after = bar.querySelector('.trsw:not(.stepsw)') || bar.querySelector('.flipsw');
+      bar.insertBefore(go, after ? after.nextSibling : bar.firstChild); bar.insertBefore(ctl, go.nextSibling);
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(run, 0); }); else setTimeout(run, 0);
+})();
+
+/* 1.15 · קישור בין השרטוט לטקסט: קופסה עם data-href מובילה לפסקה שמסבירה אותה; טקסט עם data-box="key" מדליק בריחוף את הקופסה g[data-key] */
+(function(){
+  function flash(t){ t.classList.remove('dl-flash'); void t.offsetWidth; t.classList.add('dl-flash'); }
+  function open(t){ var d = t.closest('details'); while(d){ d.open = true; d = d.parentElement && d.parentElement.closest('details'); } }
+  function run(){
+    Array.prototype.forEach.call(document.querySelectorAll('main g.dlink[data-href]'), function(g){
+      function go(){
+        var h = g.getAttribute('data-href');
+        if(h.charAt(0) === '#'){ var t = document.getElementById(h.slice(1)); if(!t) return; open(t); t.scrollIntoView({behavior: 'smooth', block: 'center'}); flash(t); }
+        else location.href = h;
+      }
+      g.addEventListener('click', go);
+      g.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('main [data-box]'), function(el){
+      var k = el.getAttribute('data-box');
+      function boxes(){ return document.querySelectorAll('main g[data-key="' + k + '"]'); }
+      el.addEventListener('mouseenter', function(){ Array.prototype.forEach.call(boxes(), function(b){ b.classList.add('dl-on'); }); });
+      el.addEventListener('mouseleave', function(){ Array.prototype.forEach.call(boxes(), function(b){ b.classList.remove('dl-on'); }); });
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+})();
+
+/* 1.15 · בחן אותי (אחרון בפס הכלים): בשרטוט מסתיר את הטקסט שבקופסאות (g.qbox), בטבלה מסתיר את התאים שאחרי העמודה הראשונה; לחיצה על קופסה או תא חושפת אותם. לחיצה נוספת על הכפתור מחזירה הכול */
+(function(){
+  function button(bar, on, off){
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'trsw quizsw'; b.textContent = '? בחן אותי';
+    b.addEventListener('click', function(){ var now = b.classList.toggle('on'); b.setAttribute('aria-pressed', now); b.textContent = now ? '✓ לסיים' : '? בחן אותי'; (now ? on : off)(); });
+    var z = bar.querySelector('.figzoom'); bar.insertBefore(b, z || null); return b;
+  }
+  function reveal(el, root){ el.addEventListener('click', function(e){ if(!root.classList.contains('quiz') || el.classList.contains('q-open')) return; e.stopPropagation(); e.preventDefault(); el.classList.add('q-open'); }, true); }
+  function run(){
+    Array.prototype.forEach.call(document.querySelectorAll('main figure'), function(fig){
+      var main = fig.querySelector(':scope > .panel:not(.orig):not(.view)') || fig;
+      var boxes = main.querySelectorAll('g.qbox'); if(boxes.length < 3 || fig.querySelector('.quizsw')) return;
+      var bar = fig.querySelector(':scope > .figbar'); if(!bar){ bar = document.createElement('div'); bar.className = 'figbar'; fig.appendChild(bar); }
+      Array.prototype.forEach.call(boxes, function(g){ reveal(g, fig); });
+      button(bar, function(){ fig.classList.add('quiz'); }, function(){ fig.classList.remove('quiz'); Array.prototype.forEach.call(boxes, function(g){ g.classList.remove('q-open'); }); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('main table.sumtab, main table.bitab, main table.dt'), function(tb){
+      var body = tb.tBodies[0]; if(!body || body.rows.length < 2 || tb.dataset.quiz) return; tb.dataset.quiz = '1';
+      var cells = [];
+      Array.prototype.forEach.call(body.rows, function(r){ Array.prototype.forEach.call(r.cells, function(td, i){ if(i > 0 && td.tagName === 'TD'){ td.classList.add('q'); cells.push(td); reveal(td, tb); } }); });
+      if(!cells.length) return;
+      var wrap = tb.closest('.tablewrap') || tb, fig = tb.closest('figure'), bar = fig ? fig.querySelector(':scope > .figbar') : null;
+      if(!bar){ bar = wrap.nextElementSibling; if(!bar || !bar.classList.contains('tbbar')){ bar = document.createElement('div'); bar.className = 'figbar tbbar'; var host = document.createElement('div'); host.className = 'tbhost'; wrap.parentNode.insertBefore(host, wrap); host.appendChild(wrap); host.appendChild(bar); } }
+      button(bar, function(){ tb.classList.add('quiz'); }, function(){ tb.classList.remove('quiz'); cells.forEach(function(td){ td.classList.remove('q-open'); }); });
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(run, 20); }); else setTimeout(run, 20);
+})();
+
+/* 1.15 · פס כלים צף: הפס יושב על התחתית של הגרף עצמו (החלון הגלוי: שרטוט, השקף המקורי או תצוגה אחרת), שקוף עד שעומדים על הגרף, כדי לא לתפוס שטח */
+(function(){
+  function visiblePanel(fig){
+    var ps = fig.querySelectorAll(':scope > .panel'), v = null;
+    Array.prototype.forEach.call(ps, function(p){ if(!v && p.offsetParent !== null && p.offsetHeight) v = p; });
+    return v || fig.querySelector(':scope > .gmwrap, :scope > svg, :scope > img, :scope > .tablewrap, :scope > p > img');
+  }
+  function place(fig, bar){
+    var g = visiblePanel(fig); if(!g){ bar.style.top = ''; return; }
+    var r = g.getBoundingClientRect(), f = fig.getBoundingClientRect();
+    bar.style.top = Math.max(0, r.bottom - f.top - bar.offsetHeight - 8) + 'px';
+  }
+  /* במסך מגע אין ריחוף: הפס מתקפל לכפתור קטן "⋯ כלים" שפותח אותו */
+  function more(bar){
+    if(bar.querySelector('.barmore')) return;
+    var m = document.createElement('button'); m.type = 'button'; m.className = 'barmore'; m.textContent = '⋯ כלים'; m.setAttribute('aria-expanded', 'false');
+    m.addEventListener('click', function(e){ e.stopPropagation(); var o = bar.classList.toggle('open'); m.setAttribute('aria-expanded', o); m.textContent = o ? '✕' : '⋯ כלים'; });
+    bar.insertBefore(m, bar.firstChild);
+  }
+  function run(){
+    Array.prototype.forEach.call(document.querySelectorAll('main .tbhost > .tbbar'), more);
+    Array.prototype.forEach.call(document.querySelectorAll('main figure'), function(fig){
+      var bar = fig.querySelector(':scope > .figbar'); if(!bar || fig.closest('.figov')) return;
+      fig.classList.add('floatbar'); more(bar);
+      var go = function(){ requestAnimationFrame(function(){ place(fig, bar); }); };
+      go();
+      if(window.ResizeObserver){ var ro = new ResizeObserver(go); ro.observe(fig); Array.prototype.forEach.call(fig.querySelectorAll(':scope > .panel'), function(p){ ro.observe(p); }); }
+      fig.addEventListener('click', go); window.addEventListener('resize', go);
+      var d = fig.closest('details'); if(d) d.addEventListener('toggle', go);
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(run, 60); }); else setTimeout(run, 60);
 })();
 
 </script>

@@ -12,7 +12,7 @@
 <meta name="summary:lesson-title" content="סין בתקופתו של מאו">
 <meta name="summary:lecturer" content="אלכסנדר ב. פבזנר">
 <meta name="summary:date" content="2026-11-08">
-<meta name="summary:sources" content="מצגת (29 שקפים); מצגת השלמה (15 שקפים); סיכום כיתה של סטודנט (החלק הראשון של הרצאה 5)">
+<meta name="summary:sources" content="מצגת (29 שקפים); מצגת השלמה (15 שקפים); סיכום כיתה של סטודנט (הרצאה 4 והחלק הראשון של הרצאה 5)">
 <meta name="summary:readings" content="zheng-2014">
 <meta name="summary:updated" content="2026-12-15">
 <title>סין, אסטרטגיה ובטחון לאומי · שיעור 4 · סין בתקופתו של מאו</title>
@@ -243,8 +243,11 @@ details.expand .in{padding:0 16px 14px}
 .flash .en{font-size:12.5px;color:var(--muted);margin-bottom:8px}
 .flash .def{margin:0;font-size:14px}
 .flash .hint{display:none;font-size:12.5px;color:var(--accent);font-weight:500}
+.flash ul.sub{margin:8px 0 0;padding-inline-start:18px;font-size:14px}
+.flash ul.sub li{margin:3px 0}
+.flash ul.sub .en{display:inline;font-size:12px;margin:0}
 .quiz .flash{cursor:pointer}
-.quiz .flash:not(.shown) .def{display:none}
+.quiz .flash:not(.shown) .def,.quiz .flash:not(.shown) ul.sub{display:none}
 .quiz .flash:not(.shown) .hint{display:block}
 
 /* ---------- 13. תרשימים ---------- */
@@ -930,6 +933,84 @@ table.bitab th{min-width:7em;max-width:14em}
 table.bitab th,table.bitab td{padding-inline:10px}
 table.bitab td:not(:first-child){text-align:end;font-variant-numeric:tabular-nums}
 
+/* 1.15 · טבלאות: כותרת ועמודה ראשונה קבועות, מספרים מיושרים, מיון, פס גודל */
+.tablewrap:has(> table.sumtab),.tablewrap:has(> table.bitab){max-height:80vh;overflow:auto;overscroll-behavior:contain}
+table.sumtab thead th,table.bitab thead th{position:sticky;top:0;z-index:2;background:var(--surface)}
+table.sumtab.dt thead th{background:var(--c-violet-soft)}
+table.sumtab tbody th,table.bitab tbody td:first-child{position:sticky;inset-inline-start:0;z-index:1;background:var(--surface)}
+table.sumtab thead th:first-child,table.bitab thead th:first-child{inset-inline-start:0;z-index:3}
+td.num{font-variant-numeric:tabular-nums;text-align:end;white-space:nowrap}
+td.hasmag{position:relative}
+td .mag{position:absolute;inset-inline-end:6px;bottom:3px;height:3px;max-width:calc(100% - 12px);border-radius:2px;background:var(--c-blue);opacity:.45}
+th.sortable{cursor:pointer;user-select:none}
+th.sortable::after{content:"↕";margin-inline-start:4px;font-size:.8em;opacity:.3}
+th[aria-sort=ascending]::after{content:"↑";opacity:.9}
+th[aria-sort=descending]::after{content:"↓";opacity:.9}
+.tbreset{border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:2px 12px;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer}
+.tbbar{border-top:0;margin-top:4px;padding-top:0}
+.tbbar:not(:has(button:not([hidden]))){display:none}
+@media print{.mag,.tbreset{display:none!important} th.sortable::after{content:none}}
+/* 1.15 · "מה רואים כאן": משפט אחד מעל הגרף, המסר לפני הפרטים */
+.fig > .gist{margin:0 0 10px;padding:6px 12px;border-inline-start:3px solid var(--accent);background:var(--accent-soft);border-radius:8px;font-size:14px;line-height:1.55}
+.fig > .gist b{color:var(--accent)}
+
+/* 1.15 · החלפת תצוגה (panel.view) */
+.fig > .panel.view{display:none}
+.js .fig.altview > .panel:not(.orig):not(.view){display:none}
+.js .fig.altview > .panel.view{display:block}
+.js .fig.flip.showorig > .panel.view{display:none}
+.fig.showorig .viewsw{visibility:hidden}
+@media print{.fig > .panel.view{display:none!important}}
+
+/* 1.15 · שלב אחר שלב, וקישור שרטוט↔טקסט */
+.fig ol.steps{display:none}
+.fig [data-step]{transition:opacity .25s}
+.fig.stepping [data-step].st-off{opacity:.1}
+.fig.stepping [data-step].st-now{filter:drop-shadow(0 0 3px var(--accent))}
+.stepctl[hidden]{display:none}
+.stepctl{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.stepctl button{border:1px solid var(--rule);background:var(--surface);border-radius:99px;width:28px;height:24px;cursor:pointer;font:inherit;color:var(--ink)}
+.stepnote{margin:8px 0 0;padding:6px 12px;border-radius:8px;background:var(--accent-soft);font-size:14px}
+g.dlink{cursor:pointer}
+g.dlink:hover,g.dlink:focus-visible,g.dl-on{filter:drop-shadow(0 0 2px var(--accent)) drop-shadow(0 0 7px var(--accent))}
+g.dlink:focus{outline:none}
+.dl-flash{animation:dlflash 1.6s ease-out}
+@keyframes dlflash{0%{background:var(--accent-soft)}100%{background:transparent}}
+[data-box]{cursor:help;border-radius:6px;transition:background .15s}
+[data-box]:hover{background:var(--accent-soft)}
+@media print{.stepctl,.stepnote,.stepsw{display:none!important}.fig [data-step]{opacity:1!important}}
+
+/* 1.15 · בחן אותי */
+.fig.quiz g.qbox:not(.q-open) text{opacity:0}
+.fig.quiz g.qbox:not(.q-open){cursor:pointer}
+.fig.quiz g.qbox:not(.q-open) > rect:first-child{stroke:var(--accent)!important;stroke-width:1.6px!important;stroke-dasharray:5 4}
+.fig.quiz g.qbox.q-open text{animation:qin .25s ease-out}
+@keyframes qin{from{opacity:0}to{opacity:1}}
+table.quiz td.q:not(.q-open){color:transparent;cursor:pointer;background:repeating-linear-gradient(135deg,var(--accent-soft) 0 6px,transparent 6px 12px)}
+table.quiz td.q:not(.q-open) *{visibility:hidden}
+.quizsw.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+@media print{.quizsw{display:none!important}.fig.quiz g.qbox text{opacity:1!important}table.quiz td.q{color:inherit!important;background:none!important}table.quiz td.q *{visibility:visible!important}}
+
+/* 1.15 · פס כלים צף על הגרף, שקוף עד שעומדים עליו */
+.fig.floatbar > .figbar,.tbhost > .tbbar{position:absolute;inset-inline-start:8px;max-width:calc(100% - 16px);width:max-content;margin:0;padding:4px;border:0;border-radius:99px;
+  background:color-mix(in srgb,var(--surface) 78%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);
+  box-shadow:0 1px 2px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.10);opacity:0;transition:opacity .18s;z-index:3}
+.fig.floatbar > .figbar .figzoom{margin-inline-start:0}
+.fig.floatbar:hover > .figbar,.fig.floatbar:focus-within > .figbar,.fig.floatbar.stepping > .figbar,.fig.floatbar.quiz > .figbar,
+.tbhost:hover > .tbbar,.tbhost:focus-within > .tbbar,.tbhost:has(table.quiz) > .tbbar,.tbhost:has(table.sorted) > .tbbar{opacity:1}
+.tbhost{position:relative}
+.tbhost > .tbbar{bottom:8px}
+.barmore{display:none}
+@media (hover:none){
+  .fig.floatbar > .figbar,.tbhost > .tbbar{opacity:1}
+  .barmore{display:inline-block;border:0;background:none;font:inherit;font-size:12px;font-weight:700;color:var(--ink);padding:2px 10px;border-radius:99px;cursor:pointer}
+  .figbar:not(.open) > :not(.barmore){display:none!important}
+  .fig.stepping > .figbar > .barmore,.fig.quiz > .figbar > .barmore{display:none}
+  .fig.stepping > .figbar > :not(.barmore),.fig.quiz > .figbar > :not(.barmore){display:revert!important}
+  .fig.floatbar > .figbar .stepctl[hidden]{display:none!important}
+}
+@media print{.fig.floatbar > .figbar,.tbhost > .tbbar{display:none!important}}
+
 </style>
 <script>
 document.documentElement.classList.add('js');
@@ -949,7 +1030,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
 <section class="hero">
   <p class="course">סין, אסטרטגיה ובטחון לאומי · שיעור 4</p>
   <h1 class="title">סין בתקופתו של מאו, <bdi dir="ltr">1949–1976</bdi></h1>
-  <div class="meta"><span>אלכסנדר ב. פבזנר</span><span>8.11.2026, והמשך ב-15.11.2026</span><span>מקורות: מצגת (29 שקפים), מצגת השלמה (15 שקפים), סיכום כיתה של טל נתן (תחילת הרצאה 5)</span><span class="unclear">אין תמלול: הסיכום מבוסס על המצגות ועל סיכום כיתה של סטודנט</span></div>
+  <div class="meta"><span>אלכסנדר ב. פבזנר</span><span>8.11.2026, והמשך ב-15.11.2026</span><span>מקורות: מצגת (29 שקפים), מצגת השלמה (15 שקפים), סיכום כיתה של טל נתן (הרצאה 4 ותחילת הרצאה 5)</span><span class="unclear">אין תמלול: הסיכום מבוסס על המצגות ועל סיכום כיתה של סטודנט</span></div>
 
   <ul class="chips" id="chips">
     <li><a href="#t1" data-topic="t1"><span class="n">1</span>מיאן-אן לשלטון</a></li>
@@ -979,7 +1060,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
   <p class="gist"><span class="lbl">בשורה אחת</span>הקמת הרפובליקה העממית ב-1949 לא סיימה את המהפכה אלא פתחה מהפכה פוליטית שלא נגמרת: מאו לא נתן למדינה להתמסד, ושני הקמפיינים הגדולים שלו, הקפיצה הגדולה קדימה ומהפכת התרבות, הסתיימו ברעב המוני ובעשור אבוד. <span class="ref">שקף 7</span> <span class="ref">מצגת ההשלמה, שקף 1</span> <span class="ref">סיכום כיתה, הרצאה 5</span></p>
 
   <div class="box flag"><span class="lbl">⚠ על המקורות של הסיכום הזה</span>
-    <p>לשיעור הזה יש שלושה מקורות, וההפניות מבחינות ביניהם. "שקף" מפנה למצגת הראשית של השיעור. "מצגת ההשלמה" היא מצגת של 15 אינפוגרפיקות באנגלית שמסכמת את כל התקופה. "סיכום כיתה" הוא הסיכום של טל נתן. בסיכום הכיתה אין רשימות מהשיעור של 8.11: מופיעה רק הכותרת. החומר על מאה הפרחים, הקפיצה הגדולה ומהפכת התרבות נרשם בתחילת ההרצאה של 15.11, ולכן הנושאים הראשונים כאן (יאן-אן, קוריאה, מדיניות החוץ) נשענים על המצגות בלבד. קריאת החובה, Zheng (2014), משולבת בטקסט במקומות שבהם היא מרחיבה את ההסבר, עם הפניה לעמוד. <span class="ref">שקף 1</span> <span class="ref">סיכום כיתה, הרצאה 4</span> <span class="ref">סיכום כיתה, הרצאה 5</span></p></div>
+    <p>לשיעור הזה יש שלושה מקורות, וההפניות מבחינות ביניהם. "שקף" מפנה למצגת הראשית של השיעור. "מצגת ההשלמה" היא מצגת של 15 אינפוגרפיקות באנגלית שמסכמת את כל התקופה. "סיכום כיתה" הוא הסיכום של טל נתן. הרשימות מהשיעור של 8.11 (הרצאה 4 בסיכום הכיתה) הושלמו אחרי שהסיכום נכתב, ונוספו לנושאים <bdi dir="ltr">1–4</bdi>: יאן-אן והאמנות המהפכנית, בניית המדינה ומלחמת קוריאה, מדיניות החוץ ומאה הפרחים. תחילת הרשימות האלה, על תקופת יאן-אן, מלחמת העולם השנייה ומשלחת דיקסי, שייכת לשיעור 3 ונוספה שם. החומר על הקפיצה הגדולה ומהפכת התרבות נרשם בתחילת ההרצאה של 15.11 (הרצאה 5). קריאת החובה, Zheng (2014), משולבת בטקסט במקומות שבהם היא מרחיבה את ההסבר, עם הפניה לעמוד. <span class="ref">שקף 1</span> <span class="ref">סיכום כיתה, הרצאה 4</span> <span class="ref">סיכום כיתה, הרצאה 5</span></p></div>
 
   <div class="card">
     <h3>הרעיונות המרכזיים</h3>
@@ -1037,7 +1118,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
         <span class="hint">לחצו כדי לראות את ההגדרה</span>
       </div>
       <div class="flash" id="c-struggle" data-concept="struggle-session" data-src="שיעור 4" tabindex="0">
-        <p class="t">ישיבות מאבק וביקורת עצמית</p>
+        <p class="t">ישיבות מאבק וביקורת עצמית</p><div class="en"><bdi lang="en" class="long">Struggle sessions · Self-Criticism</bdi></div>
         <p class="def">הגדרה מפורשת לא מופיעה במצגת. מאשימים אדם שהוא אנטי-מהפכן ומכריחים אותו לבקר את עצמו ולומר במה שגה, בלי לומר לו במה הוא מואשם. פקידי מפלגה הועמדו בכיכר עם שלט שעליו שמם וההאשמה, והוכו. <span class="ref">שקפים <bdi dir="ltr">23–25</bdi></span> <span class="ref">סיכום כיתה, הרצאה 5</span></p>
         <span class="hint">לחצו כדי לראות את ההגדרה</span>
       </div>
@@ -1066,6 +1147,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
 
   <figure class="fig" id="tl-mao-era">
     <figcaption>תקופת מאו במבט אחד, <bdi dir="ltr">1950–1976</bdi></figcaption>
+    <p class="gist"><b>מה רואים כאן:</b> אירועי התקופה לפי סדר הזמן, מהברית עם ברית המועצות ב-1950 ועד מות מאו ב-9 בספטמבר 1976, לפי שתי המצגות. <span class="ref">מצגת ההשלמה, שקף 6</span> <span class="ref">שקפים <bdi dir="ltr">2–3</bdi></span></p>
     <ol class="timeline">
           <li><span class="when">1950</span><p>הברית עם ברית המועצות: הגנה ותיעוש תמורת ויתורים. <span class="ref">מצגת ההשלמה, שקף 6</span></p></li>
           <li><span class="when"><bdi dir="ltr">1950–1953</bdi></span><p>מלחמת קוריאה. <span class="ref">שקף 10</span> <span class="ref">שקף 11</span></p></li>
@@ -1088,23 +1170,33 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
     <summary><span class="n">1</span><span class="head"><h3>מאיפה מאו בא</h3><span class="tgist">הכלים של השלטון, אחדות כפויה של פוליטיקה ואמנות וטיהורים, נבנו עוד לפני שהמפלגה תפסה את המדינה.</span></span>
       <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
     <div class="body">
-      <p>מאו דזה-דונג נולד ב-26 בדצמבר 1893 ומת ב-9 בספטמבר 1976. המצגת פותחת בשיר <bdi lang="en" class="long">The East Is Red</bdi>, המזרח הוא אדום. <span class="ref">שקפים <bdi dir="ltr">2–3</bdi></span></p>
+      <p>מאו דזה-דונג (<bdi lang="en">Mao Zedong</bdi>) נולד ב-26 בדצמבר 1893 ומת ב-9 בספטמבר 1976. המצגת פותחת בשיר <bdi lang="en" class="long">The East Is Red</bdi>, המזרח הוא אדום. <span class="ref">שקפים <bdi dir="ltr">2–3</bdi></span></p>
 
       <p>מצגת ההשלמה מתארת את הרקע האינטלקטואלי שלו. הבגידה בסין בוורסאי ב-1919 דחפה אינטלקטואלים לעבר המרקסיזם, שנראה להם המנגנון היחיד שיכול להציל את האומה. מאו גדל במסורת אזורית של מרד אלים בחבל חונאן, שנטעה בו אמונה שעימות פיזי וכוח רצון הם הכרחיים. מנהיגי המפלגה הראשונים מיזגו את התפיסה המרקסיסטית עם היסטוריוגרפיה סינית ועם דחיפות פטריוטית. <span class="ref">מצגת ההשלמה, שקף 2</span></p>
 
       <h4>גרילה כפרית</h4>
       <p class="brief">המסע הארוך הביא את מאו להנהגה, עם אסטרטגיה של כפר שמכתר את הערים. <span class="ref">מצגת ההשלמה, שקף 3</span></p>
-      <p>לפי מצגת ההשלמה, המסע הארוך וועידת דזון-אי ב-1935 אפשרו למאו לדחוק את ההנהגה האורתודוקסית שנתמכה בידי מוסקבה. המרד העירוני שהעדיפו אנשי מוסקבה נכשל כישלון חרוץ, ומאו ניסח חלופה: עימות ממושך בעצימות נמוכה שנשען על אזורי בסיס כפריים, עד לכיתור הערים. <span class="ref">מצגת ההשלמה, שקף 3</span></p>
+      <p>לפי מצגת ההשלמה, המסע הארוך (<bdi lang="en">Long March</bdi>) וועידת דזון-אי (<bdi lang="en">Zunyi Conference</bdi>) ב-1935 אפשרו למאו לדחוק את ההנהגה האורתודוקסית שנתמכה בידי מוסקבה. המרד העירוני שהעדיפו אנשי מוסקבה נכשל כישלון חרוץ, ומאו ניסח חלופה: עימות ממושך בעצימות נמוכה שנשען על אזורי בסיס כפריים, עד לכיתור הערים. <span class="ref">מצגת ההשלמה, שקף 3</span></p>
+
+      <p>סיכום הכיתה מפרט את הדרך של מאו להנהגה. המפלגה הוקמה בסיוע סובייטי: ברית המועצות שלחה שליחים לעודד מהפכה, מימנה וארגנה, וההשפעה הסובייטית בימים הראשונים של המפלגה הייתה ברורה. מאו היה בין המייסדים, אבל צעיר. אחרי הטבח בשנגחאי ברחו הקומוניסטים דרומה והקימו סובייט, והניסיון נכשל כי האיכרים לא רצו להיפרד מאדמתם לטובת קומונה. בעלי הקרקעות נתפסו ככוח השמרני והריאקציוני ביותר, שצריך לחסל. <span class="ref">סיכום כיתה, הרצאה 4</span></p>
+
+      <p>באמצע המסע הארוך טען מאו שניסו את המודל הסובייטי והוא לא עובד. מרקס כתב על מדינה מתועשת, שבה את המהפכה עושה הפרולטריון, ובסין כמעט לא הייתה תעשייה ורוב האוכלוסייה היו איכרים. החלופה שהציע הייתה חידוש שמשנה את מרקס ונשען על האיכרים, וכך חיזק את מעמדו וסילק את ההשפעה הסובייטית. בוועידת דזון-אי ב-1935 סילק את יריביו הפוליטיים ונעשה מנהיג המפלגה. <span class="ref">מצגת ההשלמה, שקף 3</span> <span class="ref">סיכום כיתה, הרצאה 4</span></p>
 
       <h4>יאן-אן: שליטה מוחלטת</h4>
       <p class="brief">ביאן-אן נבנו הכלים: אמנות בשירות הפוליטיקה, וטיהורים. <span class="ref">שקף 4</span></p>
-      <p>המצגת הראשית מתארת את פורום יאן-אן לספרות ואמנות כסטליניזציה של המפלגה הקומוניסטית הסינית, תחת הכותרת שליטה מוחלטת. בשיחות שנשא שם מאו במאי 1942 הוא דרש אחדות של פוליטיקה ואמנות. <span class="ref">שקף 4</span> <span class="ref">שקף 6</span></p>
+      <p>המצגת הראשית מתארת את פורום יאן-אן לספרות ואמנות (<bdi lang="en" class="long">Yan’an Forum on Literature and Art</bdi>) כסטליניזציה של המפלגה הקומוניסטית הסינית, תחת הכותרת שליטה מוחלטת. בשיחות שנשא שם מאו במאי 1942 הוא דרש אחדות של פוליטיקה ואמנות. <span class="ref">שקף 4</span> <span class="ref">שקף 6</span> אותו ציטוט חוזר בשיעור 6, בשקף שפותח את הדיון בתפקיד התקשורת תחת המפלגה (<a class="xlink" href="../שיעורים/שיעור-06_תקשורת-פוליטית-ותעמולה-בסין-העממית.html#p-content">שיעור 6, נושא 2</a>). <span class="ref">שיעור 6</span></p>
 
       <div class="box quote"><span class="lbl">ציטוט מהמקור</span><blockquote lang="en">What we demand is the unity of politics and art, the unity of content and form, the unity of revolutionary political content and, to the degree possible, of perfect artistic form.</blockquote><p class="tr">תרגום חופשי: מה שאנחנו דורשים הוא אחדות של פוליטיקה ואמנות, אחדות של תוכן וצורה, אחדות של תוכן פוליטי מהפכני, ובמידת האפשר, של צורה אמנותית מושלמת. מאו, שיחות פורום יאן-אן, מאי 1942.</p><span class="ref">שקף 6</span></div>
 
       <p>באותו שקף מופיעים שני פרטים נוספים: בריאיון מ-1945 דיבר מאו על סין חופשית ודמוקרטית ועל זכות בחירה כללית, וב-1946 קבע חו צ'יאו-מו שהחדשות הפכו לשיטת התעמולה החשובה והיעילה ביותר. כרזה משנת 1967 שבמצגת מביאה ציטוט נוסף מאותן שיחות, שלפיו הספרות והאמנות צריכות להשתלב במכונה המהפכנית כולה כנשק לאיחוד העם ולחינוכו ולהשמדת האויב. <span class="ref">שקפים <bdi dir="ltr">5–6</bdi></span></p>
 
-      <p>מצגת ההשלמה מפרטת את המנגנון. <a class="term" href="#c-zhengfeng" data-def="c-zhengfeng">קמפיין התיקון</a> פגע באופן שיטתי ביריבים, והציב את מאו מעל כל ערעור. הביקורת העצמית הכפויה, הווידוי ובניית התיקים האישיים יצרו ארכיטקטורה של טרור אידיאולוגי. לפי ציטוט שמובא שם, מאו הוסיף לביקורת העצמית הלניניסטית הד סיני מסורתי, כשקשר אותה להתבוננות העצמית הקונפוציאנית. <span class="ref">מצגת ההשלמה, שקף 4</span></p>
+      <p>ספרות ואמנות הן כל כלי שאפשר להשפיע בו על מוחות האנשים, כמו המשפיענים היום. בשנים ההן היו אלה בעיקר סופרים, עיתונאים ותיאטרון, שדרכם מגיעים להמונים. המטרה הייתה שהכתיבה והספרות בכל תחום יתאימו לגישה המהפכנית, וישמשו כלי לחינוך מחדש, לאיחוד, ונשק נגד האויב. זה לא רק התוכן והסיסמאות אלא גם הצורה: איך זזים ואיך מציגים. <span class="ref">שקפים <bdi dir="ltr">5–6</bdi></span> <span class="ref">סיכום כיתה, הרצאה 4</span></p>
+
+      <p>זה הרקע לאמנות המהפכנית. במדינה טוטליטרית נדרש כל אזרח לצעוד באופן אחיד לקול חצוצרה אחת, עם סיסמאות אידיאולוגיות אחידות. לפי סיכום הכיתה, זה מה שהמדינה דרשה מכל סיני תחת מאו, וזו גם התמונה שהנשיא היום מנסה להקרין לעולם: 1.4 מיליארד סינים שמקבלים בשמחה את מרות השלטון וצועדים תחת דגל אחד וסיסמה אחת לעבר עתיד מזהיר. ברור שזה לא כך: זה הניסיון של המפלגה. <span class="ref">סיכום כיתה, הרצאה 4</span></p>
+
+      <p>מצגת ההשלמה מפרטת את המנגנון. <a class="term" href="#c-zhengfeng" data-def="c-zhengfeng">קמפיין התיקון</a> (<bdi lang="en" class="long">Yan’an Rectification</bdi>) פגע באופן שיטתי ביריבים, והציב את מאו מעל כל ערעור. הביקורת העצמית הכפויה (<bdi lang="en">Self-Criticism</bdi>), הווידוי ובניית התיקים האישיים יצרו ארכיטקטורה של טרור אידיאולוגי. לפי ציטוט שמובא שם, מאו הוסיף לביקורת העצמית הלניניסטית הד סיני מסורתי, כשקשר אותה להתבוננות העצמית הקונפוציאנית. <span class="ref">מצגת ההשלמה, שקף 4</span></p>
+
+      <p>ביאן-אן היה מאו עסוק בביסוס מעמדו ובהחדרת טוהר אידיאולוגי ומהפכני. מ-1942 ועד 1946 הפך באמצעות טיהורים למנהיג הבלתי מעורער של המפלגה: כל מתנגד הוצג כאנטי-שלטון וכריאקציונר. מאו בא חשבון באופן שיטתי עם יריביו, גם עם המשכילים שבהם. כל זה קרה בזמן מלחמת אזרחים, מלחמה ביפן ומלחמת עולם, כשהמנהיגים דנים בפילוסופיה. <span class="ref">מצגת ההשלמה, שקף 4</span> <span class="ref">סיכום כיתה, הרצאה 4</span></p>
 
       <p>ב-1944 הוחלף הפוליטבירו בסגנון הסובייטי בנשיאות ריכוזית של חמישה: מאו (תיאוריה), ליו שאו-צ'י (המנגנון), ג'ואו אן-לאי (דיפלומטיה), ג'ו דה (צבא) ורן בי-שה (מנהל). כבר אז נקבעו קווי השבר בין הגיוס המתמיד של מאו לבין המיסוד הפרגמטי של ליו וג'ואו. <span class="ref">מצגת ההשלמה, שקף 5</span></p>
 
@@ -1116,12 +1208,14 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
     <summary><span class="n">2</span><span class="head"><h3>בניית המדינה</h3><span class="tgist">השנים הראשונות: ברית לא שוויונית עם סטלין, מלחמה שגיבשה את השליטה מבית, ותחילת הקולקטיביזציה.</span></span>
       <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
     <div class="body">
-      <p>המצגת מסכמת את תקופת הגיבוש והבנייה בשש נקודות: צמיחה ממוצעת של התוצר, מלחמת קוריאה (<bdi dir="ltr">1950–53</bdi>), <a class="term" href="#c-lean" data-def="c-lean">נטייה לצד אחד</a>, תוכנית החומש הראשונה, תחילת הקולקטיביזציה, ואסטרטגיית הפיתוח הכלכלי של מאו, שמבוססת על האיכרים. <span class="ref">שקף 11</span></p>
+      <p>המצגת מסכמת את תקופת הגיבוש והבנייה בשש נקודות: צמיחה ממוצעת של התוצר, מלחמת קוריאה (<bdi dir="ltr">1950–53</bdi>), <a class="term" href="#c-lean" data-def="c-lean">נטייה לצד אחד</a> (<bdi lang="en" class="long">“Leaning on one side”</bdi>), תוכנית החומש הראשונה (<bdi lang="en" class="long">the first Five-Year Plan</bdi>), תחילת הקולקטיביזציה, ואסטרטגיית הפיתוח הכלכלי של מאו, שמבוססת על האיכרים. <span class="ref">שקף 11</span></p>
 
       <div class="data-row">
         <div class="box data"><span class="num">6%</span><p><span class="lbl">נתון</span>קצב הצמיחה הממוצע של התוצר בשנים <bdi dir="ltr">1952–1978</bdi> <span class="ref">שקף 11</span></p></div>
         <div class="box data"><span class="num">16</span><p><span class="lbl">נתון</span>קמפיינים כלל-ארציים בין 1949 ל-1966 <span class="ref">שקף 7</span></p></div>
       </div>
+
+      <p>בהתחלה, כשהקומוניסטים רק ביססו את שלטונם, היו גם רגיעה ושיקום. בפעם הראשונה מזה מאה שנה כל סין הייתה מאוחדת תחת שלטון אחד ויציב, בלי מלחמות, והיה ניסיון אמיתי לשקם את המדינה והכלכלה, לפחות בהתחלה. הקומוניסטים אימצו את המודל הכלכלי הסובייטי: תוכניות חומש ותיעוש מואץ, עם דגש על תעשייה כבדה ופלדה, והלאמת קרקעות וקולקטיביזציה, כמו שעשו הסובייטים באוקראינה בשנות ה-30. בסין הוקמו בתהליך קומונות, שבהן כולם מעבדים יחד את הקרקע. הבסיס והמשענת של כל המאמצים היו האיכרים. השנים <bdi dir="ltr">1953–1955</bdi> היו שנים של הצלחה, שגשוג כלכלי ושקט יחסי. <span class="ref">שקף 11</span> <span class="ref">סיכום כיתה, הרצאה 4</span></p>
 
       <h4>הברית עם ברית המועצות</h4>
       <p class="brief">ברית לא סימטרית: הגנה ותיעוש תמורת ויתורים שהרגיזו את הלאומיים הסינים. <span class="ref">מצגת ההשלמה, שקף 6</span></p>
@@ -1129,12 +1223,17 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
 
       <h4>מלחמת קוריאה</h4>
       <p class="brief">מבחן צבאי קשה מבחוץ, שהצדיק טיהורים וריכוז מבפנים. <span class="ref">שקף 10</span></p>
-      <p>המצגת הראשית מציגה את מהלך המלחמה בארבע מפות: 25 ביוני 1950, 14 בספטמבר 1950, 25 בנובמבר 1950, ו-27 ביולי 1953. <span class="ref">שקף 10</span></p>
+      <p>המצגת הראשית מציגה את מהלך מלחמת קוריאה (<bdi lang="en">The Korean War</bdi>) בארבע מפות: 25 ביוני 1950, 14 בספטמבר 1950, 25 בנובמבר 1950, ו-27 ביולי 1953. <span class="ref">שקף 10</span></p>
 
       <p>לפי מצגת ההשלמה, המלחמה הייתה מבחן צבאי קשה, וגם זרז לגיבוש פוליטי מוחלט מבית. מאו ראה בהתערבות צורך, כדי להגן על הבסיס התעשייתי בצפון-מזרח ולמנוע כיתור אמריקאי. המלחמה מבחוץ הצדיקה טיהורים פנימיים נרחבים וחיסול של מתנגדים פוליטיים, והאיצה את ריכוז הכלכלה ואת הקמת ועדות השכונה בערים, לפיקוח על כל האוכלוסייה. <span class="ref">מצגת ההשלמה, שקף 7</span></p>
 
+      <p>סיכום הכיתה מתאר את מהלך המלחמה. קים בא לסטלין ואמר שהוא רוצה לפלוש לדרום, ששליטו היה בובה אמריקאית. סטלין תמך בו, וקים ביקש תמיכה גם מהסינים. היה נאום של מזכיר המדינה שקבע את הקו ולא כלל בו את קוריאה, ויש הטוענים שזה מה שגרם למלחמה, אף שהצפון תכנן לפלוש בכל מקרה. הצפון הפתיע את הדרום והתקדם, האמריקאים שלחו תגבורות ודחקו אותו צפונה, וכשהסינים ראו כוחות אמריקאיים על הגבול שלהם, שלחו צבא מתנדבים <span class="unclear">(ברשימות: "במדים קוריאניים")</span>. המלחמה נגמרה בלי שינוי, בהפסקת אש ולא בהסכם שלום, והיא בעיה לא פתורה עד היום. זו הייתה הפעם הראשונה שסינים ואמריקאים הרגו אלה את אלה, אחרי שעד אז היו ידידים ונלחמו יחד. <span class="ref">שקף 10</span> <span class="ref">סיכום כיתה, הרצאה 4</span></p>
+
+      <p>סיכום הכיתה מוסיף מניעים של מאו להתערבות. הרפובליקה העממית הייתה בת פחות משנה, והטענה היא שמאו לא תומרן בידי סטלין, אלא ניצל את ההזדמנות להראות שהוא שחקן עצמאי וחזק, שמחליט בעצמו לצאת למלחמה ואינו בכיס הסובייטי. הלאומנים היו המאומנים והמנוסים יותר, צבא מודרני עם גנרלים וחיילים, ורובם נשארו בסין כשמאו תפס את השלטון <span class="unclear">(ברשימות כתוב שחלקם ברחו ליפן)</span>. את מי שנשארו שלח מאו להילחם בקוריאה <span class="unclear">(ברשימות: "לדרום קוריאה")</span>, וכך נפטר מכוחות מתנגדים, עזר לדיקטטור בעל בריתו, והראה לסטלין שהוא שחקן רציני שצריך להתחשב בו. <span class="ref">סיכום כיתה, הרצאה 4</span></p>
+
       <div class="box flag"><span class="lbl">⚠ פער בתוך החומר</span>
-        <p>תוכנית החומש הראשונה מתוארכת בשקף ל-<bdi dir="ltr">1953–58</bdi>, כלומר שש שנים. כדאי לברר אם הכוונה ל-<bdi dir="ltr">1953–57</bdi>. בנוסף, במצגת ההשלמה יש גרף של הוצאות להורג של אנטי-מהפכנים בשנים <bdi dir="ltr">1950–1953</bdi> שמראה עלייה משנה לשנה, אבל אין עליו מספרים, ולכן אי אפשר ללמוד ממנו נתון. <span class="ref">שקף 11</span> <span class="ref">מצגת ההשלמה, שקף 7</span></p></div>
+        <p>תוכנית החומש הראשונה מתוארכת בשקף ל-<bdi dir="ltr">1953–58</bdi>, כלומר שש שנים. כדאי לברר אם הכוונה ל-<bdi dir="ltr">1953–57</bdi>. בנוסף, במצגת ההשלמה יש גרף של הוצאות להורג של אנטי-מהפכנים בשנים <bdi dir="ltr">1950–1953</bdi> שמראה עלייה משנה לשנה, אבל אין עליו מספרים, ולכן אי אפשר ללמוד ממנו נתון. <span class="ref">שקף 11</span> <span class="ref">מצגת ההשלמה, שקף 7</span></p>
+        <p>גם תקופת הצמיחה שונה בין המקורות: בשקף, צמיחה ממוצעת של 6% בשנים <bdi dir="ltr">1952–1978</bdi>, ובסיכום הכיתה, שיעור צמיחה של 6% מ-1952 ועד 1962 והרפורמות בשוק. הנתון שבראש הנושא הולך לפי המצגת. כדאי לברר עם המרצה. <span class="ref">שקף 11</span> <span class="ref">סיכום כיתה, הרצאה 4</span></p></div>
 
       <button class="learned" type="button" data-topic="t2" aria-pressed="false">✓ סימנתי כנלמד</button>
     </div>
@@ -1144,7 +1243,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
     <summary><span class="n">3</span><span class="head"><h3>עקרונות מדיניות החוץ</h3><span class="tgist">חמישה עקרונות מ-1954, שנועדו לפנות למדינות הלא-קומוניסטיות של אסיה.</span></span>
       <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
     <div class="body">
-      <p>לפי המצגת, ההחלטות של סין בשאלות של מדיניות חוץ נגזרות מ<a class="term" href="#c-five" data-def="c-five">חמשת העקרונות של דו-קיום בשלום</a>. הדמות שמזוהה איתם בשקף היא ג'ואו אן-לאי (<bdi dir="ltr">1898–1976</bdi>). <span class="ref">שקף 8</span></p>
+      <p>לפי המצגת, ההחלטות של סין בשאלות של מדיניות חוץ נגזרות מ<a class="term" href="#c-five" data-def="c-five">חמשת העקרונות של דו-קיום בשלום</a> (<bdi lang="en" class="long">Five Principles of Peaceful Coexistence</bdi>). הדמות שמזוהה איתם בשקף היא ג'ואו אן-לאי (<bdi lang="en">Zhou Enlai</bdi>) (<bdi dir="ltr">1898–1976</bdi>). <span class="ref">שקף 8</span></p>
       <ol>
         <li>כבוד הדדי לריבונות ולשלמות הטריטוריאלית.</li>
         <li>אי-תוקפנות הדדית.</li>
@@ -1153,7 +1252,9 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
         <li>דו-קיום בשלום.</li>
       </ol>
 
-      <p>ההנהגה הסינית ניסחה את העקרונות ב-1954, כשסין, עם ממשלה קומוניסטית, ניסתה לפנות למדינות הלא-קומוניסטיות של אסיה. השקף הבא מציג את ג'ואו אן-לאי בוועידת בנדונג, באפריל 1955. <span class="ref">שקפים <bdi dir="ltr">8–9</bdi></span></p>
+      <p>ההנהגה הסינית ניסחה את העקרונות ב-1954, כשסין, עם ממשלה קומוניסטית, ניסתה לפנות למדינות הלא-קומוניסטיות של אסיה. השקף הבא מציג את ג'ואו אן-לאי בוועידת בנדונג (<bdi lang="en">Bandung Conference</bdi>), באפריל 1955. <span class="ref">שקפים <bdi dir="ltr">8–9</bdi></span></p>
+
+      <p>העקרונות נוסחו כשהרפובליקה העממית הייתה צעירה וחלשה. סין לא הייתה חלק מהמחנה האמריקאי. היא הייתה במחנה הסובייטי, אבל לא באופן רשמי: היא הזדהתה עם המודל הסובייטי, למשל בהלאמת הקרקע, אבל תמיד הייתה עצמאית יותר. היא לא הייתה גרורה סובייטית כמו פולין, אלא תמיד בצד הסיני בלבד. ועידת בנדונג הייתה אחת ההופעות הראשונות של סין הקומוניסטית על הבמה הבינלאומית, ועידה של כל המדוכאים, ובהם נאצר. ב-1961, כשנוסדה רשמית תנועת המדינות הבלתי מזדהות, עם יוגוסלביה והודו, סין לא הצטרפה. <span class="ref">שקף 9</span> <span class="ref">סיכום כיתה, הרצאה 4</span></p>
 
       <button class="learned" type="button" data-topic="t3" aria-pressed="false">✓ סימנתי כנלמד</button>
     </div>
@@ -1165,12 +1266,21 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
     <div class="body">
       <p>הקמת הרפובליקה העממית ב-1949 הייתה נקודת ההתחלה של מהפכה פוליטית שאינה נגמרת. הייתה מנוחה קלה, אבל האינסטינקטים המהפכניים של מאו וחבריו לא נתנו לו לנוח על זרי הדפנה, והמהפכה נמשכה גם אחרי שהמדינה כבר קמה. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
 
-      <p>המצגת מציבה את <a class="term" href="#c-flowers" data-def="c-flowers">תנועת מאה הפרחים</a> כרקע לקפיצה הגדולה קדימה. מאו יזם אותה במאי 1956, והיא הסתיימה ב-8 ביוני 1957 במאמר מערכת בעיתון המפלגה, יומון העם. <span class="ref">שקף 12</span></p>
+      <p>כך גם ברשימות מהרצאה 4: 1949 לא סיימה תקופה אלא פתחה תקופה חדשה, המשך של המהפכה. עד אז שלטו הקומוניסטים רק בחלק מסין, והיו עסוקים במלחמה ביפנים ובמלחמת האזרחים, וביסוס השלטון בכל המדינה לקח כמה חודשים. מכאן ניסיון בקנה מידה אדיר להפוך את סין למדינה מסוג חדש באמצעות מהפכה ואמונה בצדקת הדרך. עד 1966 היו 16 מסעות פוליטיים ברחבי סין, במקום להתמקד בבניין המדינה. <span class="ref">שקף 7</span> <span class="ref">סיכום כיתה, הרצאה 4</span></p>
+
+      <p>המצגת מציבה את <a class="term" href="#c-flowers" data-def="c-flowers">תנועת מאה הפרחים</a> (<bdi lang="en" class="long">Hundred Flowers movement</bdi>) כרקע לקפיצה הגדולה קדימה (<bdi lang="en">Great Leap Forward</bdi>). מאו יזם אותה במאי 1956, והיא הסתיימה ב-8 ביוני 1957 במאמר מערכת בעיתון המפלגה, יומון העם. <span class="ref">שקף 12</span></p>
 
       <p>בשיעור היא תוארה כניסיון, אמיתי או מתחכם, להבין מי תומך במפלגה ומי מתנגד לה. מאו עודד ביקורת על המפלגה, והגיעו תגובות וביקורת רבות. לא ידוע אם הדבר תוכנן מראש. התגובה של המפלגה הייתה דיכוי פוליטי וכליאה. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
 
+      <p>הרשימות מהרצאה 4 מפרטות יותר. אחרי שנות ההצלחה והשקט היחסי, מאו וההנהגה חשו בטוחים בעצמם, ומאו החליט לעשות ניסוי: לתת לציבור אפשרות להתבטא ולמתוח ביקורת. בהתחלה עודדו אותו בעדינות, ואחר כך בשכנוע חזק, להביע את דעתו על המהפכה ועל הצלחותיה. התנועה התחילה במאי 1956 והסתיימה ביוני 1957, כי קולות הביקורת הקטנים התעצמו: ביקורת על האלימות ועל הפקעת הקרקעות, על האטימות ועל הבירוקרטיה. מאו נכנס להלם ועצר את התנועה, ובמקומה התחיל קמפיין נגדי. <span class="ref">שקף 12</span> <span class="ref">סיכום כיתה, הרצאה 4</span></p>
+
+      <p>האם זה היה תכסיס? אי אפשר לדעת. ככל הנראה זה היה היבריס של מי שהאמין בעצמו. מאוחר יותר נימק מאו שזה היה תרגיל, כדי לזהות את האויבים והמתנגדים, אבל כנראה לא ציפה לכמות כזאת של התנגדות. <span class="ref">סיכום כיתה, הרצאה 4</span></p>
+
+      <p>הנקודה שמסומנת ברשימות כחשובה ביותר: התנועה התחילה במאי 1956, וקצת לפני כן נשא חרושצ'וב את הנאום הסודי, שהתפרסם אחרי זמן מה, ובו מתח ביקורת על סטלין ועל פולחן האישיות שלו. מאו, שתואר ברשימות כפרנואיד, חשש שהביקורת תגיע גם אליו, כנאמן של סטלין שמקדם פולחן אישיות. לכן ייתכן שמאה הפרחים הייתה ניסיון של ההנהגה לשחרר מעט קיטור, כדי לא להגיע למצב כמו בברית המועצות, וכשהביקורת הייתה גדולה מהצפוי, סגרו אותה. <span class="ref">מצגת ההשלמה, שקף 8</span> <span class="ref">סיכום כיתה, הרצאה 4</span></p>
+
       <figure class="fig">
         <figcaption>מליברליזציה קצרה לטיהור, לפי מצגת ההשלמה <span class="ref">מצגת ההשלמה, שקף 8</span></figcaption>
+        <p class="gist"><b>מה רואים כאן:</b> הליברליזציה הקצרה של מאה הפרחים והדיכוי שאחריה בקמפיין נגד הימין, בשלוש תחנות: הנאום הסודי של חרושצ'וב (פברואר 1956), הזמנת הביקורת (מאי 1957), והיפוך חד לחיסול המבקרים (יולי 1957). <span class="ref">מצגת ההשלמה, שקף 8</span></p>
         <ol class="timeline">
           <li><span class="when">פברואר 1956</span><p>הנאום הסודי של חרושצ'וב: הדה-סטליניזציה מערערת את מאו. <span class="ref">מצגת ההשלמה, שקף 8</span></p></li>
           <li><span class="when">מאי 1957</span><p>מאה הפרחים פורחים: מאו מזמין ביקורת של אינטלקטואלים כדי לשחרר לחץ חברתי. שטף בלתי צפוי של התנגדות מאיים על הלגיטימציה של המשטר. <span class="ref">מצגת ההשלמה, שקף 8</span></p></li>
@@ -1179,7 +1289,8 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
       </figure>
 
       <div class="box flag"><span class="lbl">⚠ פערים בתאריכים</span>
-        <p>תנועת מאה הפרחים מתוארכת במצגת הראשית פעם אחת למאי עד יוני 1957, ופעם אחרת ממאי 1956 עד 8 ביוני 1957. נראה שהתאריך הראשון מתייחס לשיא הביקורת והשני לקמפיין כולו, אבל הדבר לא כתוב במפורש. בנוסף, בסיכום הכיתה כתוב שהביקורת הסובייטית על פולחן האישיות של סטלין הייתה ב-1945, ואילו מצגת ההשלמה מתארכת את הנאום הסודי של חרושצ'וב לפברואר 1956. הסיכום כאן הולך לפי המצגת. <span class="ref">שקף 7</span> <span class="ref">שקף 12</span> <span class="ref">מצגת ההשלמה, שקף 8</span> <span class="ref">סיכום כיתה, הרצאה 5</span></p></div>
+        <p>תנועת מאה הפרחים מתוארכת במצגת הראשית פעם אחת למאי עד יוני 1957, ופעם אחרת ממאי 1956 עד 8 ביוני 1957. נראה שהתאריך הראשון מתייחס לשיא הביקורת והשני לקמפיין כולו, אבל הדבר לא כתוב במפורש. בנוסף, בסיכום הכיתה כתוב שהביקורת הסובייטית על פולחן האישיות של סטלין הייתה ב-1945, ואילו מצגת ההשלמה מתארכת את הנאום הסודי של חרושצ'וב לפברואר 1956. הסיכום כאן הולך לפי המצגת. <span class="ref">שקף 7</span> <span class="ref">שקף 12</span> <span class="ref">מצגת ההשלמה, שקף 8</span> <span class="ref">סיכום כיתה, הרצאה 5</span></p>
+        <p>הרשימות מהרצאה 4 בסיכום הכיתה מתארכות את התנועה ממאי 1956 עד יוני 1957, כמו שקף 12, וממקמות את הנאום הסודי קצת לפני מאי 1956, בהתאם למצגת ההשלמה. מצגת ההשלמה, לעומת זאת, מתארכת את הזמנת הביקורת למאי 1957. כדאי לברר עם המרצה. <span class="ref">שקף 12</span> <span class="ref">מצגת ההשלמה, שקף 8</span> <span class="ref">סיכום כיתה, הרצאה 4</span></p></div>
 
       <p>באותו שקף שמונה את הקמפיינים מופיעה גם התפיסה של מאו על התקשורת, משנת 1957. <span class="ref">שקף 7</span></p>
 
@@ -1195,7 +1306,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
     <div class="body">
       <h4>למה: לעקוף את המערב</h4>
       <p class="brief">קמפיין כלכלי שנועד להוכיח שהמודל הסיני עולה על המערב ועל הסובייטים. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
-      <p><a class="term" href="#c-leap" data-def="c-leap">הקפיצה הגדולה קדימה</a> הייתה תגובה גם לכישלון של מאה הפרחים וגם למה שקרה בעולם: הביקורת הסובייטית על פולחן האישיות של סטלין, שמאו פירש כמכוונת גם אליו, והביקורת מהמערב. אחרי שהאינטלקטואלים מתחו ביקורת, הוחלט לפתוח בקמפיין כלכלי שיוכיח שהמודל הפוליטי הסיני עולה על מה שיש למערב להציע. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
+      <p><a class="term" href="#c-leap" data-def="c-leap">הקפיצה הגדולה קדימה</a> (<bdi lang="en">Great Leap Forward</bdi>) הייתה תגובה גם לכישלון של מאה הפרחים וגם למה שקרה בעולם: הביקורת הסובייטית על פולחן האישיות של סטלין, שמאו פירש כמכוונת גם אליו, והביקורת מהמערב. אחרי שהאינטלקטואלים מתחו ביקורת, הוחלט לפתוח בקמפיין כלכלי שיוכיח שהמודל הפוליטי הסיני עולה על מה שיש למערב להציע. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
 
       <p>המדד להתקדמות כלכלית ותעשייתית היה אז פלדה, והמטרה המוצהרת הייתה לעקוף את בריטניה בייצור פלדה. מצגת ההשלמה מוסיפה את הצד האידיאולוגי: מאו היה מתוסכל מהתכנון הריכוזי בנוסח הסובייטי, וחיפש דרך סינית ייחודית לקומוניזם, שנשענת על גיוס המוני של כוח העבודה הכפרי ועל להט אידיאולוגי. <span class="ref">מצגת ההשלמה, שקף 9</span> <span class="ref">סיכום כיתה, הרצאה 5</span> קריאת החובה מסבירה מה הפריע למאו בתכנון הסובייטי: הוא היה מוטה נגד תעשייה קטנה, נגד טכנולוגיה עתירת עבודה ונגד חקלאות, ולא התאים למדינה עם אוכלוסייה עצומה ורמה טכנולוגית נמוכה. בקפיצה הגדולה גיוס המוני היה אמור להחליף את התכנון הריכוזי, והיעד היה לעקוף את בריטניה בתוך 15 שנה. <a class="ref cref" href="../קריאה/Zheng-2014_המורשת-המאואיסטית.html">קריאה: Zheng, 2014, עמ' 11</a></p>
 
@@ -1203,7 +1314,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
       <p class="brief">מיליוני איכרים עזבו את השדות לכבשני פלדה, והמזון נעלם. <span class="ref">שקפים <bdi dir="ltr">13–14</bdi></span></p>
       <p>השיטה אופיינית למאו: כמו שהמהפכה נשענה על האיכרים, כך גם התיעוש. לקחו מיליוני איכרים, ניתקו אותם מעיבוד האדמה ומייצור המזון, והעבירו אותם לייצור פלדה. הרעיון היה לשלב חקלאות ותעשייה, גם מזון וגם פלדה, אבל בפועל המצב היה בלתי אפשרי: האיכרים נדרשו להקים כבשנים ולהתיך פלדה, ובזמן הזה לא עסקו בחקלאות. <span class="ref">שקפים <bdi dir="ltr">13–14</bdi></span> <span class="ref">סיכום כיתה, הרצאה 5</span></p>
 
-      <p>מצגת ההשלמה קוראת לזה כאוס מוסדי: האיחוד הכפוי לקומונות עממיות, והסטת העבודה החקלאית לכבשני פלדה בחצרות, הביאו לקריסה כלכלית מוחלטת. גרף שם מציג פער הולך וגדל בין דיווחי התבואה המפוברקים של המדינה לבין היבול בפועל, בשנים <bdi dir="ltr">1958–1962</bdi>. <span class="ref">מצגת ההשלמה, שקף 9</span> לפי קריאת החובה, כבר ב-1959 נאלצה סין, לראשונה מאז המהפכה, לייבא חיטה מהמערב כדי למנוע רעב המוני, והביזור הרדיקלי החליש את השליטה של המרכז בכלכלה ואת יכולתו לגבות הכנסות. <a class="ref cref" href="../קריאה/Zheng-2014_המורשת-המאואיסטית.html">קריאה: Zheng, 2014, עמ' 11</a></p>
+      <p>מצגת ההשלמה קוראת לזה כאוס מוסדי: האיחוד הכפוי לקומונות עממיות (<bdi lang="en">People’s Communes</bdi>), והסטת העבודה החקלאית לכבשני פלדה בחצרות, הביאו לקריסה כלכלית מוחלטת. גרף שם מציג פער הולך וגדל בין דיווחי התבואה המפוברקים של המדינה לבין היבול בפועל, בשנים <bdi dir="ltr">1958–1962</bdi>. <span class="ref">מצגת ההשלמה, שקף 9</span> לפי קריאת החובה, כבר ב-1959 נאלצה סין, לראשונה מאז המהפכה, לייבא חיטה מהמערב כדי למנוע רעב המוני, והביזור הרדיקלי החליש את השליטה של המרכז בכלכלה ואת יכולתו לגבות הכנסות. <a class="ref cref" href="../קריאה/Zheng-2014_המורשת-המאואיסטית.html">קריאה: Zheng, 2014, עמ' 11</a></p>
 
       <h4>התוצאה: הרעב</h4>
       <p class="brief">עשרות מיליוני מתים, והמספר המדויק לא ידוע. <span class="ref">שקף 15</span></p>
@@ -1219,13 +1330,13 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
       <p class="brief">דיקטטור לא שומע אמת: מי שדיווח על הרעב נענש. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
       <p>דיקטטורים לא אוהבים לשמוע את האמת. כשהגיעו ידיעות מהפרובינציות לא האמינו להן, וגם כשבכירים ירדו לשטח, לקח זמן לעצור את המדיניות. אשתו של נשיא סין נשלחה לשטח ודיווחה על מה שראתה. לא אהבו את מה שסיפרה, והתנכלו לה ולנשיא. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
 
-      <p>מצגת ההשלמה מביאה את המקרה של שר ההגנה, המרשל פנג דה-חוואי: מאו טיהר אותו משום שביקר את הרעב, וכך הבטיח שחנופה תחליף דיווח אובייקטיבי. פנג, שנלחם בקוריאה, שלח למאו מכתב פרטי, ומאו הקריא אותו בוועידה הגדולה. <span class="ref">שקף 26</span> <span class="ref">מצגת ההשלמה, שקף 9</span> <span class="ref">סיכום כיתה, הרצאה 5</span></p>
+      <p>מצגת ההשלמה מביאה את המקרה של שר ההגנה, המרשל פנג דה-חוואי (<bdi lang="en">Peng Dehuai</bdi>): מאו טיהר אותו משום שביקר את הרעב, וכך הבטיח שחנופה תחליף דיווח אובייקטיבי. פנג, שנלחם בקוריאה, שלח למאו מכתב פרטי, ומאו הקריא אותו בוועידה הגדולה. <span class="ref">שקף 26</span> <span class="ref">מצגת ההשלמה, שקף 9</span> <span class="ref">סיכום כיתה, הרצאה 5</span></p>
 
       <h4>אחרי הכישלון: שני קווים</h4>
       <p class="brief">ליו ודנג שיקמו את הכלכלה, ומאו, שנדחק הצידה, חיפש דרך לחזור. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
       <p>כשהובנו ממדי האסון, ירד מעט כוחו של מאו במפלגה. אנשים אחרים קיבלו החלטות בלי להתייעץ איתו והזיזו אותו מעט הצידה. מאו לא השלים עם זה, ותגובתו הייתה מהפכת התרבות. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
 
-      <p class="compare-title"><a class="term" href="#c-twolines" data-def="c-twolines">שני הקווים</a>, <bdi dir="ltr">1962–1965</bdi>, לפי מצגת ההשלמה</p>
+      <p class="compare-title"><a class="term" href="#c-twolines" data-def="c-twolines">שני הקווים</a> (<bdi lang="en">The “Two Lines”</bdi>), <bdi dir="ltr">1962–1965</bdi>, לפי מצגת ההשלמה</p>
       <div class="compare">
         <div class="side"><span class="lbl">הקו הפרגמטי: ליו ודנג</span><p>שיקום כלכלי: פירוק הקומונות והחזרת החלקות הפרטיות. דגש על תמריצים חומריים, מומחיות טכנית ויציבות חברתית, על פני טוהר אידיאולוגי. <span class="ref">מצגת ההשלמה, שקף 10</span></p></div>
         <div class="side"><span class="lbl">הקו הרדיקלי: מאו</span><p>מתקפת נגד: תנועת החינוך הסוציאליסטי, שנועדה להקצין מחדש את ההמונים. התעקשות על מאבק מעמדות קבוע, גיוס המונים, ומאבק ברוויזיוניזם בנוסח הסובייטי. <span class="ref">מצגת ההשלמה, שקף 10</span></p></div>
@@ -1239,7 +1350,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
     <summary><span class="n">6</span><span class="head"><h3>מהפכת התרבות</h3><span class="tgist">מאו עוקף את המפלגה, משלהב את הצעירים נגד המורים והפקידים, ומפיל את יורשיו.</span></span>
       <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
     <div class="body">
-      <p>המצגת מציגה את <a class="term" href="#c-cr" data-def="c-cr">מהפכת התרבות</a> דרך שלושה קטעים מספרו של הנרי קיסינג'ר על סין. לפיו, מאו פתח במה שקיווה שיהיה ההסתערות האחרונה על השרידים העיקשים של התרבות הסינית המסורתית, ומתוך ההריסות ניבא שיקום דור חדש וטהור אידיאולוגית. <span class="ref">שקף 16</span></p>
+      <p>המצגת מציגה את <a class="term" href="#c-cr" data-def="c-cr">מהפכת התרבות</a> (<bdi lang="en" class="long">The Great Proletarian Cultural Revolution</bdi>) דרך שלושה קטעים מספרו של הנרי קיסינג'ר על סין. לפיו, מאו פתח במה שקיווה שיהיה ההסתערות האחרונה על השרידים העיקשים של התרבות הסינית המסורתית, ומתוך ההריסות ניבא שיקום דור חדש וטהור אידיאולוגית. <span class="ref">שקף 16</span></p>
 
       <div class="box quote"><span class="lbl">ציטוט מהמקור</span><blockquote lang="en">He propelled China into the decade of ideological frenzy, vicious factional politics, and near civil war known as the Great Proletarian Cultural Revolution.</blockquote><p class="tr">תרגום חופשי: הוא דחף את סין אל עשור של טירוף אידיאולוגי, פוליטיקה פלגנית אכזרית וכמעט מלחמת אזרחים, שידוע בשם מהפכת התרבות הפרולטרית הגדולה. קיסינג'ר, <bdi lang="en">On China</bdi>, 2011, עמ' 192, כפי שמובא בשקף.</p><span class="ref">שקף 16</span></div>
 
@@ -1247,7 +1358,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
 
       <h4>מאו נגד המפלגה</h4>
       <p class="brief">מאו עקף את המפלגה ושלח את הצעירים להפגיז את המטה. <span class="ref">שקף 18</span></p>
-      <p>מאו רצה לשנות את סין אבל לא יכול היה להישען על המפלגה, כי ראה בה את הבעיה: היא לא סרה למרותו. לכן נשען על הצעירים, <a class="term" href="#c-redguards" data-def="c-redguards">המשמרות האדומים</a>: בני נוער שנולדו לתוך המציאות החדשה, ושולהבו להיות חלק מהמהפכה. מאו עצמו שלח סיסמאות מביתו. אחת הכרזות שבמצגת נושאת את הסיסמה <bdi lang="en">Bombard the Headquarters</bdi>, הפגיזו את המטה. <span class="ref">שקף 18</span> <span class="ref">סיכום כיתה, הרצאה 5</span></p>
+      <p>מאו רצה לשנות את סין אבל לא יכול היה להישען על המפלגה, כי ראה בה את הבעיה: היא לא סרה למרותו. לכן נשען על הצעירים, <a class="term" href="#c-redguards" data-def="c-redguards">המשמרות האדומים</a> (<bdi lang="en">Red Guards</bdi>): בני נוער שנולדו לתוך המציאות החדשה, ושולהבו להיות חלק מהמהפכה. מאו עצמו שלח סיסמאות מביתו. אחת הכרזות שבמצגת נושאת את הסיסמה <bdi lang="en">Bombard the Headquarters</bdi>, הפגיזו את המטה. <span class="ref">שקף 18</span> <span class="ref">סיכום כיתה, הרצאה 5</span></p>
 
       <div class="box example"><span class="lbl">דוגמה מהשיעור</span><p>המרצה עמד על ההבדל בין מאו לשי ג'ין-פינג, וטען שההשוואה ביניהם אינה נכונה. שי הוא איש של המפלגה, ומשתמש בה כדי לשלוט. מאו, כשהרגיש שהמפלגה אינה נשמעת לו, החליט ללכת נגדה, גם במחיר של הרס עצמי. <span class="ref">סיכום כיתה, הרצאה 5</span></p></div>
 
@@ -1257,19 +1368,19 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
       <p class="brief">בסין המורה הוא המופת, ולכן מי שרוצה לשנות דרך חשיבה תוקף מורים. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
       <p>כאן חוזר קונפוציוס, מורה כל הדורות. בסין המורה הוא הדוגמה והמופת, שלא כמו בתרבויות אירופיות, שבהן המובילים הם אנשי צבא. לכן מי שרוצה לשנות את דרך החשיבה תוקף מורים, ובכל רחבי סין הותקפו מורים באופן פיזי. הושמדו גם מנזרים ומוסדות תרבות. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
 
-      <p>המטרות של המתקפה נקראות במצגת ההשלמה ארבעת הישנים, ובסיכום הכיתה הרשימה שלהן נקטעת. <span class="xs" title="לא מחומר הקורס · ויקיפדיה">אלה רעיונות ישנים, תרבות ישנה, מנהגים ישנים והרגלים ישנים, והמשמרות האדומים יצאו להשמיד אותם בבייג'ינג באוגוסט 1966. <a class="xref" href="https://en.wikipedia.org/wiki/Four_Olds" target="_blank" rel="noopener">⊕ ויקיפדיה: Four Olds ↗</a></span> <span class="ref">מצגת ההשלמה, שקף 11</span> <span class="ref">סיכום כיתה, הרצאה 5</span></p>
+      <p>המטרות של המתקפה נקראות במצגת ההשלמה ארבעת הישנים (<bdi lang="en">Four Olds</bdi>), ובסיכום הכיתה הרשימה שלהן נקטעת. <span class="xs" title="לא מחומר הקורס · ויקיפדיה">אלה רעיונות ישנים, תרבות ישנה, מנהגים ישנים והרגלים ישנים, והמשמרות האדומים יצאו להשמיד אותם בבייג'ינג באוגוסט 1966. <a class="xref" href="https://en.wikipedia.org/wiki/Four_Olds" target="_blank" rel="noopener">⊕ ויקיפדיה: Four Olds ↗</a></span> <span class="ref">מצגת ההשלמה, שקף 11</span> <span class="ref">סיכום כיתה, הרצאה 5</span></p>
 
       <h4>פולחן אישיות כדת</h4>
       <p class="brief">הקומוניזם כתנועה דתית: דמות כמו-אלוהית, טקסים וכרזות נאמנות. <span class="ref">שקפים <bdi dir="ltr">19–25</bdi></span></p>
-      <p>המצגת מציגה סדרה של תמונות: המונים בכיכר עם הספר האדום, כרזה תחת הכותרת מאו דזה-דונג, הקיסר האחרון?, ושלושה תצלומים של <a class="term" href="#c-struggle" data-def="c-struggle">ישיבות מאבק</a> תחת הכותרת <bdi lang="en">(Not) Cultural, Revolution</bdi>. <span class="ref">שקפים <bdi dir="ltr">19–25</bdi></span></p>
+      <p>המצגת מציגה סדרה של תמונות: המונים בכיכר עם הספר האדום, כרזה תחת הכותרת מאו דזה-דונג, הקיסר האחרון?, ושלושה תצלומים של <a class="term" href="#c-struggle" data-def="c-struggle">ישיבות מאבק</a> (<bdi lang="en">Struggle sessions</bdi>) תחת הכותרת <bdi lang="en">(Not) Cultural, Revolution</bdi>. <span class="ref">שקפים <bdi dir="ltr">19–25</bdi></span> על התואר קיסר (חואנג-די) ועל המחזור של שושלות שקמות ונופלות ראו <a class="xlink" href="../שיעורים/שיעור-01-02_יסודות-הציוויליזציה-הסינית.html#p-content">שיעור <bdi dir="ltr">1-2</bdi>, נושאים <bdi dir="ltr">6–7</bdi></a>. <span class="ref">שיעור 1</span></p>
 
-      <p>פולחן האישיות הגיע לרמה של פולחן דתי. המרצה תיאר את הקומוניזם כסוג של תנועה דתית מילנרית, כזאת שמקרבת את הקץ שבסופו נולד עולם חדש: יש לה דמות כמו-אלוהית שסוגדים לה, ויש לה טקסים, צעדות וכרזות של הבעת נאמנות. גם הביקורת העצמית היא מעין טקס דתי, כמו וידוי אצל כומר. הנאשמים לא נאמר להם במה טעו, והתהליך יכול היה להימשך זמן רב. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
+      <p>פולחן האישיות (<bdi lang="en" class="long">Cult of Personality</bdi>) הגיע לרמה של פולחן דתי. המרצה תיאר את הקומוניזם כסוג של תנועה דתית מילנרית, כזאת שמקרבת את הקץ שבסופו נולד עולם חדש: יש לה דמות כמו-אלוהית שסוגדים לה, ויש לה טקסים, צעדות וכרזות של הבעת נאמנות. גם הביקורת העצמית היא מעין טקס דתי, כמו וידוי אצל כומר. הנאשמים לא נאמר להם במה טעו, והתהליך יכול היה להימשך זמן רב. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
 
       <p>אחת התמונות מראה, איך במסגרת המאבקים נלקחה משפחה שלמה, כולל כדי האפר של האבות, בטענה שגם הם אשמים כי לא חינכו כראוי. <span class="ref">שקף 25</span> <span class="ref">סיכום כיתה, הרצאה 5</span></p>
 
       <h4>הקורבנות בצמרת</h4>
       <p class="brief">גם האיש מספר שתיים במדינה נפל בידי המשמרות האדומים. <span class="ref">שקפים <bdi dir="ltr">26–27</bdi></span></p>
-      <p>המאבקים לא פגעו רק בפקידים מדרג נמוך ובינוני. המרשל פנג דה-חוואי הואשם בגלל הביקורת שמתח על הרעב. ליו שאו-צ'י, נשיא סין והאדם מספר שתיים במדינה, נתפס בידי המשמרות האדומים יחד עם אשתו, ומת בהיעדר טיפול רפואי. לפי המצגת הוא נולד ב-24 בנובמבר 1898 ומת ב-12 בנובמבר 1969. <span class="ref">שקפים <bdi dir="ltr">26–27</bdi></span> <span class="ref">סיכום כיתה, הרצאה 5</span></p>
+      <p>המאבקים לא פגעו רק בפקידים מדרג נמוך ובינוני. המרשל פנג דה-חוואי הואשם בגלל הביקורת שמתח על הרעב. ליו שאו-צ'י (<bdi lang="en">Liu Shaoqi</bdi>), נשיא סין והאדם מספר שתיים במדינה, נתפס בידי המשמרות האדומים יחד עם אשתו, ומת בהיעדר טיפול רפואי. לפי המצגת הוא נולד ב-24 בנובמבר 1898 ומת ב-12 בנובמבר 1969. <span class="ref">שקפים <bdi dir="ltr">26–27</bdi></span> <span class="ref">סיכום כיתה, הרצאה 5</span></p>
 
       <h4>הצבא נכנס</h4>
       <p class="brief">כשהמצב יצא משליטה, הצבא נכנס, והצעירים נשלחו לכפר. <span class="ref">שקף 21</span></p>
@@ -1292,7 +1403,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
     <div class="body">
       <h4>פרשת לין ביאו</h4>
       <p class="brief">היורש השני נמלט ומת בהתרסקות מטוס, והציבור נעשה ציני. <span class="ref">מצגת ההשלמה, שקף 12</span></p>
-      <p>היורש המקורי של מאו היה אמור להיות הנשיא, ליו שאו-צ'י. אחרי שהופל, נשען מאו על הצבא, והכריז על מפקדו כיורש. לפי מצגת ההשלמה, הקונגרס התשיעי של המפלגה ב-1969 קבע את שר ההגנה לין ביאו כיורשו החוקתי של מאו, ובכך הגיע כוחו של הצבא לשיאו. <span class="ref">מצגת ההשלמה, שקף 12</span> <span class="ref">סיכום כיתה, הרצאה 5</span></p>
+      <p>היורש המקורי של מאו היה אמור להיות הנשיא, ליו שאו-צ'י. אחרי שהופל, נשען מאו על הצבא, והכריז על מפקדו כיורש. לפי מצגת ההשלמה, הקונגרס התשיעי של המפלגה ב-1969 קבע את שר ההגנה לין ביאו (<bdi lang="en">Lin Biao</bdi>) כיורשו החוקתי של מאו, ובכך הגיע כוחו של הצבא לשיאו. <span class="ref">מצגת ההשלמה, שקף 12</span> <span class="ref">סיכום כיתה, הרצאה 5</span></p>
 
       <p>בספטמבר 1971 מת לין ביאו בהתרסקות מטוס, בזמן שניסה להימלט לברית המועצות. לפי מצגת ההשלמה, הסיעה שלו חששה מטיהור, ולפי הטענה תכננה הפיכה. בשיעור הובאה גרסה מעט שונה: הטענה הייתה שלין חשש לחייו כי מאו רצה לחסל אותו, והמטוס התרסק במונגוליה. החשיפה הפתאומית של חבר הנשק הקרוב ביותר של מאו כבוגד עוררה ציניות עמוקה בציבור. <span class="ref">מצגת ההשלמה, שקף 12</span> <span class="ref">סיכום כיתה, הרצאה 5</span></p>
 
@@ -1318,15 +1429,15 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
     <summary><span class="n">8</span><span class="head"><h3>סוף התקופה והמורשת</h3><span class="tgist">מאבק ירושה, כנופיית הארבעה, ודנג שקובע איך יזכרו את מאו.</span></span>
       <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
     <div class="body">
-      <p>לפי מצגת ההשלמה, הידרדרות בריאותו של מאו בשנים <bdi dir="ltr">1973–1976</bdi> הציתה מאבק ירושה מר בין <a class="term" href="#c-gang" data-def="c-gang">כנופיית הארבעה</a> הרדיקלית לבין הפרגמטיסטים שהוחזרו לתפקידיהם, בהנהגת ג'ואו ודנג. ב-1976, אבל ציבורי המוני בבייג'ינג הפך למחאה נגד הרדיקלים, סימן לכך שהציבור דחה באופן מוחלט את המהפכה המתמדת. <span class="ref">מצגת ההשלמה, שקף 15</span></p>
+      <p>לפי מצגת ההשלמה, הידרדרות בריאותו של מאו בשנים <bdi dir="ltr">1973–1976</bdi> הציתה מאבק ירושה מר בין <a class="term" href="#c-gang" data-def="c-gang">כנופיית הארבעה</a> (<bdi lang="en">Gang of Four</bdi>) הרדיקלית לבין הפרגמטיסטים שהוחזרו לתפקידיהם, בהנהגת ג'ואו ודנג. ב-1976, אבל ציבורי המוני בבייג'ינג הפך למחאה נגד הרדיקלים, סימן לכך שהציבור דחה באופן מוחלט את המהפכה המתמדת. <span class="ref">מצגת ההשלמה, שקף 15</span></p>
 
       <p>אחרי מות מאו נעשתה הפיכת נגד, וכל הארבעה נתפסו. אשתו של מאו עמדה למשפט, טענה שהייתה הכלב של מאו ועשתה כדבריו, ולא התחרטה על דבר. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
 
-      <p>המנהיג שירש את מאו, דנג שיאו-פינג, היה חלק מהמפלגה מימיה הראשונים. הוא סולק שלוש פעמים וחזר, ובמהפכת התרבות נשלח לפרובינציות. בנו נשאר בכיסא גלגלים כל חייו. <span class="unclear">נסיבות הפגיעה בבן מתוארות בסיכום הכיתה באופן לא ברור</span>. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
+      <p>המנהיג שירש את מאו, דנג שיאו-פינג (<bdi lang="en">Deng Xiaoping</bdi>), היה חלק מהמפלגה מימיה הראשונים. הוא סולק שלוש פעמים וחזר, ובמהפכת התרבות נשלח לפרובינציות. בנו נשאר בכיסא גלגלים כל חייו. <span class="unclear">נסיבות הפגיעה בבן מתוארות בסיכום הכיתה באופן לא ברור</span>. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
 
       <h4>איך זוכרים את מאו</h4>
       <p class="brief">שבעים אחוז צדק ושלושים אחוז טעה: לשמור על הלגיטימציה ולנטוש את הכלכלה. <span class="ref">מצגת ההשלמה, שקף 15</span></p>
-      <p>דנג עיצב, לפי מצגת ההשלמה, פסק דין היסטורי עדין: <a class="term" href="#c-7030" data-def="c-7030">שבעים אחוז צדק ושלושים אחוז טעה</a>. בצד הנכון נמצאים ייסוד המדינה וטקטיקות הגרילה, ובצד השגוי מהפכת התרבות והקפיצה הגדולה קדימה. המטרה הייתה לשמר את הלגיטימציה היסודית של המפלגה, ובאותו זמן לנטוש את הכלכלה המאואיסטית. <span class="ref">מצגת ההשלמה, שקף 15</span> קריאת החובה מוסיפה שתי מורשות שנשארו. המבנה הפוליטי שבנה מאו, שבו המפלגה שולטת במדינה ובחברה, נשאר שלם עד היום, גם כשהכלכלה השתנתה מן היסוד. ומי ששרד את הקמפיינים, כמו דנג, הסיק מהם שיציבות היא תנאי לפיתוח: הפחד מכאוס חברתי מניע את רוב המדיניות שאחרי מאו. <a class="ref cref" href="../קריאה/Zheng-2014_המורשת-המאואיסטית.html">קריאה: Zheng, 2014, עמ' <bdi dir="ltr">1–2</bdi>, 15</a></p>
+      <p>דנג עיצב, לפי מצגת ההשלמה, פסק דין היסטורי עדין: <a class="term" href="#c-7030" data-def="c-7030">שבעים אחוז צדק ושלושים אחוז טעה</a> (<bdi lang="en">The ‘70/30’ Verdict</bdi>). בצד הנכון נמצאים ייסוד המדינה וטקטיקות הגרילה, ובצד השגוי מהפכת התרבות והקפיצה הגדולה קדימה. המטרה הייתה לשמר את הלגיטימציה היסודית של המפלגה, ובאותו זמן לנטוש את הכלכלה המאואיסטית. <span class="ref">מצגת ההשלמה, שקף 15</span> בשיעור 5 ההכרעה הזו, מ-1981, מופיעה כשנייה מבין שלוש ההחלטות של המפלגה על ההיסטוריה שלה: מאו ב-1945, דנג ב-1981 ושי ב-2021 (<a class="xlink" href="../שיעורים/שיעור-05_מפלגה-ופוליטיקה-בסין-העכשווית.html#p-content">שיעור 5, נושא 6</a>). <span class="ref">שיעור 5</span> קריאת החובה מוסיפה שתי מורשות שנשארו. המבנה הפוליטי שבנה מאו, שבו המפלגה שולטת במדינה ובחברה, נשאר שלם עד היום, גם כשהכלכלה השתנתה מן היסוד. ומי ששרד את הקמפיינים, כמו דנג, הסיק מהם שיציבות היא תנאי לפיתוח: הפחד מכאוס חברתי מניע את רוב המדיניות שאחרי מאו. <a class="ref cref" href="../קריאה/Zheng-2014_המורשת-המאואיסטית.html">קריאה: Zheng, 2014, עמ' <bdi dir="ltr">1–2</bdi>, 15</a></p>
 
       <button class="learned" type="button" data-topic="t8" aria-pressed="false">✓ סימנתי כנלמד</button>
     </div>
@@ -1339,7 +1450,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
   <div class="card">
     <a class="read" href="../קריאה/Zheng-2014_המורשת-המאואיסטית.html">
       <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg></span>
-      <span><b><bdi lang="en" class="long">Zheng Yongnian (2014), Contemporary China: A History since 1978, Ch. 1 “The Maoist Legacy”, pp. 1–19</bdi></b><span class="d">קריאת חובה · סיכום קריאה</span></span>
+      <span><b><bdi lang="en" class="long">Zheng Yongnian (2014), Contemporary China: A History since 1978, Ch. 1 “The Maoist Legacy”, pp. 1–19</bdi></b><span class="d">קריאת חובה · סיכום קריאה · מתחבר לנושא 2 (שקף 7), לנושא 5 (שקפים 15, 26), לנושאים <bdi dir="ltr">6–8</bdi> (מצגת ההשלמה, שקפים 11, 12, 15), ולשיעור 5 דרך המפלגה-מדינה</span></span>
     </a>
     <div class="read pending">
       <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg></span>
@@ -2041,6 +2152,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
       function hide(){ tip.classList.remove('show'); }
       function show(el){
         if(fig.classList.contains('tr')) return;
+        if(fig.classList.contains('quiz') && el.closest('g.qbox:not(.q-open)')) return;
         var r = el.getBoundingClientRect(), f = fig.getBoundingClientRect();
         tip.textContent = el.getAttribute('data-tr');
         tip.style.left = (r.left + r.width / 2 - f.left) + 'px'; tip.style.top = (r.top - f.top) + 'px';
@@ -2049,7 +2161,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
       Array.prototype.forEach.call(fig.querySelectorAll('.l-src[data-tr]'), function(el){
         el.addEventListener('mouseenter', function(){ show(el); });
         el.addEventListener('mouseleave', hide);
-        el.addEventListener('click', function(e){ e.stopPropagation(); if(tip.classList.contains('show') && tip.textContent === el.getAttribute('data-tr')) hide(); else show(el); });
+        el.addEventListener('click', function(e){ if(el.closest('g.dlink')) return; e.stopPropagation(); if(tip.classList.contains('show') && tip.textContent === el.getAttribute('data-tr')) hide(); else show(el); });
       });
       document.addEventListener('click', hide);
     });
@@ -2071,6 +2183,208 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
     });
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else setTimeout(run, 0);
+})();
+
+/* 1.15 · טבלאות: כותרת ועמודה ראשונה קבועות, מספרים מיושרים, מיון בלחיצה על כותרת עם "חזרה לסדר המקור", ופס גודל בתאים מספריים */
+(function(){
+  var NUM = /^[\s~≈<>]*[-−]?\d[\d,.\s]*%?\s*$/;
+  function val(td){ var t = (td.textContent || '').replace(/[,\s%~≈<>]/g, '').replace('−', '-'); return parseFloat(t); }
+  function run(){
+    Array.prototype.forEach.call(document.querySelectorAll('main table.sumtab, main table.bitab, main table.dt'), function(tb){
+      if(tb.dataset.ready) return; tb.dataset.ready = '1';
+      var body = tb.tBodies[0], head = tb.tHead; if(!body || !head) return;
+      var rows = Array.prototype.slice.call(body.rows), hr = head.rows[head.rows.length - 1];
+      if(!hr) return;
+      var ncol = hr.cells.length;
+      rows.forEach(function(r, i){ r.dataset.i = i; });
+      /* עמודה מספרית: כל התאים בה (חוץ משורת סיכום) הם מספר */
+      var numeric = [];
+      for(var c = 0; c < ncol; c++){
+        var cells = rows.filter(function(r){ return !r.classList.contains('sum'); }).map(function(r){ return r.cells[c]; }).filter(Boolean);
+        var isNum = cells.length > 1 && cells.every(function(td){ return NUM.test(td.textContent); });
+        numeric.push(isNum);
+        if(isNum){
+          var max = Math.max.apply(null, cells.map(val));
+          rows.forEach(function(r){ var td = r.cells[c]; if(!td) return; td.classList.add('num');
+            if(max > 0 && !r.classList.contains('sum') && rows.length >= 4){ var b = document.createElement('span'); b.className = 'mag'; b.style.width = Math.max(2, 100 * val(td) / max) + '%'; b.setAttribute('aria-hidden', 'true'); td.appendChild(b); td.classList.add('hasmag'); }
+          });
+        }
+      }
+      if(rows.length < 4) return;   /* מיון רק כשיש מה למיין */
+      var state = {col: -1, dir: 0}, reset;
+      function apply(){
+        var order = rows.slice();
+        if(state.col >= 0){
+          var c = state.col, n = numeric[c];
+          order.sort(function(a, b){
+            if(a.classList.contains('sum') !== b.classList.contains('sum')) return a.classList.contains('sum') ? 1 : -1;
+            var x = a.cells[c], y = b.cells[c]; if(!x || !y) return 0;
+            var r = n ? val(x) - val(y) : x.textContent.trim().localeCompare(y.textContent.trim(), 'he');
+            return r * state.dir || (+a.dataset.i - +b.dataset.i);
+          });
+        }
+        order.forEach(function(r){ body.appendChild(r); });
+        Array.prototype.forEach.call(hr.cells, function(th, i){ th.setAttribute('aria-sort', i === state.col ? (state.dir > 0 ? 'ascending' : 'descending') : 'none'); });
+        if(reset) reset.hidden = state.col < 0;
+        tb.classList.toggle('sorted', state.col >= 0);
+      }
+      Array.prototype.forEach.call(hr.cells, function(th, i){
+        th.classList.add('sortable'); th.tabIndex = 0; th.title = 'מיון לפי העמודה הזו';
+        function go(){ if(state.col === i){ state.dir = -state.dir; } else { state.col = i; state.dir = numeric[i] ? -1 : 1; } apply(); }
+        th.addEventListener('click', function(e){ if(e.target.closest('.l-src') && e.detail === 0) return; go(); });
+        th.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
+      });
+      reset = document.createElement('button'); reset.type = 'button'; reset.className = 'tbreset'; reset.textContent = '↺ חזרה לסדר המקור'; reset.hidden = true;
+      reset.addEventListener('click', function(){ state = {col: -1, dir: 0}; apply(); });
+      var fig = tb.closest('figure'), bar;
+      if(fig){ bar = fig.querySelector(':scope > .figbar'); }
+      if(!bar){ var wrap = tb.closest('.tablewrap') || tb; bar = document.createElement('div'); bar.className = 'figbar tbbar'; var host = document.createElement('div'); host.className = 'tbhost'; wrap.parentNode.insertBefore(host, wrap); host.appendChild(wrap); host.appendChild(bar); }
+      bar.insertBefore(reset, bar.firstChild);
+      apply();
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(run, 0); }); else setTimeout(run, 0);
+})();
+
+/* 1.15 · החלפת תצוגה: figure עם div.panel.view[data-view] מקבל בפס הכלים מתג בין התצוגה של המקור (ברירת המחדל) לתצוגה נוספת */
+(function(){
+  function run(){
+    Array.prototype.forEach.call(document.querySelectorAll('main figure'), function(fig){
+      var alt = fig.querySelector(':scope > .panel.view'); if(!alt || fig.querySelector('.viewsw')) return;
+      var sw = document.createElement('span'); sw.className = 'flipsw viewsw'; sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', 'תצוגה');
+      sw.innerHTML = '<button type="button" class="on" aria-pressed="true"></button><button type="button" aria-pressed="false"></button>';
+      sw.children[0].textContent = fig.getAttribute('data-view-main') || 'כמו במקור';
+      sw.children[1].textContent = alt.getAttribute('data-view');
+      sw.addEventListener('click', function(e){
+        var b = e.target.closest('button'); if(!b) return;
+        var on = b === sw.children[1]; fig.classList.toggle('altview', on);
+        Array.prototype.forEach.call(sw.children, function(x){ var a = x === b; x.classList.toggle('on', a); x.setAttribute('aria-pressed', a); });
+      });
+      var bar = fig.querySelector(':scope > .figbar');
+      if(!bar){ bar = document.createElement('div'); bar.className = 'figbar'; fig.appendChild(bar); }
+      var after = bar.querySelector('.flipsw'); bar.insertBefore(sw, after ? after.nextSibling : bar.firstChild);
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(run, 0); }); else setTimeout(run, 0);
+})();
+
+/* 1.15 · שלב אחר שלב: גרף עם [data-step] מקבל בפס הכלים כפתור "שלב אחר שלב". כל לחיצה על "הבא" מדליקה את השלב הבא; ההסבר של כל שלב בא מ-ol.steps שבתוך ה-figure, או מרשימה בטקסט שה-figure מצביע עליה ב-data-steps="#id" */
+(function(){
+  function run(){
+    Array.prototype.forEach.call(document.querySelectorAll('main figure'), function(fig){
+      var main = fig.querySelector(':scope > .panel:not(.orig):not(.view)') || fig;
+      var els = main.querySelectorAll('[data-step]'); if(!els.length || fig.querySelector('.stepsw')) return;
+      var max = 0; Array.prototype.forEach.call(els, function(e){ max = Math.max(max, +e.getAttribute('data-step')); });
+      var src = fig.getAttribute('data-steps'), notes = src ? document.querySelectorAll(src + ' > li') : fig.querySelectorAll('ol.steps > li');
+      var bar = fig.querySelector(':scope > .figbar'); if(!bar){ bar = document.createElement('div'); bar.className = 'figbar'; fig.appendChild(bar); }
+      var go = document.createElement('button'); go.type = 'button'; go.className = 'trsw stepsw'; go.textContent = '▶ שלב אחר שלב';
+      var ctl = document.createElement('span'); ctl.className = 'stepctl'; ctl.hidden = true;
+      ctl.innerHTML = '<button type="button" class="prev" aria-label="השלב הקודם">→</button><span class="cnt"></span><button type="button" class="next" aria-label="השלב הבא">←</button>';
+      var say = document.createElement('p'); say.className = 'stepnote'; say.hidden = true; say.setAttribute('aria-live', 'polite');
+      main.parentNode.insertBefore(say, main.nextSibling);
+      var cur = 0;
+      function show(k){
+        cur = Math.max(1, Math.min(max, k));
+        Array.prototype.forEach.call(els, function(e){ var s = +e.getAttribute('data-step'); e.classList.toggle('st-off', s > cur); e.classList.toggle('st-now', s === cur); });
+        ctl.querySelector('.cnt').textContent = 'שלב ' + cur + ' מתוך ' + max;
+        var li = notes[cur - 1]; say.innerHTML = li ? li.innerHTML : ''; say.hidden = !li;
+      }
+      function stop(){ fig.classList.remove('stepping'); Array.prototype.forEach.call(els, function(e){ e.classList.remove('st-off', 'st-now'); }); ctl.hidden = true; say.hidden = true; go.textContent = '▶ שלב אחר שלב'; go.classList.remove('on'); }
+      go.addEventListener('click', function(){ if(fig.classList.contains('stepping')) return stop(); fig.classList.add('stepping'); ctl.hidden = false; go.textContent = '■ להציג הכול'; go.classList.add('on'); show(1); });
+      ctl.querySelector('.prev').addEventListener('click', function(){ show(cur - 1); });
+      ctl.querySelector('.next').addEventListener('click', function(){ show(cur + 1); });
+      var after = bar.querySelector('.trsw:not(.stepsw)') || bar.querySelector('.flipsw');
+      bar.insertBefore(go, after ? after.nextSibling : bar.firstChild); bar.insertBefore(ctl, go.nextSibling);
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(run, 0); }); else setTimeout(run, 0);
+})();
+
+/* 1.15 · קישור בין השרטוט לטקסט: קופסה עם data-href מובילה לפסקה שמסבירה אותה; טקסט עם data-box="key" מדליק בריחוף את הקופסה g[data-key] */
+(function(){
+  function flash(t){ t.classList.remove('dl-flash'); void t.offsetWidth; t.classList.add('dl-flash'); }
+  function open(t){ var d = t.closest('details'); while(d){ d.open = true; d = d.parentElement && d.parentElement.closest('details'); } }
+  function run(){
+    Array.prototype.forEach.call(document.querySelectorAll('main g.dlink[data-href]'), function(g){
+      function go(){
+        var h = g.getAttribute('data-href');
+        if(h.charAt(0) === '#'){ var t = document.getElementById(h.slice(1)); if(!t) return; open(t); t.scrollIntoView({behavior: 'smooth', block: 'center'}); flash(t); }
+        else location.href = h;
+      }
+      g.addEventListener('click', go);
+      g.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('main [data-box]'), function(el){
+      var k = el.getAttribute('data-box');
+      function boxes(){ return document.querySelectorAll('main g[data-key="' + k + '"]'); }
+      el.addEventListener('mouseenter', function(){ Array.prototype.forEach.call(boxes(), function(b){ b.classList.add('dl-on'); }); });
+      el.addEventListener('mouseleave', function(){ Array.prototype.forEach.call(boxes(), function(b){ b.classList.remove('dl-on'); }); });
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+})();
+
+/* 1.15 · בחן אותי (אחרון בפס הכלים): בשרטוט מסתיר את הטקסט שבקופסאות (g.qbox), בטבלה מסתיר את התאים שאחרי העמודה הראשונה; לחיצה על קופסה או תא חושפת אותם. לחיצה נוספת על הכפתור מחזירה הכול */
+(function(){
+  function button(bar, on, off){
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'trsw quizsw'; b.textContent = '? בחן אותי';
+    b.addEventListener('click', function(){ var now = b.classList.toggle('on'); b.setAttribute('aria-pressed', now); b.textContent = now ? '✓ לסיים' : '? בחן אותי'; (now ? on : off)(); });
+    var z = bar.querySelector('.figzoom'); bar.insertBefore(b, z || null); return b;
+  }
+  function reveal(el, root){ el.addEventListener('click', function(e){ if(!root.classList.contains('quiz') || el.classList.contains('q-open')) return; e.stopPropagation(); e.preventDefault(); el.classList.add('q-open'); }, true); }
+  function run(){
+    Array.prototype.forEach.call(document.querySelectorAll('main figure'), function(fig){
+      var main = fig.querySelector(':scope > .panel:not(.orig):not(.view)') || fig;
+      var boxes = main.querySelectorAll('g.qbox'); if(boxes.length < 3 || fig.querySelector('.quizsw')) return;
+      var bar = fig.querySelector(':scope > .figbar'); if(!bar){ bar = document.createElement('div'); bar.className = 'figbar'; fig.appendChild(bar); }
+      Array.prototype.forEach.call(boxes, function(g){ reveal(g, fig); });
+      button(bar, function(){ fig.classList.add('quiz'); }, function(){ fig.classList.remove('quiz'); Array.prototype.forEach.call(boxes, function(g){ g.classList.remove('q-open'); }); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('main table.sumtab, main table.bitab, main table.dt'), function(tb){
+      var body = tb.tBodies[0]; if(!body || body.rows.length < 2 || tb.dataset.quiz) return; tb.dataset.quiz = '1';
+      var cells = [];
+      Array.prototype.forEach.call(body.rows, function(r){ Array.prototype.forEach.call(r.cells, function(td, i){ if(i > 0 && td.tagName === 'TD'){ td.classList.add('q'); cells.push(td); reveal(td, tb); } }); });
+      if(!cells.length) return;
+      var wrap = tb.closest('.tablewrap') || tb, fig = tb.closest('figure'), bar = fig ? fig.querySelector(':scope > .figbar') : null;
+      if(!bar){ bar = wrap.nextElementSibling; if(!bar || !bar.classList.contains('tbbar')){ bar = document.createElement('div'); bar.className = 'figbar tbbar'; var host = document.createElement('div'); host.className = 'tbhost'; wrap.parentNode.insertBefore(host, wrap); host.appendChild(wrap); host.appendChild(bar); } }
+      button(bar, function(){ tb.classList.add('quiz'); }, function(){ tb.classList.remove('quiz'); cells.forEach(function(td){ td.classList.remove('q-open'); }); });
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(run, 20); }); else setTimeout(run, 20);
+})();
+
+/* 1.15 · פס כלים צף: הפס יושב על התחתית של הגרף עצמו (החלון הגלוי: שרטוט, השקף המקורי או תצוגה אחרת), שקוף עד שעומדים על הגרף, כדי לא לתפוס שטח */
+(function(){
+  function visiblePanel(fig){
+    var ps = fig.querySelectorAll(':scope > .panel'), v = null;
+    Array.prototype.forEach.call(ps, function(p){ if(!v && p.offsetParent !== null && p.offsetHeight) v = p; });
+    return v || fig.querySelector(':scope > .gmwrap, :scope > svg, :scope > img, :scope > .tablewrap, :scope > p > img');
+  }
+  function place(fig, bar){
+    var g = visiblePanel(fig); if(!g){ bar.style.top = ''; return; }
+    var r = g.getBoundingClientRect(), f = fig.getBoundingClientRect();
+    bar.style.top = Math.max(0, r.bottom - f.top - bar.offsetHeight - 8) + 'px';
+  }
+  /* במסך מגע אין ריחוף: הפס מתקפל לכפתור קטן "⋯ כלים" שפותח אותו */
+  function more(bar){
+    if(bar.querySelector('.barmore')) return;
+    var m = document.createElement('button'); m.type = 'button'; m.className = 'barmore'; m.textContent = '⋯ כלים'; m.setAttribute('aria-expanded', 'false');
+    m.addEventListener('click', function(e){ e.stopPropagation(); var o = bar.classList.toggle('open'); m.setAttribute('aria-expanded', o); m.textContent = o ? '✕' : '⋯ כלים'; });
+    bar.insertBefore(m, bar.firstChild);
+  }
+  function run(){
+    Array.prototype.forEach.call(document.querySelectorAll('main .tbhost > .tbbar'), more);
+    Array.prototype.forEach.call(document.querySelectorAll('main figure'), function(fig){
+      var bar = fig.querySelector(':scope > .figbar'); if(!bar || fig.closest('.figov')) return;
+      fig.classList.add('floatbar'); more(bar);
+      var go = function(){ requestAnimationFrame(function(){ place(fig, bar); }); };
+      go();
+      if(window.ResizeObserver){ var ro = new ResizeObserver(go); ro.observe(fig); Array.prototype.forEach.call(fig.querySelectorAll(':scope > .panel'), function(p){ ro.observe(p); }); }
+      fig.addEventListener('click', go); window.addEventListener('resize', go);
+      var d = fig.closest('details'); if(d) d.addEventListener('toggle', go);
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(run, 60); }); else setTimeout(run, 60);
 })();
 
 </script>
