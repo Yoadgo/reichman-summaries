@@ -411,6 +411,43 @@ a.s-it.sel{background:color-mix(in srgb,var(--accent) 13%,transparent);box-shado
 .s-wide{display:block;margin:12px auto 2px;font:500 13px var(--body);color:var(--accent);background:none;border:0;cursor:pointer}
 @media (hover:none){a.s-it:hover{background:none}a.s-it.sel{background:none;box-shadow:none}a.s-best.sel{background:color-mix(in srgb,var(--accent) 9%,transparent)}.s-go{display:none}.s-chips a.s-it.sel{box-shadow:none}}
 @media (max-width:640px){.s-line{flex-wrap:wrap;row-gap:0}.s-line b{max-width:none;flex:1 1 auto}.s-line small,.s-con .s-def{flex:1 0 100%;padding-inline-start:26px}.s-con .s-def{padding-inline-start:0}.s-sec{padding:12px 16px 3px}.s-chips{padding:4px 16px 6px}}
+/* search v3: type filter, preview pane, recent searches */
+.x-ov-main{display:flex;flex:1;min-height:0}
+/* the window is 20% larger than the first version (720px -> 864px, and with the preview pane 1040 -> 1250) */
+@media (min-width:641px){.x-ov-box{width:min(864px,100%)!important;max-height:88vh!important}.x-ov{padding-top:6vh!important}}
+.x-ov-main .x-ov-res{flex:1 1 auto;min-width:0}
+.x-ov-pv{display:none}
+@media (min-width:900px){
+  .x-ov-box{width:min(1250px,96vw)!important;height:min(790px,88vh)}
+  .x-ov-main .x-ov-res{flex:0 0 56%}
+  .x-ov-pv{display:block;flex:1 1 auto;min-width:0;overflow:auto;border-inline-start:.5px solid var(--rule);padding:18px 22px 22px;background:color-mix(in srgb,var(--ink) 2.5%,transparent)}}
+.x-ov-pv h4{margin:4px 0 2px;font-size:21px;font-weight:600;line-height:1.35;color:var(--ink)}
+.x-ov-pv p{margin:8px 0;font-size:14px;line-height:1.7;color:var(--ink)}
+.x-ov-pv .s-pm{margin:0 0 10px;font-size:12.5px;color:var(--muted)}
+.x-ov-pv .s-pen{margin:0;direction:ltr;text-align:end;font-size:13px;color:var(--muted)}
+.x-ov-pv .s-px{color:var(--muted);font-size:13.5px}
+.s-pk{font-size:11.5px;font-weight:600;color:var(--accent);letter-spacing:.02em;margin-top:6px}
+.s-pl{display:flex;flex-direction:column;gap:2px;margin:6px -8px}
+.s-pvl{display:block;padding:7px 8px;border-radius:9px;color:var(--ink);text-decoration:none}
+.s-pvl:hover{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.s-pvl b{display:block;font-size:13.5px;font-weight:500}
+.s-pvl span{display:block;font-size:12.5px;color:var(--muted);line-height:1.6}
+.s-open{display:inline-block!important;margin-top:10px;font-size:13px!important;font-weight:600;color:var(--accent)!important}
+.s-pe{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--muted);font-size:13px;text-align:center;opacity:.8}
+.s-pe svg{width:30px;height:30px;opacity:.5}
+.x-scope .s-k em{font-style:normal;opacity:.65;font-weight:400}
+.x-scope .s-div{flex:0 0 1px;align-self:stretch;margin:3px 4px;background:var(--rule)}
+.s-q{font:500 13px var(--body);color:var(--ink);background:color-mix(in srgb,var(--surface) 70%,transparent);border:.5px solid var(--rule);border-radius:999px;padding:4px 12px;cursor:pointer}
+.s-q:hover{border-color:var(--accent)}
+.s-txt small b{font-weight:600;color:var(--ink)}
+/* phone: the search field sits at the bottom, near the thumb (results read top-down above it) */
+@media (max-width:640px){
+  .x-ov-box{height:100%}
+  .x-ov-main{order:1}
+  .x-ov-box .x-scope{order:2;border-bottom:0!important;border-top:.5px solid var(--rule)}
+  .x-ov-box .x-search{order:3;border-bottom:0!important;border-top:.5px solid var(--rule)!important;padding-bottom:calc(6px + env(safe-area-inset-bottom))!important}
+  .x-ov-res{display:flex;flex-direction:column}
+  .x-ov-res>.x-empty:only-child{margin-top:auto}}
 """
 
 SITE_CSS = SHARED_CSS + r"""
@@ -615,7 +652,7 @@ var last=null;for(var u in visits){if(!last||visits[u].t>visits[last].t)last=u;}
 /* ---- one search for everything (Spotlight): / or Ctrl/⌘K from any page.
    Matching is by words: a word may carry Hebrew prefixes (ה ו ב ל מ ש כ), hyphens count as spaces,
    and when nothing is found it tries spelling without י/ו, then suggests the nearest known word. */
-var ov=null,data=null,ftxt=null,vocab=null,sel=0,scope='all',tok=0;
+var ov=null,data=null,ftxt=null,FT={},vocab=null,sel=0,scope='all',kind='all',tok=0,IT=[],CURIT=[],WIDE=matchMedia('(min-width:900px)');
 var CUR=PAGE==='summary'?dec(me.dataset.u):'',CURC=me.dataset.course||'';
 var HY=/[\-־‑–]/g,PRE='[והבלמשכ]';
 var IC={sum:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
@@ -631,7 +668,7 @@ function loose(s){return s.replace(/[יו]/g,'');}
 function load(){if(data)return Promise.resolve(data);return fetch(ROOT+'search.json').then(function(r){return r.json();}).then(function(d){data=d;
   d.forEach(function(e){e.T=ix(e.t);e.B=ix((e.x||'')+' '+(e.e||''));e.tn=sn(e.t);});return d;});}
 function loadText(){if(ftxt)return Promise.resolve(ftxt);return fetch(ROOT+'search-text.json').then(function(r){return r.json();}).then(function(d){
-  d.forEach(function(e){e.T=ix(e[1]);e.B=ix(e[4]);});ftxt=d;return d;});}
+  d.forEach(function(e){e.T=ix(e[1]);e.B=ix(e[4]);FT[e[0]]=e;});ftxt=d;return d;});}
 function base(u){return dec(u).split('#')[0];}
 function inScope(u,c){return scope==='all'||(scope==='here'?base(u)===CUR:c===scope);}
 function reEsc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
@@ -654,22 +691,24 @@ function marks(text,Q,max){var o=nm(text),rs=[];(Q||[]).forEach(function(q){var 
   if(max&&text.length>max){st=rs.length?Math.max(0,rs[0][0]-60):0;en=Math.min(text.length,st+max);}
   var out='',at=st;rs.forEach(function(r){if(r[0]<at||r[1]>en)return;out+=esc(text.slice(at,r[0]))+'<mark class="x-hl">'+esc(text.slice(r[0],r[1]))+'</mark>';at=r[1];});
   return (st?'…':'')+out+esc(text.slice(at,en))+(en<text.length?'…':'');}
-function A(u,cls,q,inner){return '<a class="s-it '+cls+'" href="'+href(u)+'"'+(q?' data-q="'+esc(q)+'"':'')+'>'+inner+'</a>';}
+function A(u,cls,q,inner,it){var i=it?IT.push(it)-1:-1;return '<a class="s-it '+cls+'" href="'+href(u)+'"'+(q?' data-q="'+esc(q)+'"':'')+(i>=0?' data-i="'+i+'"':'')+'>'+inner+'</a>';}
 function tagOf(e){return e.k==='combined'&&e.t.indexOf(e.l)===0?'':e.l;}
 var ROW={
-  course:function(e,Q){return A(e.u,'s-chip','',(e.i?e.i+' ':'')+marks(e.t,Q));},
-  sum:function(e,Q,q){var tg=tagOf(e);return A(e.u,'s-line',q,(tg?'<span class="s-tag">'+esc(tg)+'</span>':'')+'<b>'+marks(e.t,Q)+'</b><small>'+esc(e.c)+'</small>');},
-  topic:function(e,Q,q){return A(e.u,'s-line',q,'<span class="s-hash">#</span><b>'+marks(e.t,Q)+'</b><small>'+esc(e.s||'')+'</small>');},
-  concept:function(e,Q,q){return A(e.u,'s-line s-con',q,'<b>'+marks(e.t,Q)+'</b>'+(e.e?'<span class="s-en">'+esc(e.e)+'</span>':'')+'<span class="s-def">'+esc(e.x||'')+'</span>');},
-  text:function(e,Q,q){return A(e[0],'s-txt',q,'<small>'+esc(e[2])+(e[1]&&e[1]!==e[2]?' › '+esc(e[1]):'')+'</small><span class="s-snip">'+marks(e[4],Q,220)+'</span>');}};
+  course:function(e,Q){return A(e.u,'s-chip','',(e.i?e.i+' ':'')+marks(e.t,Q),{e:e,Q:Q});},
+  sum:function(e,Q,q){var tg=tagOf(e);return A(e.u,'s-line',q,(tg?'<span class="s-tag">'+esc(tg)+'</span>':'')+'<b>'+marks(e.t,Q)+'</b><small>'+esc(e.c)+'</small>',{e:e,Q:Q});},
+  topic:function(e,Q,q){return A(e.u,'s-line',q,'<span class="s-hash">#</span><b>'+marks(e.t,Q)+'</b><small>'+esc(e.s||'')+'</small>',{e:e,Q:Q});},
+  concept:function(e,Q,q){return A(e.u,'s-line s-con',q,'<b>'+marks(e.t,Q)+'</b>'+(e.e?'<span class="s-en">'+esc(e.e)+'</span>':'')+'<span class="s-def">'+esc(e.x||'')+'</span>',{e:e,Q:Q});},
+  text:function(g,Q,q){var e=g.hits[0].e,n=g.hits.length;return A(e[0],'s-txt',q,'<small><b>'+esc(e[2])+'</b>'+(n>1?' · '+n+' מופעים':e[1]&&e[1]!==e[2]?' › '+esc(e[1]):'')+'</small><span class="s-snip">'+marks(e[4],Q,200)+'</span>',{tg:g,Q:Q});}};
 function best(e,Q,q){var k=e.g==='course'?'':e.g,ctx=[e.s,e.c].filter(Boolean).join(' · '),sub=e.g==='course'?(e.x?'מרצה: '+e.x:''):(e.x||'');
-  return A(e.u,'s-best',q,'<span class="s-ic">'+(e.g==='course'?(e.i||svg('sum')):svg(k))+'</span><span class="s-body"><span class="s-kind">'+esc(e.l)+(ctx&&e.g!=='course'?' · '+esc(ctx):'')+'</span><b>'+marks(e.t,Q)+(e.e?' <span class="s-en">'+esc(e.e)+'</span>':'')+'</b>'+(sub?'<span class="s-snip">'+esc(sub)+'</span>':'')+'</span><span class="s-go">Enter</span>');}
+  return A(e.u,'s-best',q,'<span class="s-ic">'+(e.g==='course'?(e.i||svg('sum')):svg(k))+'</span><span class="s-body"><span class="s-kind">'+esc(e.l)+(ctx&&e.g!=='course'?' · '+esc(ctx):'')+'</span><b>'+marks(e.t,Q)+(e.e?' <span class="s-en">'+esc(e.e)+'</span>':'')+'</b>'+(sub?'<span class="s-snip">'+esc(sub)+'</span>':'')+'</span><span class="s-go">Enter</span>',{e:e,Q:Q});}
 function group(id,title,rows,max){if(!rows.length)return '';var more=rows.length>max;
   return '<div class="s-grp" data-grp="'+id+'"><div class="s-sec"><span>'+title+'</span><em>'+rows.length+'</em>'+(more?'<button type="button" class="s-more">הצגת כל '+rows.length+'</button>':'')+'</div>'+
     (id==='course'?'<div class="s-chips">'+rows.join('')+'</div>':rows.map(function(r,i){return i<max?r:r.replace('class="s-it ','class="s-it s-hide ');}).join(''))+'</div>';}
-function chips(){var box=$('.x-scope',ov);if(!data)return;var cs=[];data.forEach(function(e){if(e.k==='course'&&cs.indexOf(e.c)<0)cs.push(e.c);});
+function chips(cnt){var box=$('.x-scope',ov);if(!data)return;var cs=[];data.forEach(function(e){if(e.k==='course'&&cs.indexOf(e.c)<0)cs.push(e.c);});
   var opts=[['all','הכול']];if(CUR)opts.push(['here','בסיכום הזה']);cs.forEach(function(c){opts.push([c,c]);});
-  box.innerHTML=opts.map(function(o){return '<button type="button" data-s="'+esc(o[0])+'" aria-pressed="'+(o[0]===scope)+'">'+esc(o[1])+'</button>';}).join('');}
+  var K=[['all','הכול'],['concept','מושגים'],['topic','נושאים'],['sum','סיכומים'],['text','בטקסט']],tot=0;if(cnt)for(var c in cnt)tot+=cnt[c];
+  var types=cnt&&tot?K.filter(function(k){return k[0]==='all'||cnt[k[0]]||kind===k[0];}).map(function(k){return '<button type="button" class="s-k" data-k="'+k[0]+'" aria-pressed="'+(k[0]===kind)+'">'+k[1]+(k[0]!=='all'?' <em>'+(cnt[k[0]]||0)+'</em>':'')+'</button>';}).join('')+'<span class="s-div" aria-hidden="true"></span>':'';
+  box.innerHTML=types+opts.map(function(o){return '<button type="button" data-s="'+esc(o[0])+'" aria-pressed="'+(o[0]===scope)+'">'+(o[0]==='all'&&types?'כל האתר':esc(o[1]))+'</button>';}).join('');}
 /* nearest known word, for "did you mean" (and Hebrew typed with an English keyboard) */
 var KB={q:'/',w:"'",e:'ק',r:'ר',t:'א',y:'ט',u:'ו',i:'ן',o:'ם',p:'פ',a:'ש',s:'ד',d:'ג',f:'כ',g:'ע',h:'י',j:'ח',k:'ל',l:'ך',';':'ף',z:'ז',x:'ס',c:'ב',v:'ה',b:'נ',n:'מ',m:'צ',',':'ת','.':'ץ'};
 function lev(a,b,cap){if(Math.abs(a.length-b.length)>cap)return cap+1;var p=[],i,j;for(j=0;j<=b.length;j++)p[j]=j;
@@ -686,60 +725,93 @@ function search(q,lz,pre){var Q=parse(q,lz,pre),qn=sn(q),all=[];
   data.forEach(function(e){var s=scoreT(e,Q,qn,lz);if(s>=0)all.push({e:e,s:s});});
   if(!all.length&&!pre&&Q.some(function(x){return x.short;}))return search(q,lz,true);
   all.sort(function(a,b){return b.s-a.s;});return {Q:Q,all:all};}
+function setRes(o){var res=$('.x-ov-res',ov);res.innerHTML=o.h;CURIT=o.it||[];res.scrollTop=0;chips(o.cnt);paint();}
+function emptyState(d){IT=[];var rq=(get('x-rq')||[]).slice(0,6),rec=Object.keys(visits).sort(function(a,b){return visits[b].t-visits[a].t;}).filter(function(u){return inScope(u,visits[u].course);}).slice(0,5);
+  var h=(rq.length?'<div class="s-sec"><span>חיפושים אחרונים</span></div><div class="s-chips">'+rq.map(function(x){return '<button type="button" class="s-q" data-fix="'+esc(x)+'">'+esc(x)+'</button>';}).join('')+'</div>':'')+
+    group('rec','להמשיך מאיפה שעצרת',rec.map(function(u){var v=visits[u];return A(u+(pos[u]&&pos[u].id?'#'+pos[u].id:''),'s-line','','<span class="s-hash">↩</span><b>'+esc(v.title||u)+'</b><small>'+esc(v.course||'')+'</small>',{rec:u});}),5)+
+    '<div class="x-empty">אפשר לחפש מושג, נושא, שם מחבר או כל מילה מתוך הטקסט.<br>אפשר לצמצם לקורס'+(CUR?' או לסיכום הזה':'')+' בכפתורי הסינון.</div>';
+  return {h:h,it:IT};}
+function draw(r,q,ft,lz){IT=[];var Q=r.Q,hits=r.all.filter(function(h){return inScope(h.e.u,h.e.c);}),others=r.all.length-hits.length,top=null,seen={};
+  if(kind==='all'&&hits.length&&hits[0].s>=40&&(!hits[1]||hits[0].s>hits[1].s||hits[0].e.tn===sn(q)))top=hits.shift();
+  if(top)seen[top.e.u]=1;
+  var by={course:[],sum:[],concept:[],topic:[]},mx={};hits.forEach(function(h){var g=by[h.e.g]?h.e.g:'topic';seen[h.e.u]=1;by[g].push(h);mx[g]=Math.max(mx[g]||0,h.s);});
+  var tg=[],tOthers=0;
+  if(ft){var m={};ft.forEach(function(e){var s=scoreX(e,Q,lz);if(s<0)return;if(!inScope(e[0],e[3])){tOthers++;return;}if(seen[e[0]])return;
+      var b=base(e[0]);if(!m[b]){m[b]={hits:[],s:0};tg.push(m[b]);}m[b].hits.push({e:e,s:s});m[b].s=Math.max(m[b].s,s);});
+    tg.forEach(function(g){g.hits.sort(function(a,b){return b.s-a.s;});});tg.sort(function(a,b){return b.s-a.s||b.hits.length-a.hits.length;});}
+  var cnt={concept:by.concept.length,topic:by.topic.length,sum:by.sum.length,text:tg.reduce(function(n,g){return n+g.hits.length;},0)};
+  if(top){var tk=by[top.e.g]?top.e.g:'topic';if(cnt[tk]!=null)cnt[tk]++;}
+  var T={course:'קורסים',sum:'סיכומים',concept:'מושגים',topic:'נושאים'},M={course:9,sum:4,concept:5,topic:5};
+  var order=Object.keys(by).filter(function(g){return by[g].length&&(kind==='all'||g===kind);}).sort(function(a,b){return (a==='course'?-1:b==='course'?1:0)||mx[b]-mx[a];});
+  var h=(lz?'<div class="s-note">לא נמצא בדיוק "'+esc(q)+'", אלה תוצאות בכתיב דומה</div>':'')+(top?best(top.e,Q,q):'')+
+    order.map(function(g){return group(g,T[g],by[g].map(function(x){return ROW[g](x.e,Q,q);}),kind==='all'?M[g]:80);}).join('');
+  if(kind==='all'||kind==='text'){
+    if(ft)h+=group('text','בתוך הטקסט',tg.map(function(g){return ROW.text(g,Q,q);}),kind==='all'?5:60).replace('<em>'+tg.length+'</em>','<em>'+cnt.text+' ב־'+tg.length+' סיכומים</em>');
+    else if(sn(q).length>1)h+='<div class="s-sec"><span>בתוך הטקסט</span><em>…</em></div>';}
+  var more=others+tOthers;if(scope!=='all'&&more&&h)h+='<button type="button" class="s-wide" data-s="all">עוד '+more+' תוצאות בשאר האתר ←</button>';
+  return {h:h,it:IT,cnt:cnt,n:r.all.length+tg.length};}
 function run(){var inp=$('input',ov),res=$('.x-ov-res',ov),q=inp.value.trim(),my=++tok;sel=0;
   if(!data){res.innerHTML=new Array(5).join('<div class="s-it"><span class="s-body"><div class="x-skel"></div><div class="x-skel s"></div></span></div>');}
-  load().then(function(d){if(my!==tok)return;chips();
-    if(!sn(q)){var rec=Object.keys(visits).sort(function(a,b){return visits[b].t-visits[a].t;}).filter(function(u){return inScope(u,visits[u].course);}).slice(0,4);
-      var crs=d.filter(function(e){return e.k==='course'&&inScope(e.u,e.c);});
-      res.innerHTML=group('rec','להמשיך מאיפה שעצרת',rec.map(function(u){var v=visits[u];return A(u+(pos[u]&&pos[u].id?'#'+pos[u].id:''),'s-line','','<span class="s-hash">↩</span><b>'+esc(v.title||u)+'</b><small>'+esc(v.course||'')+'</small>');}),4)+
-        group('course','קורסים',crs.map(function(e){return ROW.course(e);}),9)+'<div class="x-empty">אפשר לחפש מושג, נושא, שם מחבר או כל מילה מתוך הטקסט</div>';
-      paint();return;}
-    var r=search(q,false),lz=false;
-    function draw(ft){var Q=r.Q,hits=r.all.filter(function(h){return inScope(h.e.u,h.e.c);}),others=r.all.length-hits.length,top=null,seen={};
-      if(hits.length&&hits[0].s>=40&&(!hits[1]||hits[0].s>hits[1].s||hits[0].e.tn===sn(q)))top=hits.shift();
-      if(top)seen[top.e.u]=1;
-      var by={course:[],sum:[],concept:[],topic:[]},mx={};hits.forEach(function(h){var g=by[h.e.g]?h.e.g:'topic';seen[h.e.u]=1;by[g].push(ROW[g](h.e,Q,q));mx[g]=Math.max(mx[g]||0,h.s);});
-      var txt=[],tOthers=0;if(ft){var Qx=r.Q;ft.forEach(function(e){var s=scoreX(e,Qx,lz);if(s<0)return;if(!inScope(e[0],e[3])){tOthers++;return;}if(!seen[e[0]])txt.push({e:e,s:s});});
-        txt.sort(function(a,b){return b.s-a.s;});}
-      var T={course:'קורסים',sum:'סיכומים',concept:'מושגים',topic:'נושאים'},M={course:9,sum:4,concept:5,topic:5};
-      var order=Object.keys(by).filter(function(g){return by[g].length;}).sort(function(a,b){return (a==='course'?-1:b==='course'?1:0)||mx[b]-mx[a];});
-      var html=(lz?'<div class="s-note">לא נמצא בדיוק "'+esc(q)+'", אלה תוצאות בכתיב דומה</div>':'')+(top?best(top.e,Q,q):'')+
-        order.map(function(g){return group(g,T[g],by[g],M[g]);}).join('')+
-        (ft?group('text','בתוך הטקסט',txt.slice(0,40).map(function(t){return ROW.text(t.e,Q,q);}),6):(sn(q).length>1?'<div class="s-sec"><span>בתוך הטקסט</span><em>…</em></div>':''));
-      var more=others+tOthers;if(scope!=='all'&&more&&html)html+='<button type="button" class="s-wide" data-s="all">עוד '+more+' תוצאות בשאר האתר ←</button>';
-      return html;}
-    var h0=draw(null);res.innerHTML=h0||'<div class="x-empty">מחפש…</div>';paint();
-    if(sn(q).length<2){if(!h0)res.innerHTML='<div class="x-empty">עוד אות או שתיים…</div>';return;}
-    loadText().then(function(ft){if(my!==tok)return;var h=draw(ft);
-      if(!r.all.length){var r0=r,r2=search(q,true);if(r2.all.length){r=r2;lz=true;var h2=draw(ft);if(/s-best|s-line/.test(h2))h=h2;else{r=r0;lz=false;}}}
-      if(!h||(!r.all.length&&!/s-txt/.test(h))){var g=guess(q),h3='';
-        if(g){r=search(g);lz=false;h3=draw(ft);}
-        if(h3)h='<div class="s-note">לא נמצא "'+esc(q)+'", מוצגות תוצאות עבור <b>'+esc(g)+'</b></div>'+h3;
-        else h='<div class="x-empty">לא נמצא "'+esc(q)+'"'+(scope!=='all'?' כאן':'')+'.'+(g?' האם התכוונת ל־<button type="button" class="s-dym" data-fix="'+esc(g)+'">'+esc(g)+'</button>?':'')+
-          (scope!=='all'?' <button type="button" class="s-dym" data-s="all">לחפש בכל האתר</button>':'')+'</div>';}
-      res.innerHTML=h;paint();
+  load().then(function(d){if(my!==tok)return;
+    if(!sn(q)){kind='all';setRes(emptyState(d));return;}
+    var r=search(q,false);
+    var o=draw(r,q,null,false);if(!o.h)o.h='<div class="x-empty">מחפש…</div>';setRes(o);
+    if(sn(q).length<2){if(!r.all.length)setRes({h:'<div class="x-empty">עוד אות או שתיים…</div>'});return;}
+    loadText().then(function(ft){if(my!==tok)return;var o=draw(r,q,ft,false);
+      if(!r.all.length){var r2=search(q,true);if(r2.all.length){var o2=draw(r2,q,ft,true);if(/s-best|s-line/.test(o2.h))o=o2;}}
+      if(!o.n){var g=guess(q),o3=null;
+        if(g){o3=draw(search(g),g,ft,false);if(o3.n)o3.h='<div class="s-note">לא נמצא "'+esc(q)+'", מוצגות תוצאות עבור <b>'+esc(g)+'</b></div>'+o3.h;else o3=null;}
+        o=o3||{h:'<div class="x-empty">לא נמצא "'+esc(q)+'"'+(scope!=='all'?' כאן':'')+'.'+(g?' האם התכוונת ל־<button type="button" class="s-dym" data-fix="'+esc(g)+'">'+esc(g)+'</button>?':'')+
+          (scope!=='all'?' <button type="button" class="s-dym" data-s="all">לחפש בכל האתר</button>':' אפשר לנסות מילה אחרת.')+'</div>'};}
+      setRes(o);
     }).catch(function(){});
   }).catch(function(){res.innerHTML='<div class="x-empty">החיפוש זמין כשיש חיבור לרשת</div>';});}
+/* the preview pane (wide screens): what the selected result says, without opening it */
+function L2(u,q,inner){return '<a class="s-pvl" href="'+href(u)+'"'+(q?' data-q="'+esc(q)+'"':'')+'>'+inner+'</a>';}
+function preview(it){var pv=$('.x-ov-pv',ov);if(!pv||!WIDE.matches)return;if(!it){pv.innerHTML='<div class="s-pe">'+svg('text')+'<span>בחרו תוצאה כדי לראות כאן מה כתוב בה</span></div>';return;}
+  var q=$('input',ov).value.trim(),Q=it.Q,h='';
+  if(it.rec){var v=visits[it.rec]||{};h='<div class="s-pk">להמשיך לקרוא</div><h4>'+esc(v.title||it.rec)+'</h4><p class="s-pm">'+esc(v.course||'')+'</p>';}
+  else if(it.tg){var e0=it.tg.hits[0].e;h='<div class="s-pk">בתוך הטקסט · '+it.tg.hits.length+' מופעים</div><h4>'+esc(e0[2])+'</h4><p class="s-pm">'+esc(e0[3])+'</p><div class="s-pl">'+
+    it.tg.hits.slice(0,6).map(function(x){var e=x.e;return L2(e[0],q,'<b>'+esc(e[1]||e[2])+'</b><span>'+marks(e[4],Q,240)+'</span>');}).join('')+'</div>';}
+  else{var e=it.e,g=e.g;
+    h='<div class="s-pk">'+esc(e.l)+'</div><h4>'+(g==='course'&&e.i?e.i+' ':'')+marks(e.t,Q)+'</h4>'+(e.e?'<p class="s-pen">'+esc(e.e)+'</p>':'');
+    if(g==='course'){var ss=data.filter(function(x){return x.g==='sum'&&x.c===e.c;});h+=(e.x?'<p class="s-pm">מרצה: '+esc(e.x)+'</p>':'')+'<div class="s-pl">'+ss.map(function(x){return L2(x.u,'','<b>'+esc(x.t)+'</b><span>'+esc(x.l)+'</span>');}).join('')+'</div>';}
+    else if(g==='sum'){var tp=data.filter(function(x){return x.g==='topic'&&base(x.u)===base(e.u);}).slice(0,10);
+      h+='<p class="s-pm">'+esc(e.c)+'</p>'+(e.x?'<p>'+marks(e.x,Q)+'</p>':'')+(tp.length?'<div class="s-pk">נושאים</div><div class="s-pl">'+tp.map(function(x){return L2(x.u,q,'<b># '+esc(x.t)+'</b>');}).join('')+'</div>':'');}
+    else{var f=FT[e.u];h+='<p class="s-pm">'+esc([e.s,e.c].filter(Boolean).join(' · '))+'</p>'+(e.x?'<p>'+marks(e.x,Q)+'</p>':'')+
+      (g!=='concept'&&f?'<p class="s-px">'+marks(f[4].replace(f[1],'').trim(),Q,520)+'</p>':'');}
+    h+=L2(e.u,q,'<span class="s-open">פתיחה ←</span>');}
+  pv.innerHTML=h;pv.scrollTop=0;}
 function vis(){return $$('.x-ov-res a.s-it',ov).filter(function(a){return !a.classList.contains('s-hide');});}
-function paint(){var rows=vis();$$('.x-ov-res a.sel',ov).forEach(function(r){r.classList.remove('sel');});if(rows[sel]){rows[sel].classList.add('sel');if(sel)rows[sel].scrollIntoView({block:'nearest'});}}
-function go(a){try{if(a.dataset.q){var Q=parse(a.dataset.q);Q.sort(function(x,y){return y.st.length-x.st.length;});sessionStorage.setItem('x-q',Q[0]?Q[0].st:a.dataset.q);}}catch(e){}
+function paint(){var rows=vis();$$('.x-ov-res a.sel',ov).forEach(function(r){r.classList.remove('sel');});
+  if(rows[sel]){rows[sel].classList.add('sel');if(sel)rows[sel].scrollIntoView({block:'nearest'});}
+  preview(rows[sel]?CURIT[+rows[sel].dataset.i]:null);}
+function go(a){try{if(a.dataset.q){var Q=parse(a.dataset.q);Q.sort(function(x,y){return y.st.length-x.st.length;});sessionStorage.setItem('x-q',Q[0]?Q[0].st:a.dataset.q);
+    var rq=(get('x-rq')||[]).filter(function(x){return x!==a.dataset.q;});rq.unshift(a.dataset.q);put('x-rq',rq.slice(0,8));}}catch(e){}
   var same=a.pathname===location.pathname;location.href=a.href;if(same){closeSearch();setTimeout(markq,300);}}
+function fitOv(){if(!ov||!window.visualViewport)return;var vv=visualViewport;
+  if(ov.classList.contains('on')&&matchMedia('(max-width:640px)').matches){ov.style.top=vv.offsetTop+'px';ov.style.height=vv.height+'px';ov.style.bottom='auto';}
+  else{ov.style.top=ov.style.height=ov.style.bottom='';}}
+if(window.visualViewport){visualViewport.addEventListener('resize',fitOv);visualViewport.addEventListener('scroll',fitOv);}
 function openSearch(text,sc){
   if(!ov){ov=document.createElement('div');ov.className='x-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','חיפוש');
     var small=matchMedia('(max-width:640px)').matches;
-    ov.innerHTML='<div class="x-ov-box"><label class="x-search">'+me.dataset.icon+'<input type="search" enterkeyhint="go" placeholder="'+(small?'חיפוש באתר':'חיפוש: קורס, נושא, מושג, מחבר, טקסט')+'" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="חיפוש"><kbd>Esc</kbd><button type="button" class="x-ov-x">סגירה</button></label><div class="x-scope" role="toolbar" aria-label="היכן לחפש"></div><div class="x-ov-res"></div><div class="x-ov-tip"><span><kbd>↑</kbd><kbd>↓</kbd> בחירה</span><span><kbd>Enter</kbd> פתיחה</span><span><kbd>Tab</kbd> היכן לחפש</span><span><kbd>/</kbd> או <kbd dir="ltr">⌘K</kbd> מכל עמוד</span></div></div>';
+    ov.innerHTML='<div class="x-ov-box"><label class="x-search">'+me.dataset.icon+'<input type="search" enterkeyhint="go" placeholder="'+(small?'חיפוש באתר':'חיפוש: קורס, נושא, מושג, מחבר, טקסט')+'" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="חיפוש"><kbd>Esc</kbd><button type="button" class="x-ov-x">סגירה</button></label><div class="x-scope" role="toolbar" aria-label="היכן לחפש"></div><div class="x-ov-main"><div class="x-ov-res"></div><div class="x-ov-pv" aria-live="polite"></div></div><div class="x-ov-tip"><span><kbd>↑</kbd><kbd>↓</kbd> בחירה</span><span><kbd>Enter</kbd> פתיחה</span><span><kbd>Tab</kbd> היכן לחפש</span><span><kbd>/</kbd> או <kbd dir="ltr">⌘K</kbd> מכל עמוד</span></div></div>';
     document.body.appendChild(ov);var inp=$('input',ov);
     ov.addEventListener('click',function(e){if(e.target===ov||e.target.closest('.x-ov-x'))return closeSearch();
       var m=e.target.closest('.s-more');if(m){var g=m.closest('.s-grp');$$('.s-hide',g).forEach(function(x){x.classList.remove('s-hide');});m.remove();inp.focus();return;}
+      var k=e.target.closest('[data-k]');if(k){kind=k.dataset.k;run();inp.focus();return;}
+      var pl=e.target.closest('a.s-pvl');if(pl){e.preventDefault();go(pl);return;}
       var f=e.target.closest('[data-fix]');if(f){inp.value=f.dataset.fix;run();inp.focus();return;}
       var b=e.target.closest('[data-s]');if(b){scope=b.dataset.s;run();inp.focus();return;}
       var a=e.target.closest('a.s-it');if(a){e.preventDefault();go(a);}});
+    ov.addEventListener('mousemove',function(e){var a=e.target.closest&&e.target.closest('.x-ov-res a.s-it');if(!a||a.classList.contains('sel'))return;var i=vis().indexOf(a);if(i>=0){sel=i;paint();}});
     inp.addEventListener('input',run);
     inp.addEventListener('keydown',function(e){var rows=vis();
       if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+rows.length)%Math.max(rows.length,1);paint();}
       else if(e.key==='Tab'){var bs=$$('.x-scope button',ov);if(bs.length){e.preventDefault();var i=bs.findIndex(function(b){return b.dataset.s===scope;});scope=bs[(i+(e.shiftKey?-1:1)+bs.length)%bs.length].dataset.s;run();}}
       else if(e.key==='Enter'&&rows[sel]){e.preventDefault();go(rows[sel]);}});}
-  scope=sc||'all';ov.classList.add('on');document.documentElement.classList.add('x-noscroll');
+  scope=sc||'all';kind='all';ov.classList.add('on');fitOv();document.documentElement.classList.add('x-noscroll');
   var inp=$('input',ov);if(text!=null)inp.value=text;setTimeout(function(){inp.focus();inp.select();},10);run();}
 function closeSearch(){if(ov){ov.classList.remove('on');document.documentElement.classList.remove('x-noscroll');}}
 function typingNow(){var a=document.activeElement||{};return /input|textarea|select/i.test(a.tagName||'')||a.isContentEditable;}
@@ -1346,12 +1418,12 @@ def write_search(summaries):
         if c not in seen:
             seen.add(c)
             entries.append({"t": c, "x": cc["lecturer"], "c": c, "u": cc["url"], "k": "course", "l": "קורס", "g": "course", "i": ic})
-        entries.append({"t": st, "x": s["meta"].get("title", "") if s["kind"] == "reading" else s["gist"][:160],
+        entries.append({"t": st, "x": s["meta"].get("title", "") if s["kind"] == "reading" else s["gist"][:320],
                         "c": c, "u": u, "k": s["kind"], "l": kind_label(s), "g": "sum"})
         for t in s["topics"]:
             entries.append({"t": t["title"], "x": t["gist"], "s": st, "c": c, "u": f"{u}#{t['id']}", "k": "lesson", "l": "נושא", "g": "topic"})
         for k in s["concepts"]:
-            entries.append({"t": k["term"], "x": k["def"][:160], "e": k["en"], "s": st, "c": c, "u": f"{u}#{k['id']}", "k": "concept", "l": "מושג", "g": "concept"})
+            entries.append({"t": k["term"], "x": k["def"][:600], "e": k["en"], "s": st, "c": c, "u": f"{u}#{k['id']}", "k": "concept", "l": "מושג", "g": "concept"})
         for t in s["tools"]:
             entries.append({"t": t["title"], "x": "", "s": st, "c": c, "u": f"{u}#{t['id']}", "k": "combined", "l": "כלי", "g": "topic"})
         for tid, title, body in section_texts(s["text"]):
