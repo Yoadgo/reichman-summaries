@@ -43,6 +43,10 @@ ASSETS = Path(__file__).resolve().parent / "site-assets"
 PROFILE = "_פרופיל-קורס.md"
 esc = lambda s: html.escape(str(s), quote=True)
 HUES = [290, 235, 190, 150, 65, 28, 345, 260]   # one colour per course, from the summary's family
+SITE_URL = "https://yoadgo.github.io/reichman-summaries/"
+# an icon per course: "**אייקון:** ⚛️" in the course profile wins; otherwise by a word in the course name
+ICONS = [("גרעינ", "⚛️"), ("סין", "🐉"), ("משחקים", "♟️"), ("נתונים", "📊"), ("SQL", "📊"), ("בינה מלאכותית", "🤖"),
+         ("כלכל", "💹"), ("משפט", "⚖️"), ("היסטורי", "📜"), ("ביטחון", "🛡️"), ("אסטרטגי", "🧭")]
 
 
 # ---------------------------------------------------------------- helpers
@@ -67,6 +71,58 @@ def semester_key(label):
 
 def strip_tags(s):
     return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", s)).split())
+
+
+def git_changes(rel):
+    """(date, message) of the newest commit that touched a summary, only if it changed after it first went up."""
+    try:
+        out = subprocess.run(["git", "log", "--format=%cs%x09%s", "--", str(rel)], cwd=SRC,
+                             capture_output=True, text=True, timeout=20).stdout.strip().splitlines()
+    except Exception:
+        return None
+    if len(out) < 2:
+        return None
+    d, msg = out[0].split("\t", 1)
+    return d, re.sub(r"^[^:]{2,40}:\s*", "", msg).strip()
+
+
+def course_icon(c):
+    if c.get("icon"):
+        return c["icon"]
+    return next((i for k, i in ICONS if k in c["name"]), "📘")
+
+
+def og_tags(title, desc=""):
+    return (f'<meta property="og:title" content="{esc(title)}">'
+            f'<meta property="og:description" content="{esc(desc or "סיכומי לימודים · אוניברסיטת רייכמן")}">'
+            f'<meta property="og:image" content="{SITE_URL}icon-512.png"><meta property="og:type" content="article">'
+            f'<meta name="twitter:card" content="summary">')
+
+
+def section_texts(text):
+    """Plain text of every topic in a summary, for the full-text search: [(id, title, text)]."""
+    body = re.sub(r"<(script|style|svg)\b.*?</\1>", " ", text, flags=re.S)
+    body = re.sub(r'<span class="ref\b[^"]*">.*?</span>', " ", body, flags=re.S)
+    starts = [(m.start(), m.group(1)) for m in re.finditer(r'<details class="topic" id="([^"]+)"', body)]
+    out = []
+    for i, (pos, tid) in enumerate(starts):
+        end = starts[i + 1][0] if i + 1 < len(starts) else len(body)
+        chunk = body[pos:end]
+        cut = chunk.find("</section>")
+        if cut > 0:
+            chunk = chunk[:cut]
+        h = re.search(r"<h3[^>]*>(.*?)</h3>", chunk, re.S)
+        out.append((tid, strip_tags(h.group(1)) if h else "", strip_tags(chunk)))
+    # what is outside the topics (overview, glossary intro): one entry for the whole summary
+    m = re.search(r"<main\b.*?</main>", body, re.S)
+    if m and not starts:
+        out.append(("", "", strip_tags(m.group(0))))
+    elif m:
+        first = re.search(r'<details class="topic"', m.group(0))
+        head = m.group(0)[:first.start()] if first else ""
+        if head.strip():
+            out.append(("", "", strip_tags(head)))
+    return out
 
 
 def git_date(rel):
@@ -143,7 +199,7 @@ def parse_profile(path):
     if not path.exists():
         return info
     text = path.read_text(encoding="utf-8")
-    for key, label in (("lecturer", "מרצה"), ("type", "סוג הקורס"), ("semester", "סמסטר"), ("assessment", "הערכה")):
+    for key, label in (("lecturer", "מרצה"), ("type", "סוג הקורס"), ("semester", "סמסטר"), ("assessment", "הערכה"), ("icon", "אייקון")):
         m = re.search(rf"\*\*{label}:\*\*\s*(.+)", text)
         if m:
             info[key] = re.sub(r"\s*\(.*?\)", "", m.group(1)).strip().rstrip(".")
@@ -216,11 +272,30 @@ a.x-row:hover,.x-row.sel{background:var(--accent-soft)}
 .x-empty{padding:26px 18px;text-align:center;color:var(--muted);font-size:14px}
 html.x-noscroll{overflow:hidden}
 mark.x-hl{background:var(--marker);color:inherit;border-radius:3px;padding:0 1px}
+.x-scope{flex:0 0 auto;display:flex;gap:6px;overflow-x:auto;padding:8px 14px;border-bottom:1px solid var(--rule);scrollbar-width:none}
+.x-scope button{flex:0 0 auto;font:500 12.5px var(--body);color:var(--muted);background:var(--surface);border:1px solid var(--rule);border-radius:999px;padding:4px 12px;cursor:pointer;white-space:nowrap}
+.x-scope button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.x-scope:empty{display:none}
+.x-ov-x{display:none;font:500 14px var(--body);color:var(--accent);background:none;border:0;padding:6px 0 6px 2px;cursor:pointer}
+.x-ov-sec span{font-weight:400;opacity:.8}
+.x-snip{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:1.6;color:var(--ink);opacity:.82;margin-top:2px}
+.x-ov-res .x-row{align-items:flex-start}.x-ov-res .x-pill{margin-top:2px}
+mark.x-flash{animation:x-flash 2.4s ease}
+@keyframes x-flash{0%,30%{box-shadow:0 0 0 4px var(--marker)}100%{box-shadow:0 0 0 0 transparent}}
+#srchBtn,#srch{display:none!important}
+.x-top{position:fixed;z-index:70;inset:auto auto 22px 22px;width:44px;height:44px;border-radius:50%;border:1px solid var(--rule);background:var(--surface);color:var(--accent);box-shadow:var(--shadow);display:grid;place-items:center;cursor:pointer;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .2s,transform .2s}
+.x-top.on{opacity:1;transform:none;pointer-events:auto}
+.x-top svg{width:20px;height:20px}
+.x-changed{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin:0 0 12px;padding:8px 14px;border-radius:12px;background:var(--accent-soft);color:var(--ink);font-size:14px}
+.x-changed b{color:var(--accent);font-weight:600;white-space:nowrap}
+.x-changed[hidden]{display:none}
+.x-ico{font-style:normal;margin-inline-end:6px}
+@media print{.x-top,.x-changed{display:none!important}}
 @keyframes x-fade{from{opacity:0}}
 @keyframes x-pop{from{opacity:0;transform:translateY(-8px) scale(.98)}}
 @keyframes x-shimmer{to{background-position:-200% 0}}
 @media (prefers-reduced-motion:reduce){.x-ov.on,.x-ov-box,.x-skel{animation:none}}
-@media (max-width:640px){.x-ov{padding:0;align-items:stretch}.x-ov-box{max-height:none;border-radius:0;width:100%}.x-search kbd,.x-ov-tip{display:none}}
+@media (max-width:640px){.x-top{bottom:calc(92px + env(safe-area-inset-bottom));left:14px}.x-ov{padding:0;align-items:stretch}.x-ov-box{max-height:none;border-radius:0;width:100%}.x-search kbd,.x-ov-tip{display:none}.x-ov-x{display:block}}
 """
 
 SITE_CSS = SHARED_CSS + r"""
@@ -381,6 +456,12 @@ HEAD_EXTRA = """<meta name="robots" content="noindex, nofollow">
 
 SW_REGISTER = """<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('{root}sw.js').catch(function(){});});}</script>"""
 
+AUTO_THEME_JS = """<script>
+(function(){var r=document.documentElement;try{var t=localStorage.getItem('sum-theme'),at=+localStorage.getItem('sum-theme-at')||0;
+if(t&&Date.now()-at>432e5){localStorage.removeItem('sum-theme');r.removeAttribute('data-theme');t=null;}
+if(!t){var h=new Date().getHours();if(h>=20||h<7)r.dataset.theme='dark';}}catch(e){}})();
+</script>"""
+
 THEME_JS = """<script>
 document.documentElement.classList.add('js');
 try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}
@@ -401,7 +482,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 function norm(s){return (s||'').toLowerCase().replace(/[֑-ׇ]/g,'').replace(/[׳״'"`]/g,'').replace(/\s+/g,' ').trim();}
 function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 function rel(pathname){var p=dec(pathname),b=dec(BASE);return p.indexOf(b)===0?p.slice(b.length):p.replace(/^\//,'');}
-function href(u){return ROOT+u.split('#')[0].split('/').map(encodeURIComponent).join('/')+(u.indexOf('#')>=0?'#'+u.split('#')[1]:'');}
+function href(u){return ROOT+dec(u.split('#')[0]).split('/').map(encodeURIComponent).join('/')+(u.indexOf('#')>=0?'#'+u.split('#')[1]:'');}
 
 /* ---- what the summaries saved in this browser */
 var learned={},pos={};
@@ -416,40 +497,97 @@ function nLearned(u){var m=learned[dec(u)]||{},n=0;for(var k in m)if(m[k])n++;re
 function isNew(u,upd){var v=visits[dec(u)];if(!upd)return '';if(v)return upd>v.d?'עודכן':'';return upd>first?'חדש':'';}
 var last=null;for(var u in visits){if(!last||visits[u].t>visits[last].t)last=u;}
 
-/* ---- search overlay (/ on site pages, Ctrl/⌘K everywhere) */
-var ov=null,data=null,sel=0;
-function load(){if(data)return Promise.resolve(data);return fetch(ROOT+'search.json').then(function(r){return r.json();}).then(function(d){data=d;d.forEach(function(e){e.n=norm(e.t+' '+(e.x||'')+' '+e.c);});return d;});}
-var P={reading:'rd',combined:'r',concept:'k'};
-function hl(text,words){var s=esc(text);words.forEach(function(w){if(w.length<2)return;var i=norm(text).indexOf(w);if(i<0||norm(text)!==text.toLowerCase().trim())return;s=esc(text.slice(0,i))+'<mark class="x-hl">'+esc(text.slice(i,i+w.length))+'</mark>'+esc(text.slice(i+w.length));});return s;}
-function rowHTML(e,words){return '<a class="x-row" href="'+href(e.u)+'"><span class="x-pill '+(P[e.k]||'')+'">'+esc(e.l)+'</span><span class="x-head"><b>'+hl(e.t,words||[])+'</b><small>'+esc(e.x?e.x+' · '+e.c:e.c)+'</small></span></a>';}
-function run(){var inp=$('input',ov),res=$('.x-ov-res',ov),t=norm(inp.value);sel=0;
+/* ---- one search for everything (Spotlight): / or Ctrl/⌘K from any page */
+var ov=null,data=null,ftxt=null,sel=0,scope='all',tok=0,lastQ='';
+var CUR=PAGE==='summary'?dec(me.dataset.u):'',CURC=me.dataset.course||'';
+function nm(s){var n='',m=[];for(var i=0;i<s.length;i++){var ch=s[i].toLowerCase();if(/[֑-ׇ׳״'"`]/.test(ch))continue;if(/\s/.test(ch)){if(!n||n.slice(-1)===' ')continue;ch=' ';}n+=ch;m.push(i);}return {n:n,m:m};}
+function load(){if(data)return Promise.resolve(data);return fetch(ROOT+'search.json').then(function(r){return r.json();}).then(function(d){data=d;d.forEach(function(e){e.n=norm(e.t+' '+(e.x||'')+' '+(e.s||'')+' '+e.c);e.nt=norm(e.t);});return d;});}
+function loadText(){if(ftxt)return Promise.resolve(ftxt);return fetch(ROOT+'search-text.json').then(function(r){return r.json();}).then(function(d){d.forEach(function(e){e.n=norm(e[1]+' '+e[4]);});ftxt=d;return d;});}
+var P={reading:'rd',combined:'r',concept:'k',course:'r',text:''};
+function base(u){return dec(u).split('#')[0];}
+function inScope(u,c){return scope==='all'||(scope==='here'?base(u)===CUR:c===scope);}
+function snip(s,w){var o=nm(s),i=o.n.indexOf(w);if(i<0)return esc(s.slice(0,150))+(s.length>150?'…':'');var a=o.m[i],b=o.m[i+w.length-1]+1,st=Math.max(0,a-70),en=Math.min(s.length,b+110);
+  return (st?'…':'')+esc(s.slice(st,a))+'<mark class="x-hl">'+esc(s.slice(a,b))+'</mark>'+esc(s.slice(b,en))+(en<s.length?'…':'');}
+function hl(text,w){if(!w)return esc(text);var o=nm(text),i=o.n.indexOf(w);if(i<0)return esc(text);var a=o.m[i],b=o.m[i+w.length-1]+1;return esc(text.slice(0,a))+'<mark class="x-hl">'+esc(text.slice(a,b))+'</mark>'+esc(text.slice(b));}
+function rowHTML(e,w,q){var ctx=[e.s,e.c].filter(Boolean).join(' · '),here=CUR&&base(e.u)===CUR;
+  return '<a class="x-row" href="'+href(e.u)+'"'+(q?' data-q="'+esc(q)+'"':'')+'><span class="x-pill '+(P[e.k]||'')+'">'+esc(e.l)+'</span><span class="x-head"><b>'+(e.i?e.i+' ':'')+hl(e.t,w)+'</b><small>'+(here?'בסיכום הזה · ':'')+esc(ctx)+'</small>'+(e.sn?'<span class="x-snip">'+e.sn+'</span>':e.x&&e.k!=='course'?'<span class="x-snip">'+hl(e.x.slice(0,160),w)+'</span>':'')+'</span></a>';}
+function group(title,list,max){if(!list.length)return '';return '<div class="x-ov-sec">'+title+' <span>'+list.length+'</span></div>'+list.slice(0,max).join('');}
+function chips(){var box=$('.x-scope',ov);if(!data)return;var cs=[];data.forEach(function(e){if(e.k==='course'&&cs.indexOf(e.c)<0)cs.push(e.c);});
+  var opts=[['all','הכול']];if(CUR)opts.push(['here','בסיכום הזה']);cs.forEach(function(c){opts.push([c,c]);});
+  box.innerHTML=opts.map(function(o){return '<button type="button" data-s="'+esc(o[0])+'" aria-pressed="'+(o[0]===scope)+'">'+esc(o[1])+'</button>';}).join('');}
+function run(){var inp=$('input',ov),res=$('.x-ov-res',ov),q=inp.value.trim(),t=norm(q),my=++tok;sel=0;lastQ=q;
   if(!data){res.innerHTML=new Array(5).join('<div class="x-row"><span class="x-head"><div class="x-skel"></div><div class="x-skel s"></div></span></div>');}
-  load().then(function(d){
-    if(!t){var rec=Object.keys(visits).sort(function(a,b){return visits[b].t-visits[a].t;}).slice(0,6);
-      res.innerHTML=rec.length?'<div class="x-ov-sec">נקראו לאחרונה</div>'+rec.map(function(u){var v=visits[u];return rowHTML({u:u+(pos[u]&&pos[u].id?'#'+pos[u].id:''),k:'lesson',l:'להמשיך',t:v.title||u,c:v.course||''});}).join(''):'<div class="x-empty">אפשר לחפש קורס, נושא, מושג או מחבר</div>';
+  load().then(function(d){if(my!==tok)return;chips();
+    if(!t){var rec=Object.keys(visits).sort(function(a,b){return visits[b].t-visits[a].t;}).filter(function(u){return inScope(u,visits[u].course);}).slice(0,5);
+      var crs=d.filter(function(e){return e.k==='course'&&inScope(e.u,e.c);});
+      res.innerHTML=(rec.length?group('נקראו לאחרונה',rec.map(function(u){var v=visits[u];return rowHTML({u:u+(pos[u]&&pos[u].id?'#'+pos[u].id:''),k:'lesson',l:'להמשיך',t:v.title||u,c:v.course||''});}),5):'')+
+        group('קורסים',crs.map(function(e){return rowHTML(e);}),9)+'<div class="x-empty">מחפשים הכול במקום אחד: קורס, סיכום, נושא, מושג, מחבר, וכל מילה מתוך הטקסט</div>';
       paint();return;}
-    var w=t.split(' '),hits=d.filter(function(e){return w.every(function(x){return e.n.indexOf(x)>=0;});});
-    hits.sort(function(a,b){return (norm(b.t).indexOf(t)===0)-(norm(a.t).indexOf(t)===0);});
-    res.innerHTML=hits.length?hits.slice(0,40).map(function(e){return rowHTML(e,w);}).join(''):'<div class="x-empty">לא נמצאו תוצאות ל"'+esc(inp.value)+'"</div>';paint();}).catch(function(){res.innerHTML='<div class="x-empty">החיפוש זמין כשיש חיבור לרשת</div>';});}
+    var w=t.split(' ').filter(Boolean),w0=w.sort(function(a,b){return b.length-a.length;})[0];
+    var hits=d.filter(function(e){return inScope(e.u,e.c)&&w.every(function(x){return e.n.indexOf(x)>=0;});});
+    function rank(a,b){return ((b.nt.indexOf(t)===0)-(a.nt.indexOf(t)===0))||((CUR&&base(b.u)===CUR)-(CUR&&base(a.u)===CUR))||((b.nt.indexOf(w0)>=0)-(a.nt.indexOf(w0)>=0));}
+    hits.sort(rank);
+    var by={course:[],sum:[],topic:[],concept:[]};hits.forEach(function(e){(by[e.g]||by.topic).push(rowHTML(e,w0,q));});
+    var head=group('קורסים',by.course,3)+group('סיכומים',by.sum,6)+group('נושאים',by.topic,8)+group('מושגים',by.concept,8);
+    res.innerHTML=head+'<div class="x-ov-sec x-ft">בתוך הטקסט <span>…</span></div>';paint();
+    if(t.length<2){res.innerHTML=head||'<div class="x-empty">עוד אות או שתיים…</div>';paint();return;}
+    loadText().then(function(ft){if(my!==tok)return;
+      var th=ft.filter(function(e){return inScope(e[0],e[3])&&w.every(function(x){return e.n.indexOf(x)>=0;});});
+      th.sort(function(a,b){return ((CUR&&base(b[0])===CUR)-(CUR&&base(a[0])===CUR));});
+      var rows=th.slice(0,30).map(function(e){return rowHTML({u:e[0],k:'text',l:'טקסט',t:e[1],s:e[2],c:e[3],sn:snip(e[4],w0)},w0,q);});
+      res.innerHTML=(head+group('בתוך הטקסט',rows,30))||'<div class="x-empty">לא נמצא "'+esc(q)+'"'+(scope!=='all'?' כאן. <span class="x-scope" style="display:inline-flex;border:0;padding:0"><button type="button" data-s="all">לחפש בכל האתר</button></span>':'. אפשר לנסות מילה אחרת, או את המונח באנגלית.')+'</div>';paint();
+    }).catch(function(){var f=$('.x-ft',res);if(f)f.remove();if(!head)res.innerHTML='<div class="x-empty">לא נמצא "'+esc(q)+'"</div>';});
+  }).catch(function(){res.innerHTML='<div class="x-empty">החיפוש זמין כשיש חיבור לרשת</div>';});}
 function paint(){var rows=$$('.x-ov-res a',ov);rows.forEach(function(r,i){r.classList.toggle('sel',i===sel);});if(rows[sel])rows[sel].scrollIntoView({block:'nearest'});}
-function openSearch(text){
-  if(!ov){ov=document.createElement('div');ov.className='x-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','חיפוש בכל הסיכומים');
-    ov.innerHTML='<div class="x-ov-box"><label class="x-search">'+me.dataset.icon+'<input type="search" placeholder="חיפוש בכל הסיכומים: קורס, נושא, מושג, מחבר" autocomplete="off" aria-label="חיפוש"><kbd>Esc</kbd></label><div class="x-ov-res"></div><div class="x-ov-tip"><span><kbd>↑</kbd><kbd>↓</kbd> בחירה</span><span><kbd>Enter</kbd> פתיחה</span><span><kbd>/</kbd> או <kbd dir="ltr">⌘K</kbd> מכל עמוד</span></div></div>';
+function go(a){try{if(a.dataset.q)sessionStorage.setItem('x-q',a.dataset.q);}catch(e){}
+  var same=a.pathname===location.pathname;location.href=a.href;if(same){closeSearch();setTimeout(markq,300);}}
+function openSearch(text,sc){
+  if(!ov){ov=document.createElement('div');ov.className='x-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','חיפוש');
+    ov.innerHTML='<div class="x-ov-box"><label class="x-search">'+me.dataset.icon+'<input type="search" placeholder="חיפוש בכל האתר: קורס, נושא, מושג, מחבר, טקסט" autocomplete="off" aria-label="חיפוש"><kbd>Esc</kbd><button type="button" class="x-ov-x">סגירה</button></label><div class="x-scope" role="toolbar" aria-label="היכן לחפש"></div><div class="x-ov-res"></div><div class="x-ov-tip"><span><kbd>↑</kbd><kbd>↓</kbd> בחירה</span><span><kbd>Enter</kbd> פתיחה</span><span><kbd>Tab</kbd> היכן לחפש</span><span><kbd>/</kbd> או <kbd dir="ltr">⌘K</kbd> מכל עמוד</span></div></div>';
     document.body.appendChild(ov);var inp=$('input',ov);
-    ov.addEventListener('click',function(e){if(e.target===ov)closeSearch();});
+    ov.addEventListener('click',function(e){if(e.target===ov||e.target.closest('.x-ov-x'))return closeSearch();var b=e.target.closest('.x-scope button');if(b){scope=b.dataset.s;run();inp.focus();return;}var a=e.target.closest('a.x-row');if(a){e.preventDefault();go(a);}});
     inp.addEventListener('input',run);
     inp.addEventListener('keydown',function(e){var rows=$$('.x-ov-res a',ov);
       if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+rows.length)%Math.max(rows.length,1);paint();}
-      else if(e.key==='Enter'&&rows[sel]){e.preventDefault();location.href=rows[sel].href;}});}
-  ov.classList.add('on');document.documentElement.classList.add('x-noscroll');
-  var inp=$('input',ov);if(text!=null)inp.value=text;setTimeout(function(){inp.focus();},10);run();}
+      else if(e.key==='Tab'){var bs=$$('.x-scope button',ov);if(bs.length){e.preventDefault();var i=bs.findIndex(function(b){return b.dataset.s===scope;});scope=bs[(i+(e.shiftKey?-1:1)+bs.length)%bs.length].dataset.s;run();}}
+      else if(e.key==='Enter'&&rows[sel]){e.preventDefault();go(rows[sel]);}});}
+  scope=sc||'all';ov.classList.add('on');document.documentElement.classList.add('x-noscroll');
+  var inp=$('input',ov);if(text!=null)inp.value=text;setTimeout(function(){inp.focus();inp.select();},10);run();}
 function closeSearch(){if(ov){ov.classList.remove('on');document.documentElement.classList.remove('x-noscroll');}}
-addEventListener('keydown',function(e){var a=document.activeElement||{},typing=/input|textarea|select/i.test(a.tagName||'')||a.isContentEditable;
-  if((e.metaKey||e.ctrlKey)&&(e.key||'').toLowerCase()==='k'){e.preventDefault();openSearch();return;}
-  if(e.key==='/'&&!typing&&PAGE!=='summary'){e.preventDefault();openSearch();return;}
-  if(e.key==='Escape'){if(deck&&deck.classList.contains('on'))closeDeck();else closeSearch();}});
-document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-x-search]');if(t){e.preventDefault();openSearch();}});
+function typingNow(){var a=document.activeElement||{};return /input|textarea|select/i.test(a.tagName||'')||a.isContentEditable;}
+function overlayOpen(){return !!document.querySelector('.x-ov.on,.figov.on');}
+addEventListener('keydown',function(e){
+  if((e.metaKey||e.ctrlKey)&&(e.key||'').toLowerCase()==='k'){e.preventDefault();e.stopImmediatePropagation();openSearch(null,'all');return;}
+  if(e.key==='Escape'){if(deck&&deck.classList.contains('on'))closeDeck();else closeSearch();return;}
+  if(typingNow()||e.metaKey||e.ctrlKey||e.altKey||overlayOpen())return;
+  if(e.key==='/'){e.preventDefault();e.stopImmediatePropagation();openSearch(null,PAGE==='summary'?'here':PAGE==='course'?CURC:'all');return;}
+  if(e.key==='g'){location.href=ROOT+'index.html';return;}
+  if(PAGE==='summary'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){var a=document.querySelector('.topbar a.tool[data-x-'+(e.key==='ArrowLeft'?'next':'prev')+']');if(a){e.preventDefault();location.href=a.href;}}},true);
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-x-search]');if(t){e.preventDefault();openSearch(null,t.dataset.scope||(PAGE==='summary'?'here':'all'));}});
 if(location.hash==='#search')openSearch();
+
+/* ---- after arriving from a text result: mark the word and scroll to it */
+function markq(){var q=null;try{q=sessionStorage.getItem('x-q');sessionStorage.removeItem('x-q');}catch(e){}if(!q)return;
+  var w=norm(q).split(' ').filter(function(x){return x.length>1;}).sort(function(a,b){return b.length-a.length;})[0];if(!w)return;
+  var id=dec(location.hash.slice(1)),mainEl=$('main')||document.body,roots=[id&&document.getElementById(id),mainEl].filter(Boolean),hit=null;
+  roots.some(function(r){var tw=document.createTreeWalker(r,NodeFilter.SHOW_TEXT,{acceptNode:function(n){return n.parentElement.closest('script,style,noscript,template,svg,.ref,.x-ov,.chips,nav,.tabs,header,.x-changed,[hidden]')?2:1;}}),n;
+    while((n=tw.nextNode())){var o=nm(n.nodeValue),i=o.n.indexOf(w);if(i>=0){hit=[n,o.m[i],o.m[i+w.length-1]+1];return true;}}return false;});
+  if(!hit)return;var r=document.createRange();r.setStart(hit[0],hit[1]);r.setEnd(hit[0],hit[2]);var mk=document.createElement('mark');mk.className='x-hl x-flash';r.surroundContents(mk);
+  var pane=mk.closest('.pane');if(pane){var tab=document.querySelector('[data-pane="'+pane.id+'"]');if(tab&&tab.getAttribute('aria-selected')!=='true')tab.click();}
+  var d=mk.parentElement;while(d){if(d.tagName==='DETAILS')d.open=true;d=d.parentElement;}
+  setTimeout(function(){mk.scrollIntoView({block:'center'});},80);}
+if(PAGE==='summary')addEventListener('load',function(){setTimeout(markq,250);});
+
+/* ---- back to top */
+if(!document.getElementById('totop')){var topBtn=document.createElement('button');topBtn.type='button';topBtn.className='x-top';topBtn.setAttribute('aria-label','חזרה למעלה');topBtn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+document.body.appendChild(topBtn);topBtn.addEventListener('click',function(){scrollTo({top:0,behavior:'smooth'});});
+addEventListener('scroll',function(){topBtn.classList.toggle('on',scrollY>1100);},{passive:true});}
+
+/* ---- night mode: a manual choice lasts 12 hours, then it follows the clock and the computer again */
+$$('#themeBtn,[onclick="toggleTheme()"]').forEach(function(b){b.addEventListener('click',function(){try{localStorage.setItem('sum-theme-at',Date.now());}catch(e){}});});
+
+/* ---- "what changed" line on an updated summary: shown for 3 weeks */
+$$('.x-changed').forEach(function(el){if((Date.now()-new Date(el.dataset.d).getTime())/864e5>21)el.hidden=true;});
 if(PAGE==='summary')return;
 
 /* ---- tabs on site pages */
@@ -469,8 +607,12 @@ $$('[data-x-items]').forEach(function(el){var items=JSON.parse(el.dataset.xItems
   items.forEach(function(it){t+=it[1];n+=Math.min(nLearned(it[0]),it[1]);if(isNew(it[0],it[2]))news++;});
   var p=t?Math.round(100*n/t):0,bar=$('.x-bar',el),tx=$('.x-bar-t',el),nb=$('.x-news',el);
   if(bar)requestAnimationFrame(function(){bar.style.setProperty('--p',p);});
-  if(tx)tx.textContent=t?(n?p+'% נלמד · '+n+' מתוך '+t+' נושאים':'עוד לא סומנו נושאים כנלמדו · '+t+' נושאים'):'';
+  if(tx)tx.textContent=t&&n?p+'% נלמד · '+n+' מתוך '+t+' נושאים':'';
   if(nb&&news){nb.textContent=news===1?'עדכון אחד':news+' עדכונים';nb.hidden=false;}});
+
+/* ---- number of new summaries in the browser tab */
+(function(){var n=0,seen={};$$('[data-x-items]').forEach(function(el){JSON.parse(el.dataset.xItems).forEach(function(it){if(!seen[it[0]]&&isNew(it[0],it[2])){seen[it[0]]=1;n++;}});});
+  if(n)document.title='('+n+') '+document.title;})();
 
 /* ---- continue where I stopped */
 $$('[data-x-continue]').forEach(function(a){if(!last)return;var p=pos[last];a.href=href(last)+(p&&p.id?'#'+p.id:'');});
@@ -489,7 +631,7 @@ if(nb){var all=JSON.parse(nb.dataset.all),list=all.filter(function(s){return isN
   $('.x-big-n',nb).textContent=list.length||'✓';
   $('.x-nb-t',nb).textContent=list.length?(list.length===1?'סיכום חדש או מעודכן מאז הביקור':'סיכומים חדשים או מעודכנים מאז הביקור'):'אין עדכונים מאז הביקור האחרון';
   $('.x-nb-l',nb).innerHTML=list.slice(0,3).map(function(s){return '<a class="x-row" href="'+href(s[0])+'"><span class="x-head"><b>'+esc(s[3])+'</b><small>'+esc(s[4])+'</small></span><span class="x-new">'+isNew(s[0],s[2])+'</span></a>';}).join('');
-  var pr=$('.x-bar',nb);if(pr){var pp=tl?Math.round(100*tn/tl):0;requestAnimationFrame(function(){pr.style.setProperty('--p',pp);});$('.x-bar-t',nb).textContent=!tl?'':tn?pp+'% מכל הנושאים סומנו כנלמדו':'עוד לא סומנו נושאים כנלמדו';}}
+  var pr=$('.x-bar',nb);if(pr){var pp=tl?Math.round(100*tn/tl):0;requestAnimationFrame(function(){pr.style.setProperty('--p',pp);});$('.x-bar-t',nb).textContent=tn?pp+'% מכל הנושאים סומנו כנלמדו':'';}}
 
 /* ---- deadlines countdown */
 $$('[data-x-date]').forEach(function(el){var d=new Date(el.dataset.xDate+'T23:59:00'),days=Math.ceil((d-new Date())/864e5),b=$('b',el),s=$('small',el);
@@ -528,7 +670,7 @@ $$('.x-dock a').forEach(function(a){if(a.dataset.on===PAGE)a.classList.add('on')
 """
 
 
-def page(title, root, body, where, kind="site", hue=None, concepts_href=""):
+def page(title, root, body, where, kind="site", hue=None, concepts_href="", og_desc="", course=""):
     """A site page in the summary's own shell: same top bar, fonts and components, full width."""
     cls = "x-site" + (" x-hue" if hue is not None else "") + (" x-homepage" if kind == "home" else "")
     style = f' style="--h:{hue}"' if hue is not None else ""
@@ -546,12 +688,14 @@ def page(title, root, body, where, kind="site", hue=None, concepts_href=""):
 {HEAD_EXTRA.replace("{root}", root)}
 <link rel="stylesheet" href="{root}site.css">
 {THEME_JS}
+{AUTO_THEME_JS}
+{og_tags(title, og_desc or "סיכומי לימודים · אוניברסיטת רייכמן")}
 </head>
 <body class="{cls}"{style}>
 <header class="topbar">
   <div class="wrap">
     <nav class="where" aria-label="מיקום">{where}</nav>
-    <a class="tool" href="{root}index.html#search" data-x-search aria-label="חיפוש בכל הסיכומים (/)">{ICON_SEARCH}</a>
+    <a class="tool" href="{root}index.html#search" data-x-search aria-label="חיפוש (/)" title="חיפוש (/)">{ICON_SEARCH}</a>
     <button class="tool" type="button" onclick="toggleTheme()" aria-label="מצב לילה">{ICON_MOON}</button>
   </div>
 </header>
@@ -560,7 +704,7 @@ def page(title, root, body, where, kind="site", hue=None, concepts_href=""):
 <p class="x-foot-site">סיכומי לימודים · האתר נבנה אוטומטית מתוך הסיכומים</p>
 </main>
 {dock}
-<script src="{root}site.js" data-root="{root}" data-page="{kind}" data-icon="{esc(ICON_SEARCH)}"></script>
+<script src="{root}site.js" data-root="{root}" data-page="{kind}" data-course="{esc(course)}" data-icon="{esc(ICON_SEARCH)}"></script>
 {SW_REGISTER.replace("{root}", root)}
 </body>
 </html>
@@ -654,6 +798,7 @@ def build():
         c["lecturer"] = first["meta"].get("lecturer") or prof.get("lecturer", "")
         c["semester"] = first["meta"].get("semester") or prof.get("semester") or key[0].strip()
         c["assessment"] = prof.get("assessment", "")
+        c["icon"] = prof.get("icon", "")
         c["dates"] = prof["dates"]
         c["planned"] = prof["lessons"]
         c["updated"] = max(x["updated"] for x in c["items"])
@@ -726,12 +871,13 @@ def write_summary(s):
     prev, nxt = s.get("prev"), s.get("next")
     def tool(target, icon, label_):
         if target:
-            return f'<a class="tool" href="{link_from(s, target)}" aria-label="{esc(label_)}: {esc(lesson_label(target))}">{icon}</a>'
+            attr = "data-x-prev" if target is prev else "data-x-next"
+            return f'<a class="tool" {attr} href="{link_from(s, target)}" aria-label="{esc(label_)}: {esc(lesson_label(target))}" title="{esc(label_)} ({"→" if target is prev else "←"})">{icon}</a>'
         return f'<a class="tool off" aria-hidden="true" tabindex="-1">{icon}</a>'
     tools = ""
     if s["kind"] == "lesson":
         tools = tool(prev, ICON_PREV, "השיעור הקודם") + tool(nxt, ICON_NEXT, "השיעור הבא")
-    tools += f'<a class="tool" href="{root}index.html#search" data-x-search aria-label="חיפוש בכל הסיכומים (⌘K)" title="חיפוש בכל הסיכומים (⌘K)">{ICON_LIB}</a>'
+    tools += f'<a class="tool" href="{root}index.html#search" data-x-search aria-label="חיפוש (/)" title="חיפוש בסיכום ובכל האתר (/)">{ICON_SEARCH}</a>'
     text = text.replace('<button class="tool" id="themeBtn"', tools + '<button class="tool" id="themeBtn"', 1)
 
     cards = []
@@ -749,7 +895,13 @@ def write_summary(s):
     nav = f'<nav class="sitenav wrap" aria-label="ניווט בקורס">{"".join(cards)}</nav>\n'
     text = text.replace("<footer>", nav + "<footer>", 1)
 
-    head = HEAD_EXTRA.replace("{root}", root) + f'\n<link rel="stylesheet" href="{root}x.css">\n' + NAV_CSS
+    head = (HEAD_EXTRA.replace("{root}", root) + f'\n<link rel="stylesheet" href="{root}x.css">\n' + NAV_CSS
+            + AUTO_THEME_JS + og_tags(f'{full_title(s)} · {c["name"]}', s["gist"][:200]))
+    text = re.sub(r"<body([^>]*)>", lambda m: f'<body{m.group(1)} class="x-hue" style="--h:{c["hue"]}">' if "class=" not in m.group(1)
+                  else m.group(0), text, count=1)
+    ch = s["meta"].get("changes") and (s["updated"], s["meta"]["changes"]) or git_changes(s["rel"])
+    if ch:
+        text = text.replace('<section class="hero">', f'<section class="hero"><p class="x-changed" data-d="{ch[0]}"><b>מה השתנה ב-{short_date(ch[0])}</b><span>{esc(ch[1])}</span></p>', 1)
     text = text.replace("</head>", head + "\n</head>", 1)
     script = (f'<script src="{root}site.js" data-root="{root}" data-page="summary" data-u="{su(s)}" '
               f'data-title="{esc(full_title(s))}" data-course="{esc(c["name"])}" data-icon="{esc(ICON_SEARCH)}"></script>')
@@ -804,7 +956,7 @@ def write_course(c):
     # ---- hero, exactly like the top of a summary
     meta = [c["lecturer"], c["assessment"], "עודכן " + short_date(c["updated"])]
     hero = ['<p class="course">' + esc(c["semester"]) + (" · קורס " + esc(c["type"]) if c["type"] else "") + "</p>",
-            '<h1 class="title">' + esc(c["name"]) + "</h1>",
+            '<h1 class="title"><i class="x-ico">' + course_icon(c) + '</i>' + esc(c["name"]) + "</h1>",
             '<div class="meta">' + "".join(f"<span>{esc(m)}</span>" for m in meta if m) + f"<span>{count_line(c)}</span></div>"]
     chips = []
     for cs in c["combined"]:
@@ -861,7 +1013,7 @@ def write_course(c):
         btns = "".join(f'<button type="button" data-f="{k}" aria-pressed="{str(k == "all").lower()}">{n}</button>' for k, n in flt)
         main.append(f'<h2 class="x-h2">כל הסיכומים בקורס <span class="x-c">{len(c["items"])}</span></h2>'
                     f'<div class="x-filter" data-for="x-list" role="toolbar" aria-label="סינון">{btns}'
-                    f'<label class="x-search">{ICON_SEARCH}<input type="search" placeholder="סינון לפי מילה" aria-label="סינון לפי מילה"></label></div>'
+                    f'<button type="button" class="x-search" data-x-search data-scope="{esc(c["name"])}" style="width:auto;flex:1;min-width:180px;box-shadow:none;padding:0 12px;border-radius:999px">{ICON_SEARCH}<span class="x-ph" style="font-size:14px;padding:6px 0">חיפוש בקורס: נושא, מושג, טקסט</span><kbd>/</kbd></button></div>'
                     f'<div class="x-rows" id="x-list">{"".join(rows)}<div class="x-empty" hidden>אין סיכומים שמתאימים לסינון</div></div>')
 
     side = [f'<div class="x-tile plain" data-x-items="{course_items(c)}"><span class="x-kick"><span>ההתקדמות שלי</span><span class="x-new x-news" hidden></span></span>'
@@ -909,7 +1061,8 @@ def write_course(c):
     dst = OUT / c["dir"][0] / c["dir"][1] / "index.html"
     dst.parent.mkdir(parents=True, exist_ok=True)
     html_ = page(f'{c["name"]} · סיכומי לימודים', root, "\n".join(body), where, kind="course",
-                 hue=c["hue"], concepts_href="#p-concepts" if concepts else "#p-sum")
+                 hue=c["hue"], concepts_href="#p-concepts" if concepts else "#p-sum",
+                 og_desc=strip_tags(" · ".join(x for x in (c["lecturer"], count_line(c)) if x)), course=c["name"])
     dst.write_text(html_, encoding="utf-8")
 
 
@@ -918,7 +1071,7 @@ def course_tile(c, latest=False):
     meta = " · ".join(x for x in (c["lecturer"], c["assessment"] and c["type"] and "קורס " + c["type"]) if x)
     return (f'<a class="x-tile x-hue" style="--h:{c["hue"]}" href="{c["url"]}" data-x-items="{course_items(c)}">'
             f'<span class="x-kick"><span><i class="x-dot"></i>{esc(c["type"] and "קורס " + c["type"])}</span>{badge}</span>'
-            f'<span class="x-name">{esc(c["name"])}</span><span class="tgist">{esc(c["lecturer"])}</span>'
+            f'<span class="x-name"><i class="x-ico">{course_icon(c)}</i>{esc(c["name"])}</span><span class="tgist">{esc(c["lecturer"])}</span>'
             f'<span class="x-new x-news" hidden style="align-self:flex-start"></span>'
             f'<span class="x-bar"></span><span class="x-bar-t"></span>'
             f'<span class="x-foot"><span>{count_line(c)}</span><b>לעמוד הקורס ←</b></span></a>')
@@ -943,7 +1096,7 @@ def write_home(courses, summaries):
     hero = ('<section class="hero x-home-hero"><div><p class="course">סיכומי לימודים · אוניברסיטת רייכמן</p>'
             f'<h1 class="title">{esc(current)}</h1>'
             f'<div class="meta"><span>{len(courses)} קורסים</span><span>{len(summaries)} סיכומים</span><span>עודכן {short_date(last)}</span></div></div>'
-            f'<button class="x-search" type="button" id="search" data-x-search>{ICON_SEARCH}<span class="x-ph">חיפוש קורס, נושא, מושג או מחבר</span><kbd>/</kbd></button></section>')
+            f'<button class="x-search" type="button" id="search" data-x-search>{ICON_SEARCH}<span class="x-ph">חיפוש בכל האתר: קורס, נושא, מושג, מחבר, טקסט</span><kbd>/</kbd></button></section>')
 
     def sec(title, count="", sub=""):
         c = f' <span class="x-c">{count}</span>' if count != "" else ""
@@ -988,19 +1141,25 @@ def write_home(courses, summaries):
 
 
 def write_search(summaries):
-    entries = []
+    entries, texts, seen = [], [], set()
     for s in summaries:
-        u = su(s)
-        c = s["course"]["name"]
-        entries.append({"t": short_title(s), "x": s["meta"].get("title", "") if s["kind"] == "reading" else "",
-                        "c": c, "u": u, "k": s["kind"], "l": kind_label(s)})
+        u, cc = su(s), s["course"]
+        c, st, ic = cc["name"], short_title(s), course_icon(cc)
+        if c not in seen:
+            seen.add(c)
+            entries.append({"t": c, "x": cc["lecturer"], "c": c, "u": cc["url"], "k": "course", "l": "קורס", "g": "course", "i": ic})
+        entries.append({"t": st, "x": s["meta"].get("title", "") if s["kind"] == "reading" else s["gist"][:160],
+                        "c": c, "u": u, "k": s["kind"], "l": kind_label(s), "g": "sum"})
         for t in s["topics"]:
-            entries.append({"t": t["title"], "x": t["gist"], "c": c, "u": f"{u}#{t['id']}", "k": "lesson", "l": "נושא"})
+            entries.append({"t": t["title"], "x": t["gist"], "s": st, "c": c, "u": f"{u}#{t['id']}", "k": "lesson", "l": "נושא", "g": "topic"})
         for k in s["concepts"]:
-            entries.append({"t": k["term"], "x": k["def"][:140], "c": c, "u": f"{u}#{k['id']}", "k": "concept", "l": "מושג"})
+            entries.append({"t": k["term"], "x": k["def"][:160], "s": st, "c": c, "u": f"{u}#{k['id']}", "k": "concept", "l": "מושג", "g": "concept"})
         for t in s["tools"]:
-            entries.append({"t": t["title"], "x": "", "c": c, "u": f"{u}#{t['id']}", "k": "combined", "l": "כלי"})
+            entries.append({"t": t["title"], "x": "", "s": st, "c": c, "u": f"{u}#{t['id']}", "k": "combined", "l": "כלי", "g": "topic"})
+        for tid, title, body in section_texts(s["text"]):
+            texts.append([f"{u}#{tid}" if tid else u, title or st, st, c, body])
     (OUT / "search.json").write_text(json.dumps(entries, ensure_ascii=False), encoding="utf-8")
+    (OUT / "search-text.json").write_text(json.dumps(texts, ensure_ascii=False), encoding="utf-8")
 
 
 def write_pwa(summaries, courses):
@@ -1013,7 +1172,7 @@ def write_pwa(summaries, courses):
                 "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
                           {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]}
     (OUT / "manifest.webmanifest").write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
-    files = ["./", "index.html", "site.css", "x.css", "site.js", "search.json", "manifest.webmanifest"]
+    files = ["./", "index.html", "site.css", "x.css", "site.js", "search.json", "search-text.json", "manifest.webmanifest"]
     files += [c["url"] for c in courses.values()] + [url(*s["rel"].parts) for s in summaries]
     h = hashlib.sha1()
     for p in sorted(OUT.rglob("*")):
