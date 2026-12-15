@@ -245,8 +245,11 @@ details.expand .in{padding:0 16px 14px}
 .flash .en{font-size:12.5px;color:var(--muted);margin-bottom:8px}
 .flash .def{margin:0;font-size:14px}
 .flash .hint{display:none;font-size:12.5px;color:var(--accent);font-weight:500}
+.flash ul.sub{margin:8px 0 0;padding-inline-start:18px;font-size:14px}
+.flash ul.sub li{margin:3px 0}
+.flash ul.sub .en{display:inline;font-size:12px;margin:0}
 .quiz .flash{cursor:pointer}
-.quiz .flash:not(.shown) .def{display:none}
+.quiz .flash:not(.shown) .def,.quiz .flash:not(.shown) ul.sub{display:none}
 .quiz .flash:not(.shown) .hint{display:block}
 
 /* ---------- 13. תרשימים ---------- */
@@ -990,6 +993,26 @@ table.quiz td.q:not(.q-open) *{visibility:hidden}
 .quizsw.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 @media print{.quizsw{display:none!important}.fig.quiz g.qbox text{opacity:1!important}table.quiz td.q{color:inherit!important;background:none!important}table.quiz td.q *{visibility:visible!important}}
 
+/* 1.15 · פס כלים צף על הגרף, שקוף עד שעומדים עליו */
+.fig.floatbar > .figbar,.tbhost > .tbbar{position:absolute;inset-inline-start:8px;max-width:calc(100% - 16px);width:max-content;margin:0;padding:4px;border:0;border-radius:99px;
+  background:color-mix(in srgb,var(--surface) 78%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);
+  box-shadow:0 1px 2px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.10);opacity:0;transition:opacity .18s;z-index:3}
+.fig.floatbar > .figbar .figzoom{margin-inline-start:0}
+.fig.floatbar:hover > .figbar,.fig.floatbar:focus-within > .figbar,.fig.floatbar.stepping > .figbar,.fig.floatbar.quiz > .figbar,
+.tbhost:hover > .tbbar,.tbhost:focus-within > .tbbar,.tbhost:has(table.quiz) > .tbbar,.tbhost:has(table.sorted) > .tbbar{opacity:1}
+.tbhost{position:relative}
+.tbhost > .tbbar{bottom:8px}
+.barmore{display:none}
+@media (hover:none){
+  .fig.floatbar > .figbar,.tbhost > .tbbar{opacity:1}
+  .barmore{display:inline-block;border:0;background:none;font:inherit;font-size:12px;font-weight:700;color:var(--ink);padding:2px 10px;border-radius:99px;cursor:pointer}
+  .figbar:not(.open) > :not(.barmore){display:none!important}
+  .fig.stepping > .figbar > .barmore,.fig.quiz > .figbar > .barmore{display:none}
+  .fig.stepping > .figbar > :not(.barmore),.fig.quiz > .figbar > :not(.barmore){display:revert!important}
+  .fig.floatbar > .figbar .stepctl[hidden]{display:none!important}
+}
+@media print{.fig.floatbar > .figbar,.tbhost > .tbbar{display:none!important}}
+
 </style>
 <script>
 document.documentElement.classList.add('js');
@@ -1039,7 +1062,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
     <button class="copy" type="button" data-copy="רכבי, ע. (2026). מטריצת בלבול ושיקול דעת (מצגת, 5 שקפים). מבוא למדע הנתונים לממשל, בית ספר לאודר לממשל, דיפלומטיה ואסטרטגיה, אוניברסיטת רייכמן.">העתק הפניה (APA)</button>
   </div>
   <ul class="facts">
-    <li><b>סוג הטקסט:</b> מצגת של המרצה, שהוגדרה כחומר קריאה חובה</li><li><b>היקף:</b> שקפים <bdi dir="ltr">1–5</bdi></li><li><b>שפה:</b> עברית</li><li><b>שייך ל:</b> שיעור 6 (הנחה, ראו "קשר לשיעור")</li>
+    <li><b>סוג הטקסט:</b> מצגת של המרצה, שהוגדרה כחומר קריאה חובה</li><li><b>היקף:</b> שקפים <bdi dir="ltr">1–5</bdi></li><li><b>שפה:</b> עברית</li><li><b>שייך ל:</b> שיעור 6, שבו הוצגה כהכנה לשיעור הבא (ראו "קשר לשיעור")</li>
   </ul>
   <div class="card"><h3>למה קוראים את זה</h3><p class="why">המצגת פותחת כהמשך לשבוע הקודם: אלגוריתמים נכנסים להחלטות ציבוריות, ועכשיו השאלה היא איך מעריכים אותם. <span class="ref">שקף 1</span> <a href="#p-lesson">ראו קשר לשיעור</a></p></div>
 </section>
@@ -1267,15 +1290,15 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
 <section class="pane" id="p-lesson" role="tabpanel">
   <h2>קשר לשיעור</h2>
   <div class="card">
-    <p>עוד אין סיכום לשיעורים של הקורס, ולכן החיבורים כאן נשענים על סיכום הכיתה של טל נתן (הרצאות 5 ו-6). <span class="ref">סיכום כיתה, הרצאה 6</span></p>
+    <p>בהרצאה 6 המצגת הוזכרה "הכנה לשיעור הבא". <span class="ref">סיכום כיתה, הרצאה 6</span> החיבורים כאן נשענים על סיכום הכיתה של טל נתן, ויש גם סיכומים מלאים של השיעורים: <a href="../שיעורים/שיעור-05_כניסת-המכונה.html">שיעור 5: כניסת המכונה</a> ו<a href="../שיעורים/שיעור-06_נתונים-ומידע.html">שיעור 6: נתונים ומידע</a>.</p>
   </div>
   <div class="card">
     <h3>איך הקריאה מתחברת לשיעור</h3>
     <p><b>שקלול ערכים במטריצת הבלבול.</b> בהרצאה 6 נכתב "שקלול ערכים - במטריצת הבילבול": כל מודל צריך לכוון אילו טעויות רוצים שיעשה, ויש ערכים מתנגשים שתמיד אחד יבוא על חשבון השני. זה בדיוק הבחירה בין סינון מחמיר למקל. <span class="ref">סיכום כיתה, הרצאה 6</span> <span class="ref">שקף 3</span></p>
     <p><b>חוכמה ושיקול דעת.</b> בהרצאה 6 חוכמה מוגדרת כשיקול ערכי, ונאמר שקשה לתת למכונה לעשות את השקלול הערכי. המצגת ("ושיקול דעת" בשמה) מראה למה: המספרים לא מכריעים בין המדיניות, אלא מי נושא בטעות. <span class="ref">סיכום כיתה, הרצאה 6</span> <span class="ref">שקף 3</span></p>
     <p><b>"המשך לשבוע שעבר".</b> בהרצאה 5 עסקו באלגוריתמים בהחלטות ציבוריות, למשל המערכת באמסטרדם שנבדקה, תוקנה, ובסוף נגנזה כי נותרו הטיות. המצגת עוברת מהשאלה אם להכניס אלגוריתם לשאלה איך מעריכים אותו. <span class="ref">סיכום כיתה, הרצאה 5</span> <span class="ref">שקף 1</span></p>
-    <p><b>המדדים.</b> בהרצאה 5 נרשמו "רגישות, סגוליות, שכיחות" כמדדים שבאמצעותם אפשר להגיד על האלגוריתם כמה הוא טוב. המצגת משתמשת במונחים אחרים (היזכרות, פרסיזיה, <bdi lang="en">accuracy</bdi>), <span class="xs">והיזכרות היא אותו מדד כמו רגישות; השכיחות כאן היא 1,000 מתוך 100,000, והיא הסיבה ש-<bdi lang="en">accuracy</bdi> מחמיא <span class="xref">⊕ ניסוח שלי</span></span>. <span class="ref">סיכום כיתה, הרצאה 5</span> <span class="ref">שקף 4</span></p>
-    <p><b>איכות המידע.</b> שקף 3 אומר שזו "אותה סתירה בין מאפייני איכות המידע". "איכות המידע" מופיעה ברשימת הנושאים של הרצאה 6, <span class="unclear">אבל סיכום הכיתה לא מפרט אילו מאפיינים סותרים זה את זה</span>, ולכן כדאי להשלים מהמצגת של אותו שיעור. <span class="ref">סיכום כיתה, הרצאה 6</span> <span class="ref">שקף 3</span></p>
+    <p><b>המדדים.</b> בהרצאה 5 נרשמו "רגישות, סגוליות, שכיחות" כמדדים שבאמצעותם אפשר להגיד על האלגוריתם כמה הוא טוב. החישוב המלא שלהם, כולל ערך מנבא חיובי, נמצא ב<a href="../שיעורים/שיעור-05_כניסת-המכונה.html#t4">סיכום שיעור 5, שיעורי בסיס</a>. המצגת משתמשת במונחים אחרים (היזכרות, פרסיזיה, <bdi lang="en">accuracy</bdi>), <span class="xs">והיזכרות היא אותו מדד כמו רגישות; השכיחות כאן היא 1,000 מתוך 100,000, והיא הסיבה ש-<bdi lang="en">accuracy</bdi> מחמיא <span class="xref">⊕ ניסוח שלי</span></span>. <span class="ref">סיכום כיתה, הרצאה 5</span> <span class="ref">שקף 4</span></p>
+    <p><b>איכות המידע.</b> שקף 3 אומר שזו "אותה סתירה בין מאפייני איכות המידע". "איכות המידע" מופיעה ברשימת הנושאים של הרצאה 6, וסיכום הכיתה לא מפרט אילו מאפיינים סותרים זה את זה. המצגת של אותו שיעור כן מפרטת אותם (למשל דיוק מול שלמות), ראו <a href="../שיעורים/שיעור-06_נתונים-ומידע.html#t6">סיכום שיעור 6, איכות המידע</a>. <span class="ref">סיכום כיתה, הרצאה 6</span> <span class="ref">שקף 3</span></p>
   </div>
 </section>
 </main>
@@ -2058,7 +2081,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
       reset.addEventListener('click', function(){ state = {col: -1, dir: 0}; apply(); });
       var fig = tb.closest('figure'), bar;
       if(fig){ bar = fig.querySelector(':scope > .figbar'); }
-      if(!bar){ var wrap = tb.closest('.tablewrap') || tb; bar = document.createElement('div'); bar.className = 'figbar tbbar'; wrap.parentNode.insertBefore(bar, wrap.nextSibling); }
+      if(!bar){ var wrap = tb.closest('.tablewrap') || tb; bar = document.createElement('div'); bar.className = 'figbar tbbar'; var host = document.createElement('div'); host.className = 'tbhost'; wrap.parentNode.insertBefore(host, wrap); host.appendChild(wrap); host.appendChild(bar); }
       bar.insertBefore(reset, bar.firstChild);
       apply();
     });
@@ -2166,11 +2189,45 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
       Array.prototype.forEach.call(body.rows, function(r){ Array.prototype.forEach.call(r.cells, function(td, i){ if(i > 0 && td.tagName === 'TD'){ td.classList.add('q'); cells.push(td); reveal(td, tb); } }); });
       if(!cells.length) return;
       var wrap = tb.closest('.tablewrap') || tb, fig = tb.closest('figure'), bar = fig ? fig.querySelector(':scope > .figbar') : null;
-      if(!bar){ bar = wrap.nextElementSibling; if(!bar || !bar.classList.contains('tbbar')){ bar = document.createElement('div'); bar.className = 'figbar tbbar'; wrap.parentNode.insertBefore(bar, wrap.nextSibling); } }
+      if(!bar){ bar = wrap.nextElementSibling; if(!bar || !bar.classList.contains('tbbar')){ bar = document.createElement('div'); bar.className = 'figbar tbbar'; var host = document.createElement('div'); host.className = 'tbhost'; wrap.parentNode.insertBefore(host, wrap); host.appendChild(wrap); host.appendChild(bar); } }
       button(bar, function(){ tb.classList.add('quiz'); }, function(){ tb.classList.remove('quiz'); cells.forEach(function(td){ td.classList.remove('q-open'); }); });
     });
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(run, 20); }); else setTimeout(run, 20);
+})();
+
+/* 1.15 · פס כלים צף: הפס יושב על התחתית של הגרף עצמו (החלון הגלוי: שרטוט, השקף המקורי או תצוגה אחרת), שקוף עד שעומדים על הגרף, כדי לא לתפוס שטח */
+(function(){
+  function visiblePanel(fig){
+    var ps = fig.querySelectorAll(':scope > .panel'), v = null;
+    Array.prototype.forEach.call(ps, function(p){ if(!v && p.offsetParent !== null && p.offsetHeight) v = p; });
+    return v || fig.querySelector(':scope > .gmwrap, :scope > svg, :scope > img, :scope > .tablewrap, :scope > p > img');
+  }
+  function place(fig, bar){
+    var g = visiblePanel(fig); if(!g){ bar.style.top = ''; return; }
+    var r = g.getBoundingClientRect(), f = fig.getBoundingClientRect();
+    bar.style.top = Math.max(0, r.bottom - f.top - bar.offsetHeight - 8) + 'px';
+  }
+  /* במסך מגע אין ריחוף: הפס מתקפל לכפתור קטן "⋯ כלים" שפותח אותו */
+  function more(bar){
+    if(bar.querySelector('.barmore')) return;
+    var m = document.createElement('button'); m.type = 'button'; m.className = 'barmore'; m.textContent = '⋯ כלים'; m.setAttribute('aria-expanded', 'false');
+    m.addEventListener('click', function(e){ e.stopPropagation(); var o = bar.classList.toggle('open'); m.setAttribute('aria-expanded', o); m.textContent = o ? '✕' : '⋯ כלים'; });
+    bar.insertBefore(m, bar.firstChild);
+  }
+  function run(){
+    Array.prototype.forEach.call(document.querySelectorAll('main .tbhost > .tbbar'), more);
+    Array.prototype.forEach.call(document.querySelectorAll('main figure'), function(fig){
+      var bar = fig.querySelector(':scope > .figbar'); if(!bar || fig.closest('.figov')) return;
+      fig.classList.add('floatbar'); more(bar);
+      var go = function(){ requestAnimationFrame(function(){ place(fig, bar); }); };
+      go();
+      if(window.ResizeObserver){ var ro = new ResizeObserver(go); ro.observe(fig); Array.prototype.forEach.call(fig.querySelectorAll(':scope > .panel'), function(p){ ro.observe(p); }); }
+      fig.addEventListener('click', go); window.addEventListener('resize', go);
+      var d = fig.closest('details'); if(d) d.addEventListener('toggle', go);
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(run, 60); }); else setTimeout(run, 60);
 })();
 
 </script>
