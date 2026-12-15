@@ -1615,6 +1615,9 @@ def write_pwa(summaries, courses):
     for f in ("icon-192.png", "icon-512.png", "apple-touch-icon.png"):
         if (ASSETS / f).exists():
             shutil.copy2(ASSETS / f, OUT / f)
+    if (ASSETS / "agent.html").exists():   # לוח המחוונים של סוכן הלימודים (מתעדכן מהמק), דף לא מקושר
+        (OUT / "agent").mkdir(exist_ok=True)
+        shutil.copy2(ASSETS / "agent.html", OUT / "agent" / "index.html")
     manifest = {"name": "סיכומי לימודים", "short_name": "סיכומים", "lang": "he", "dir": "rtl",
                 "start_url": "./", "scope": "./", "display": "standalone",
                 "background_color": "#F5F3FB", "theme_color": "#5A3EA6",
