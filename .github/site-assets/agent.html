@@ -4,103 +4,89 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>סוכן הלימודים · לוח מחוונים</title>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f5f5f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#1d1d1f,#f5f5f7);--soft:light-dark(#6e6e73,#a1a1a6);--line:light-dark(#d2d2d7,#38383a)}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"SF Pro Text",system-ui,sans-serif}
-main{max-width:980px;margin:auto;padding:28px 18px}
-h1{font-size:28px;margin:0 0 4px} h2{font-size:18px;margin:28px 0 8px}
-.sub{color:var(--soft);margin:0 0 18px}
-.hero{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:16px;padding:18px 20px}
-.hero .dot{width:22px;height:22px}
-.card{background:var(--card);border-radius:16px;padding:6px 18px;overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:640px}
-th{text-align:start;font-size:13px;color:var(--soft);font-weight:500;padding:10px 6px;border-bottom:1px solid var(--line)}
-td{padding:12px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-tr:last-child td{border-bottom:0}
-td small{display:block;color:var(--soft);font-size:13px}
-tr.gray td{color:var(--soft)}
-.dot{display:inline-block;width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 3px light-dark(#0000000d,#ffffff14)}
-ul{background:var(--card);border-radius:16px;padding:14px 34px 14px 18px;margin:0} li{margin:4px 0}
-a{color:#0071e3}
-.log article{background:var(--card);border-radius:16px;padding:12px 18px;margin-bottom:10px}
-.log h3{font-size:15px;margin:0 0 6px;display:flex;gap:10px;align-items:baseline}
-.log h3 small{color:var(--soft);font-weight:400}
-.svc{margin:6px 0} .svc.quiet{color:var(--soft)}
-ul.acts{background:none;padding:0 22px 0 0;margin:2px 0;font-size:14.5px;color:var(--soft)}
-</style></head><body><main>
-<h1>סוכן הלימודים</h1>
-<p class="sub">עודכן <span data-t="2026-12-15 23:13">עכשיו</span> (15.12 23:13). הדף נבנה מחדש בכל ריצה. </p>
-<div class="hero" id="hero"><span class="dot" style="background:#34c759"></span><b>הכול תקין</b></div>
-<h2>שירותים</h2>
-<div class="card"><table>
-<thead><tr><th></th><th>שירות</th><th>רץ לאחרונה</th><th>הצליח לאחרונה</th><th>הריצה הבאה</th></tr></thead>
-<tbody><tr class="green" id="conductor">
-<td><span class="dot" style="background:#34c759" title="תקין"></span></td>
-<td><b>המנצח (התעוררות המק)</b><small>התעורר בזמן</small></td>
-<td data-t="2026-12-15 23:13">עכשיו<small>15.12 23:13</small></td>
-<td data-t="2026-12-15 23:13">עכשיו<small>15.12 23:13</small></td>
-<td data-t="2026-12-16 09:00">בעוד 9 שעות<small>16.12 09:00</small></td></tr><tr class="green" id="moodle_key">
-<td><span class="dot" style="background:#34c759" title="תקין"></span></td>
-<td><b>מפתח Moodle</b><small>המפתח תקין</small></td>
-<td data-t="2026-12-15 22:51">לפני 22 דקות<small>15.12 22:51</small></td>
-<td data-t="2026-12-15 22:51">לפני 22 דקות<small>15.12 22:51</small></td>
-<td data-t="2026-12-16 09:00">בעוד 9 שעות<small>16.12 09:00</small></td></tr><tr class="green" id="moodle_scan">
-<td><span class="dot" style="background:#34c759" title="תקין"></span></td>
-<td><b>סריקת Moodle והורדה</b><small>0 קבצים חדשים ירדו · 130 זמינים לפי בקשה · 1 גדולים מ-50MB (להוריד ב-get --max-mb)</small></td>
-<td data-t="2026-12-15 22:51">לפני 22 דקות<small>15.12 22:51</small></td>
-<td data-t="2026-12-15 22:51">לפני 22 דקות<small>15.12 22:51</small></td>
-<td data-t="2026-12-18 09:00">בעוד יומיים<small>18.12 09:00</small></td></tr><tr class="gray" id="backup">
-<td><span class="dot" style="background:#c7c7cc" title="בבנייה"></span></td>
-<td><b>גיבוי קוד הסוכן</b><small>ייבנה בשלב 2 · עותק של _סוכן לריפו פרטי</small></td>
-<td data-t="">—<small>—</small></td>
-<td data-t="">—<small>—</small></td>
-<td data-t="">—<small>—</small></td></tr><tr class="gray" id="lesson_prep">
-<td><span class="dot" style="background:#c7c7cc" title="בבנייה"></span></td>
-<td><b>הכנה לשיעור</b><small>ייבנה בשלב 3 · קריאות חובה ותדריך ערב לפני כל שיעור</small></td>
-<td data-t="">—<small>—</small></td>
-<td data-t="">—<small>—</small></td>
-<td data-t="">—<small>—</small></td></tr><tr class="gray" id="class_notes">
-<td><span class="dot" style="background:#c7c7cc" title="בבנייה"></span></td>
-<td><b>סיכומי כיתה (טל)</b><small>ייבנה בשלב 4 · משיכת עמודים חדשים פעם בשבוע</small></td>
-<td data-t="">—<small>—</small></td>
-<td data-t="">—<small>—</small></td>
-<td data-t="">—<small>—</small></td></tr><tr class="gray" id="highlights">
-<td><span class="dot" style="background:#c7c7cc" title="בבנייה"></span></td>
-<td><b>הדגשים שלך</b><small>ייבנה בשלב 4 · קריאת הדגשים פעם בשבוע</small></td>
-<td data-t="">—<small>—</small></td>
-<td data-t="">—<small>—</small></td>
-<td data-t="">—<small>—</small></td></tr><tr class="gray" id="validation">
-<td><span class="dot" style="background:#c7c7cc" title="בבנייה"></span></td>
-<td><b>תיקוף סיכומים</b><small>ייבנה בשלב 4 · בדיקה עיוורת אחרי מצגת חדשה</small></td>
-<td data-t="">—<small>—</small></td>
-<td data-t="">—<small>—</small></td>
-<td data-t="">—<small>—</small></td></tr><tr class="gray" id="weekly_report">
-<td><span class="dot" style="background:#c7c7cc" title="בבנייה"></span></td>
-<td><b>דוח שבועי</b><small>ייבנה בשלב 5 · חמישי בערב</small></td>
-<td data-t="">—<small>—</small></td>
-<td data-t="">—<small>—</small></td>
-<td data-t="">—<small>—</small></td></tr><tr class="gray" id="drafting">
-<td><span class="dot" style="background:#c7c7cc" title="בבנייה"></span></td>
-<td><b>כתיבת סיכומים ביוזמה</b><small>ייבנה בשלב 6 · טיוטה כשיש מספיק חומר</small></td>
-<td data-t="">—<small>—</small></td>
-<td data-t="">—<small>—</small></td>
-<td data-t="">—<small>—</small></td></tr><tr class="green" id="site">
-<td><span class="dot" style="background:#34c759" title="תקין"></span></td>
-<td><b>לוח המחוונים באתר</b><small>הדף באתר עודכן (/agent/)</small></td>
-<td data-t="2026-12-15 23:08">לפני 5 דקות<small>15.12 23:08</small></td>
-<td data-t="2026-12-15 23:08">לפני 5 דקות<small>15.12 23:08</small></td>
-<td data-t="2026-12-16 09:00">בעוד 9 שעות<small>16.12 09:00</small></td></tr><tr class="gray" id="tokens">
-<td><span class="dot" style="background:#c7c7cc" title="בבנייה"></span></td>
-<td><b>צריכת טוקנים</b><small>ייבנה בשלב 7 · השוואה לשבוע הקודם</small></td>
-<td data-t="">—<small>—</small></td>
-<td data-t="">—<small>—</small></td>
-<td data-t="">—<small>—</small></td></tr></tbody></table></div>
-<h2>ירד השבוע</h2><ul><li>לא ירד שום דבר חדש השבוע.</li></ul>
-<h2>מה הסוכן עשה</h2><div class="log"><article><h3 data-t='2026-12-15 23:08'>לפני 5 דקות<small>15.12 23:08</small></h3><div class='svc'><b>✓ לוח המחוונים באתר</b><ul class='acts'><li>העלה את לוח המחוונים לאתר (/agent/), יתעדכן בעוד כדקה</li></ul></div></article><article><h3 data-t='2026-12-15 22:54'>לפני 19 דקות<small>15.12 22:54</small></h3><div class='svc quiet'>התעורר ובדק. שום שירות לא הגיע זמנו, אז לא עשה כלום.</div></article><article><h3 data-t='2026-12-15 22:51'>לפני 22 דקות<small>15.12 22:51</small></h3><div class='svc'><b>✓ מפתח Moodle</b></div><div class='svc'><b>✓ סריקת Moodle והורדה</b></div></article></div>
-</main>
+:root{color-scheme:light dark;--bg:light-dark(#f5f5f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#1d1d1f,#f5f5f7);--soft:light-dark(#6e6e73,#a1a1a6);--line:light-dark(#e5e5ea,#2c2c2e);--gap:12px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,"SF Pro Text",system-ui,sans-serif}
+.app{height:100dvh;display:grid;grid-template-rows:auto 1fr;gap:var(--gap);padding:var(--gap) calc(var(--gap) + 4px)}
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.top h1{font-size:22px;margin:0}
+.hero{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:999px;padding:7px 16px 7px 14px;font-weight:600}
+.hero .dot{width:14px;height:14px}
+.top .sub{color:var(--soft);font-size:13px;margin-inline-start:auto}
+.top .sub a{color:#0071e3}
+.grid{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,30%);gap:var(--gap)}
+.svcs{min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:var(--gap)}
+.svc-card{min-height:0;overflow:hidden;background:var(--card);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;border-top:4px solid transparent}
+.svc-card.green{border-top-color:#34c759} .svc-card.yellow{border-top-color:#ffcc00} .svc-card.red{border-top-color:#ff3b30}
+.svc-card header{display:flex;align-items:center;gap:8px;font-size:15px}
+.svc-card p{margin:0;color:var(--soft);font-size:13.5px;flex:1;min-height:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical}
+.svc-card.red p{color:#ff3b30}
+.svc-card footer{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--soft)}
+.svc-card footer i{font-style:normal;color:var(--ink)}
+.svc-card.gray{opacity:.55} .svc-card .stage{font-weight:600}
+.dot{display:inline-block;flex:none;width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 3px light-dark(#0000000d,#ffffff14)}
+.side{min-height:0;display:grid;grid-template-rows:minmax(0,auto) minmax(0,1fr);gap:var(--gap)}
+.panel{min-height:0;background:var(--card);border-radius:16px;padding:12px 16px;display:flex;flex-direction:column}
+.panel h2{font-size:15px;margin:0 0 8px}
+.panel .body{min-height:0;overflow:auto;scrollbar-width:thin}
+.new ul{list-style:none;margin:0;padding:0;max-height:22vh}
+.new li{padding:4px 0;border-bottom:1px solid var(--line)} .new li:last-child{border:0}
+.new li span{background:#0071e31a;color:#0071e3;border-radius:8px;padding:0 7px;font-size:12px;margin-inline-start:4px}
+.new li small{display:block;color:var(--soft);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quiet{color:var(--soft)}
+.log article{padding:8px 0;border-bottom:1px solid var(--line)} .log article:last-child{border:0}
+.log h3{font-size:14px;margin:0 0 4px;display:flex;gap:8px;align-items:baseline}
+.log h3 i{font-style:normal} .log h3 small{color:var(--soft);font-weight:400}
+.act{font-size:13.5px;margin:2px 0} .act.bad b{color:#ff3b30}
+.act ul{margin:1px 0 0;padding:0 18px 0 0;color:var(--soft);font-size:12.5px}
+@media (max-width:1100px){.svcs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:820px),(max-height:520px){
+  .app{height:auto;min-height:100dvh} .grid{grid-template-columns:1fr}
+  .svcs{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto} .svc-card{min-height:120px}
+}
+</style></head><body><div class="app">
+<div class="top">
+  <h1>סוכן הלימודים</h1>
+  <div class="hero" id="hero"><span class="dot" style="background:#ffcc00"></span><b>יש משהו לבדוק</b></div>
+  <span class="sub">5 מתוך 11 שירותים פעילים · עודכן <i data-t="2026-12-15 23:15">עכשיו</i> (15.12 23:15) </span>
+</div>
+<div class="grid">
+  <div class="svcs"><section class="svc-card green" id="conductor" data-last="2026-12-15 23:15">
+<header><span class="dot" style="background:#34c759" title="תקין"></span><b>המנצח</b></header>
+<p>התעורר בזמן</p><footer><span>רץ <i data-t="2026-12-15 23:15">עכשיו</i></span><span>הבא <i data-t="2026-12-16 09:00">בעוד 9 שעות</i></span></footer></section><section class="svc-card green" id="moodle_key" data-last="2026-12-15 22:51">
+<header><span class="dot" style="background:#34c759" title="תקין"></span><b>מפתח Moodle</b></header>
+<p>המפתח תקין</p><footer><span>רץ <i data-t="2026-12-15 22:51">לפני 24 דקות</i></span><span>הבא <i data-t="2026-12-16 09:00">בעוד 9 שעות</i></span></footer></section><section class="svc-card green" id="moodle_scan" data-last="2026-12-15 22:51">
+<header><span class="dot" style="background:#34c759" title="תקין"></span><b>סריקת Moodle והורדה</b></header>
+<p>0 קבצים חדשים ירדו · 130 זמינים לפי בקשה · 1 גדולים מ-50MB (להוריד ב-get --max-mb)</p><footer><span>רץ <i data-t="2026-12-15 22:51">לפני 24 דקות</i></span><span>הבא <i data-t="2026-12-18 09:00">בעוד יומיים</i></span></footer></section><section class="svc-card green" id="backup" data-last="2026-12-15 23:15">
+<header><span class="dot" style="background:#34c759" title="תקין"></span><b>גיבוי קוד הסוכן</b></header>
+<p>גיבה 12 קבצים שהשתנו לריפו הפרטי (commit d729710)</p><footer><span>רץ <i data-t="2026-12-15 23:15">עכשיו</i></span><span>הבא <i data-t="2026-12-23 09:00">בעוד 7 ימים</i></span></footer></section><section class="svc-card yellow" id="lesson_prep" data-last="2026-12-15 23:15">
+<header><span class="dot" style="background:#ffcc00" title="לבדוק"></span><b>הכנה לשיעור</b></header>
+<p>2 תדריכים מוכנים · השיעור הבא: סמינר מצטיינים ב 16.12 11:15</p><footer><span>רץ <i data-t="2026-12-15 23:15">עכשיו</i></span><span>הבא <i data-t="2026-12-16 09:00">בעוד 9 שעות</i></span></footer></section><section class="svc-card gray" id="class_notes" data-last="">
+<header><span class="dot" style="background:#c7c7cc" title="בבנייה"></span><b>סיכומי כיתה (טל)</b></header>
+<p>משיכת עמודים חדשים פעם בשבוע</p><footer><span class='stage'>ייבנה בשלב 4</span></footer></section><section class="svc-card gray" id="highlights" data-last="">
+<header><span class="dot" style="background:#c7c7cc" title="בבנייה"></span><b>הדגשים שלך</b></header>
+<p>קריאת הדגשים פעם בשבוע</p><footer><span class='stage'>ייבנה בשלב 4</span></footer></section><section class="svc-card gray" id="validation" data-last="">
+<header><span class="dot" style="background:#c7c7cc" title="בבנייה"></span><b>תיקוף סיכומים</b></header>
+<p>בדיקה עיוורת אחרי מצגת חדשה</p><footer><span class='stage'>ייבנה בשלב 4</span></footer></section><section class="svc-card gray" id="weekly_report" data-last="">
+<header><span class="dot" style="background:#c7c7cc" title="בבנייה"></span><b>דוח שבועי</b></header>
+<p>חמישי בערב</p><footer><span class='stage'>ייבנה בשלב 5</span></footer></section><section class="svc-card gray" id="drafting" data-last="">
+<header><span class="dot" style="background:#c7c7cc" title="בבנייה"></span><b>כתיבת סיכומים ביוזמה</b></header>
+<p>טיוטה כשיש מספיק חומר</p><footer><span class='stage'>ייבנה בשלב 6</span></footer></section><section class="svc-card green" id="site" data-last="2026-12-15 23:13">
+<header><span class="dot" style="background:#34c759" title="תקין"></span><b>לוח המחוונים באתר</b></header>
+<p>העלה את לוח המחוונים לאתר (/agent/), יתעדכן בעוד כדקה</p><footer><span>רץ <i data-t="2026-12-15 23:13">לפני 2 דקות</i></span><span>הבא <i data-t="2026-12-16 09:00">בעוד 9 שעות</i></span></footer></section><section class="svc-card gray" id="tokens" data-last="">
+<header><span class="dot" style="background:#c7c7cc" title="בבנייה"></span><b>צריכת טוקנים</b></header>
+<p>השוואה לשבוע הקודם</p><footer><span class='stage'>ייבנה בשלב 7</span></footer></section></div>
+  <div class="side">
+    <section class="panel new"><h2>ירד השבוע</h2><div class="body"><ul><li class='quiet'>לא ירד שום דבר חדש השבוע.</li></ul></div></section>
+    <section class="panel log"><h2>מה הסוכן עשה</h2><div class="body"><article><h3><i data-t='2026-12-15 23:13'>לפני 2 דקות</i><small>15.12 23:13</small></h3><div class='act ok'><b>✓ לוח המחוונים באתר</b><ul><li>העלה את לוח המחוונים לאתר (/agent/), יתעדכן בעוד כדקה</li></ul></div></article><article><h3><i data-t='2026-12-15 23:08'>לפני 7 דקות</i><small>15.12 23:08</small></h3><div class='act ok'><b>✓ לוח המחוונים באתר</b><ul><li>העלה את לוח המחוונים לאתר (/agent/), יתעדכן בעוד כדקה</li></ul></div></article><article><h3><i data-t='2026-12-15 22:54'>לפני 21 דקות</i><small>15.12 22:54</small></h3><div class='act quiet'>התעורר ובדק. שום שירות לא הגיע זמנו.</div></article><article><h3><i data-t='2026-12-15 22:51'>לפני 24 דקות</i><small>15.12 22:51</small></h3><div class='act ok'><b>✓ מפתח Moodle</b></div><div class='act ok'><b>✓ סריקת Moodle והורדה</b></div></article></div></section>
+  </div>
+</div>
+</div>
 <script>
 // הזמנים היחסיים מתעדכנים לפי השעה שבה פותחים את הדף, גם אם המק כבוי מאז
 for (const el of document.querySelectorAll('[data-t]')) {
-  const t = el.dataset.t; if (!t) continue;
+  const t = el.dataset.t; if (!t || !el.firstChild) continue;
   const d = (new Date(t.replace(' ', 'T')) - new Date()) / 1000, s = Math.abs(d), D = Math.round(s / 86400);
   if (s < 120) { el.firstChild.nodeValue = 'עכשיו'; continue; }
   const n = s < 3600 ? Math.floor(s / 60) + ' דקות' : s < 86400 ? Math.floor(s / 3600) + ' שעות'
@@ -108,12 +94,12 @@ for (const el of document.querySelectorAll('[data-t]')) {
   el.firstChild.nodeValue = (d < 0 ? 'לפני ' : 'בעוד ') + n;
 }
 // אם המנצח לא רץ הרבה זמן (המק כבוי?), הנורות מתעדכנות כאן ולא נשארות ירוקות
-const c = document.querySelector('#conductor td[data-t]');
-if (c && c.dataset.t) {
-  const h = (new Date() - new Date(c.dataset.t.replace(' ', 'T'))) / 3.6e6;
+const c = document.querySelector('#conductor');
+if (c && c.dataset.last) {
+  const h = (new Date() - new Date(c.dataset.last.replace(' ', 'T'))) / 3.6e6;
   const col = h > 72 ? '#ff3b30' : h > 14 ? '#ffcc00' : null;
   if (col) {
-    document.querySelector('#conductor .dot').style.background = col;
+    c.querySelector('.dot').style.background = col; c.style.borderTopColor = col;
     document.querySelector('#hero .dot').style.background = col;
     document.querySelector('#hero b').textContent = 'הסוכן לא רץ ' + Math.floor(h / 24 >= 1 ? h / 24 : h) + (h >= 24 ? ' ימים' : ' שעות') + '. המק כבוי או שהתזמון נפל.';
   }
