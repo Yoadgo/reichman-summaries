@@ -1,93 +1,128 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>סוכן הלימודים · לוח מחוונים</title>
+<script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f5f5f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#1d1d1f,#f5f5f7);--soft:light-dark(#6e6e73,#a1a1a6);--line:light-dark(#d2d2d7,#38383a);--acc:#0071e3}
+/* אותם צבעים, גופנים ופינות כמו באתר הסיכומים */
+:root{--page:#F5F5F7;--surface:#FFFFFF;--ink:#1D1D1F;--muted:#6E6E73;--accent:#0071E3;--accent-soft:#E8F1FC;--rule:rgba(0,0,0,.09);
+ --shadow:0 1px 1px rgba(0,0,0,.03),0 4px 14px rgba(0,0,0,.05);--shadow-lift:0 2px 4px rgba(0,0,0,.04),0 18px 40px rgba(0,0,0,.10);--glass:rgba(251,251,253,.72);
+ --body:-apple-system,BlinkMacSystemFont,"SF Pro Text","Rubik",system-ui,sans-serif;--display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Rubik",system-ui,sans-serif;
+ --green:#34C759;--yellow:#FFB800;--red:#FF3B30;--gray:#C7C7CC}
+[data-theme="dark"]{--page:#000;--surface:#1C1C1E;--ink:#F5F5F7;--muted:#98989D;--accent:#2997FF;--accent-soft:#0B2540;--rule:rgba(255,255,255,.11);--shadow:none;--shadow-lift:0 18px 40px rgba(0,0,0,.6);--glass:rgba(22,22,23,.72);--gray:#48484A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#000;--surface:#1C1C1E;--ink:#F5F5F7;--muted:#98989D;--accent:#2997FF;--accent-soft:#0B2540;--rule:rgba(255,255,255,.11);--shadow:none;--shadow-lift:0 18px 40px rgba(0,0,0,.6);--glass:rgba(22,22,23,.72);--gray:#48484A}}
 *{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,"SF Pro Text",system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
-header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 20px 10px;max-width:1280px;width:100%;margin:0 auto}
-h1{font-size:21px;margin:0}
-.hero{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:999px;padding:6px 14px;font-weight:600}
-.sub{color:var(--soft);font-size:13px;margin-inline-start:auto}
-nav{display:flex;gap:4px;background:light-dark(#e8e8ed,#1c1c1e);border-radius:10px;padding:3px}
-nav button{font:inherit;font-size:14px;border:0;background:none;color:var(--ink);padding:6px 14px;border-radius:8px;cursor:pointer}
-nav button[aria-selected=true]{background:var(--card);box-shadow:0 1px 3px #0002;font-weight:600}
-nav i{font-style:normal;color:var(--soft);font-size:12px}
-main{flex:1;min-height:0;max-width:1280px;width:100%;margin:0 auto;padding:4px 20px 16px}
-.panel{height:100%;overflow:auto} .panel[hidden]{display:none}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
-.tile{background:var(--card);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
-.tile h3{font-size:15px;margin:0;display:flex;align-items:center;gap:8px}
-.tile h3 i{font-style:normal;color:var(--soft);font-weight:400;margin-inline-start:auto}
-.tile p{margin:0;color:var(--soft);font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.tile.red{box-shadow:inset 0 0 0 2px #ff3b30} .tile.yellow{box-shadow:inset 0 0 0 2px #ffcc00}
-dl{display:flex;gap:10px;margin:auto 0 0;font-size:12.5px} dl div{flex:1}
-dt{color:var(--soft)} dd{margin:0;font-weight:500;white-space:nowrap}
-@media(max-width:640px){header{padding:10px 12px 6px;gap:8px} main{padding:4px 12px 10px} .sub{margin:0;width:100%}
- .grid{grid-template-columns:1fr 1fr;gap:8px} .tile{padding:10px} .tile p{-webkit-line-clamp:1} dl{flex-direction:column;gap:0} dl div{display:flex;gap:6px}
- .log{grid-template-columns:1fr}}
-.dot{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none}
-.soon{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--soft)}
-.chip{background:var(--card);border-radius:999px;padding:4px 10px} .chip i{font-style:normal;opacity:.7}
-.log{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
-.log article{background:var(--card);border-radius:14px;padding:10px 14px;font-size:13.5px}
-.log time{font-weight:600} .log small{color:var(--soft);margin-inline-start:8px}
-.svc{margin-top:4px} .svc ul{margin:2px 0 0;padding-inline-start:18px;color:var(--soft);font-size:13px} .svc.quiet{color:var(--soft)}
-.empty{color:var(--soft)}
-a{color:var(--acc)}
+html,body{margin:0;height:100%}
+body{font:15px/1.5 var(--body);color:var(--ink);-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;min-height:100dvh;
+ background:radial-gradient(1100px 520px at 85% -120px,color-mix(in srgb,var(--accent) 9%,transparent),transparent 70%),radial-gradient(900px 480px at 5% -160px,color-mix(in srgb,#AF52DE 7%,transparent),transparent 70%),var(--page);background-attachment:fixed}
+a{color:var(--accent);text-decoration:none}
+.topbar{position:sticky;top:0;z-index:5;background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--rule)}
+.topbar .in{max-width:1360px;margin:0 auto;padding:10px 28px;display:flex;align-items:center;gap:12px;font-size:13px}
+.topbar .brand{color:var(--ink)} .topbar .brand b{font-weight:600} .topbar .brand span{color:var(--muted)}
+.tool{margin-inline-start:auto;width:34px;height:34px;border-radius:50%;border:0;background:transparent;color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.tool:hover{background:var(--accent-soft)}
+main{flex:1;min-height:0;max-width:1360px;width:100%;margin:0 auto;padding:18px 28px 18px;display:grid;grid-template-rows:auto auto 1fr;gap:18px}
+.hero{display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.kicker{font-size:13px;color:var(--muted)}
+h1{font:700 38px/1.1 var(--display);letter-spacing:-.025em;margin:2px 0 6px;background:linear-gradient(100deg,var(--ink) 30%,color-mix(in srgb,var(--accent) 80%,var(--ink)));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stats{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted)} .stats b{color:var(--ink);font-weight:600}
+.state{margin-inline-start:auto;display:flex;align-items:center;gap:12px;background:var(--surface);border:.5px solid var(--rule);border-radius:999px;padding:10px 20px 10px 22px;box-shadow:var(--shadow);font:600 16px var(--display)}
+.state small{display:block;font:400 12px var(--body);color:var(--muted)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--gray)}
+.dot.green{background:var(--green);box-shadow:0 0 0 4px color-mix(in srgb,var(--green) 22%,transparent)}
+.dot.yellow{background:var(--yellow);box-shadow:0 0 0 4px color-mix(in srgb,var(--yellow) 25%,transparent)}
+.dot.red{background:var(--red);box-shadow:0 0 0 4px color-mix(in srgb,var(--red) 22%,transparent);animation:pulse 1.6s infinite}
+.state .dot{width:14px;height:14px}
+@keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--red) 8%,transparent)}}
+.sec{display:flex;align-items:baseline;gap:10px;margin:0 0 10px;font:700 19px var(--display);letter-spacing:-.015em}
+.sec .n{font:600 11.5px var(--body);background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:1px 8px}
+.sec small{margin-inline-start:auto;font:400 12.5px var(--body);color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.tile{background:var(--surface);border:.5px solid var(--rule);border-radius:22px;box-shadow:var(--shadow);padding:14px 18px 12px;display:flex;flex-direction:column;gap:4px;min-width:0;transition:transform .45s cubic-bezier(.2,.9,.25,1.15),box-shadow .35s}
+.tile:hover{transform:translateY(-3px);box-shadow:var(--shadow-lift)}
+.tile.red{border-color:color-mix(in srgb,var(--red) 55%,transparent)} .tile.yellow{border-color:color-mix(in srgb,var(--yellow) 60%,transparent)}
+.tk{display:flex;align-items:center;gap:8px}
+.lw{font-size:11.5px;font-weight:600;color:var(--muted);margin-inline-start:auto}
+h3{font:600 16px/1.35 var(--display);margin:0;letter-spacing:-.01em}
+.tile p{margin:0;color:var(--muted);font-size:13px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+dl{display:flex;margin:auto 0 0;padding-top:8px;border-top:.5px solid var(--rule);font-size:12px}
+dl div{flex:1} dt{color:var(--muted)} dd{margin:0;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.soon{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;font-size:12.5px;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:.5px solid var(--rule);border-radius:999px;padding:3px 11px 3px 4px;color:var(--ink)}
+.chip i{font-style:normal;font-size:11px;font-weight:600;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.cols{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;min-height:0}
+.col{display:flex;flex-direction:column;min-height:0}
+.rows{flex:1;min-height:0;overflow:auto;background:var(--surface);border:.5px solid var(--rule);border-radius:20px;box-shadow:var(--shadow);scrollbar-width:thin}
+.row{display:flex;gap:14px;align-items:flex-start;padding:9px 18px;border-top:.5px solid var(--rule)} .row:first-child{border-top:0}
+.when{flex:0 0 96px} .when b{display:block;font-size:13.5px;font-weight:600} .when small{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rh{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+.rh b{font-weight:500;font-size:14.5px}
+.rh small{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ln{display:flex;align-items:baseline;gap:8px;min-width:0} .ln small{-webkit-line-clamp:1}
+.tag{flex:0 0 auto;font-size:12px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:1px 10px}
+.tag.bad{color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}
+.pill{flex:0 0 auto;min-width:34px;text-align:center;font-size:12px;font-weight:700;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:2px 8px;margin-top:2px}
+.empty{padding:26px 18px;text-align:center;color:var(--muted);font-size:14px}
+.empty .ok{display:block;font-size:22px;color:var(--accent);margin-bottom:4px}
+footer{text-align:center;font-size:11.5px;color:var(--muted);padding:0 0 12px}
+/* מחשב: הכול במסך אחד. רק הרשימות התחתונות נגללות בתוכן אם חסר מקום */
+@media (min-width:900px) and (min-height:640px){body{height:100dvh;overflow:hidden}}
+@media (max-width:899px),(max-height:639px){main{flex:none;grid-template-rows:none} .cols{grid-template-columns:1fr} .rows{flex:none;overflow:visible}}
+@media (max-width:640px){.topbar .in,main{padding-inline:16px} h1{font-size:30px} .state{margin:0;width:100%;border-radius:18px}
+ .ln{flex-wrap:wrap;gap:2px 8px} .ln small{-webkit-line-clamp:2} .sec small{display:none} .soon{font-size:12px} h3{font-size:14.5px} .lw{display:none}
+ .grid{grid-template-columns:1fr 1fr;gap:10px} .tile{padding:12px 13px;border-radius:18px} .tile p{-webkit-line-clamp:2;font-size:12.5px}
+ dl{flex-direction:column;gap:1px} dl div{display:flex;justify-content:space-between} .when{flex-basis:74px}}
 </style></head><body>
-<header>
-<h1>סוכן הלימודים</h1>
-<div class="hero" id="hero"><span class="dot" style="background:#ffcc00"></span><b>יש משהו לבדוק</b></div>
-<nav role="tablist">
-<button role="tab" data-p="status" aria-selected="true">מצב</button>
-<button role="tab" data-p="log" aria-selected="false">מה נעשה</button>
-<button role="tab" data-p="new" aria-selected="false">ירד השבוע <i>0</i></button>
-</nav>
-<span class="sub">עודכן <span data-t="2026-12-15 23:16">עכשיו</span> · 15.12 23:16 </span>
-</header>
+<header class="topbar"><div class="in">
+<a class="brand" href="../"><b>סיכומי לימודים</b> <span>· רייכמן</span></a>
+<button class="tool" id="theme" title="מצב כהה או בהיר" aria-label="מצב כהה או בהיר"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</div></header>
 <main>
-<div class="panel" id="p-status"><div class="grid"><section class="tile green" id="conductor">
-<h3><span class="dot" style="background:#34c759" title="תקין"></span>המנצח</h3>
+<div class="hero">
+ <div><div class="kicker">סיכומי לימודים · הסוכן האוטונומי</div><h1>סוכן הלימודים</h1>
+ <div class="stats"><span><b>6</b> שירותים פעילים</span><span><b>6</b> בבנייה</span><span>מתעורר ב-<b>09:00 · 15:00 · 18:00</b></span><span>עודכן <b data-t="2026-12-15 23:34">עכשיו</b> · 15.12 23:34</span></div></div>
+ <div class="state" id="hero"><span class="dot yellow"></span><div><span id="hero-t">יש משהו לבדוק</span><small>הריצה הבאה <span data-t="2026-12-16 09:00">בעוד 9 שעות</span></small></div></div>
+</div>
+<section><h2 class="sec">מצב השירותים <span class="n">6</span><small>נורה לכל שירות · ירוק תקין, צהוב לבדוק, אדום תקלה</small></h2>
+<div class="grid"><section class="tile green" id="conductor">
+<div class="tk"><span class="dot green"></span><h3>המנצח</h3><span class="lw">תקין</span></div>
 <p>התעורר בזמן</p>
-<dl><div><dt>רץ</dt><dd><span data-t="2026-12-15 23:16">עכשיו</span></dd></div><div><dt>הצליח</dt><dd><span data-t="2026-12-15 23:16">עכשיו</span></dd></div><div><dt>הבא</dt><dd><span data-t="2026-12-16 09:00">בעוד 9 שעות</span></dd></div></dl>
+<dl><div><dt>רץ</dt><dd><span data-t="2026-12-15 23:34">עכשיו</span></dd></div><div><dt>הצליח</dt><dd><span data-t="2026-12-15 23:34">עכשיו</span></dd></div><div><dt>הבא</dt><dd><span data-t="2026-12-16 09:00">בעוד 9 שעות</span></dd></div></dl>
 </section><section class="tile green" id="moodle_key">
-<h3><span class="dot" style="background:#34c759" title="תקין"></span>מפתח Moodle</h3>
+<div class="tk"><span class="dot green"></span><h3>מפתח Moodle</h3><span class="lw">תקין</span></div>
 <p>המפתח תקין</p>
-<dl><div><dt>רץ</dt><dd><span data-t="2026-12-15 22:51">לפני 25 דקות</span></dd></div><div><dt>הצליח</dt><dd><span data-t="2026-12-15 22:51">לפני 25 דקות</span></dd></div><div><dt>הבא</dt><dd><span data-t="2026-12-16 09:00">בעוד 9 שעות</span></dd></div></dl>
+<dl><div><dt>רץ</dt><dd><span data-t="2026-12-15 22:51">לפני 43 דקות</span></dd></div><div><dt>הצליח</dt><dd><span data-t="2026-12-15 22:51">לפני 43 דקות</span></dd></div><div><dt>הבא</dt><dd><span data-t="2026-12-16 09:00">בעוד 9 שעות</span></dd></div></dl>
 </section><section class="tile green" id="moodle_scan">
-<h3><span class="dot" style="background:#34c759" title="תקין"></span>סריקת Moodle והורדה</h3>
+<div class="tk"><span class="dot green"></span><h3>סריקת Moodle והורדה</h3><span class="lw">תקין</span></div>
 <p>0 קבצים חדשים ירדו · 130 זמינים לפי בקשה · 1 גדולים מ-50MB (להוריד ב-get --max-mb)</p>
-<dl><div><dt>רץ</dt><dd><span data-t="2026-12-15 22:51">לפני 25 דקות</span></dd></div><div><dt>הצליח</dt><dd><span data-t="2026-12-15 22:51">לפני 25 דקות</span></dd></div><div><dt>הבא</dt><dd><span data-t="2026-12-18 09:00">בעוד יומיים</span></dd></div></dl>
+<dl><div><dt>רץ</dt><dd><span data-t="2026-12-15 22:51">לפני 43 דקות</span></dd></div><div><dt>הצליח</dt><dd><span data-t="2026-12-15 22:51">לפני 43 דקות</span></dd></div><div><dt>הבא</dt><dd><span data-t="2026-12-18 09:00">בעוד יומיים</span></dd></div></dl>
 </section><section class="tile green" id="backup">
-<h3><span class="dot" style="background:#34c759" title="תקין"></span>גיבוי קוד הסוכן</h3>
+<div class="tk"><span class="dot green"></span><h3>גיבוי קוד הסוכן</h3><span class="lw">תקין</span></div>
 <p>גובו 12 קבצים (commit d729710)</p>
-<dl><div><dt>רץ</dt><dd><span data-t="2026-12-15 23:15">עכשיו</span></dd></div><div><dt>הצליח</dt><dd><span data-t="2026-12-15 23:15">עכשיו</span></dd></div><div><dt>הבא</dt><dd><span data-t="2026-12-23 09:00">בעוד 7 ימים</span></dd></div></dl>
+<dl><div><dt>רץ</dt><dd><span data-t="2026-12-15 23:15">לפני 19 דקות</span></dd></div><div><dt>הצליח</dt><dd><span data-t="2026-12-15 23:15">לפני 19 דקות</span></dd></div><div><dt>הבא</dt><dd><span data-t="2026-12-23 09:00">בעוד 7 ימים</span></dd></div></dl>
 </section><section class="tile yellow" id="lesson_prep">
-<h3><span class="dot" style="background:#ffcc00" title="לבדוק"></span>הכנה לשיעור</h3>
+<div class="tk"><span class="dot yellow"></span><h3>הכנה לשיעור</h3><span class="lw">לבדוק</span></div>
 <p>הנושאים והקריאות מהסילבוסים עוד לא אושרו (reports/מערכת-שעות-לאישור.html) · התדריך נכתב בלי פסקת המודל: Claude Code לא מותקן במק · התדריך נכתב בלי פסקת המודל: Claude Code לא מותקן במק</p>
-<dl><div><dt>רץ</dt><dd><span data-t="2026-12-15 23:15">עכשיו</span></dd></div><div><dt>הצליח</dt><dd><span data-t="2026-12-15 23:15">עכשיו</span></dd></div><div><dt>הבא</dt><dd><span data-t="2026-12-16 09:00">בעוד 9 שעות</span></dd></div></dl>
+<dl><div><dt>רץ</dt><dd><span data-t="2026-12-15 23:15">לפני 19 דקות</span></dd></div><div><dt>הצליח</dt><dd><span data-t="2026-12-15 23:15">לפני 19 דקות</span></dd></div><div><dt>הבא</dt><dd><span data-t="2026-12-16 09:00">בעוד 9 שעות</span></dd></div></dl>
 </section><section class="tile green" id="site">
-<h3><span class="dot" style="background:#34c759" title="תקין"></span>לוח המחוונים באתר</h3>
+<div class="tk"><span class="dot green"></span><h3>לוח המחוונים באתר</h3><span class="lw">תקין</span></div>
 <p>הדף באתר עודכן (/agent/)</p>
-<dl><div><dt>רץ</dt><dd><span data-t="2026-12-15 23:15">עכשיו</span></dd></div><div><dt>הצליח</dt><dd><span data-t="2026-12-15 23:15">עכשיו</span></dd></div><div><dt>הבא</dt><dd><span data-t="2026-12-16 09:00">בעוד 9 שעות</span></dd></div></dl>
+<dl><div><dt>רץ</dt><dd><span data-t="2026-12-15 23:16">לפני 18 דקות</span></dd></div><div><dt>הצליח</dt><dd><span data-t="2026-12-15 23:16">לפני 18 דקות</span></dd></div><div><dt>הבא</dt><dd><span data-t="2026-12-16 09:00">בעוד 9 שעות</span></dd></div></dl>
 </section></div>
-<div class="soon">בבנייה: <span class="chip" title="משיכת עמודים חדשים פעם בשבוע">סיכומי כיתה (טל) <i>שלב 4</i></span><span class="chip" title="קריאת הדגשים פעם בשבוע">הדגשים שלך <i>שלב 4</i></span><span class="chip" title="בדיקה עיוורת אחרי מצגת חדשה">תיקוף סיכומים <i>שלב 4</i></span><span class="chip" title="חמישי בערב">דוח שבועי <i>שלב 5</i></span><span class="chip" title="טיוטה כשיש מספיק חומר">כתיבת סיכומים ביוזמה <i>שלב 6</i></span><span class="chip" title="השוואה לשבוע הקודם">צריכת טוקנים <i>שלב 7</i></span></div></div>
-<div class="panel" id="p-log" hidden><div class="log"><article><time data-t='2026-12-15 23:15'>עכשיו</time><small>15.12 23:15</small><div class='svc'><b>✓ גיבוי קוד הסוכן</b><ul><li>גיבה 12 קבצים שהשתנו לריפו הפרטי (commit d729710)</li></ul></div><div class='svc'><b>✓ הכנה לשיעור</b><ul><li>כתב תדריך: סמינר מצטיינים ב, 16.12 11:15, 0/0 קריאות בתיקייה</li><li>כתב תדריך: תורת המשחקים, 16.12 15:45, 0/0 קריאות בתיקייה</li></ul></div><div class='svc'><b>✓ לוח המחוונים באתר</b><ul><li>העלה את לוח המחוונים לאתר (/agent/), יתעדכן בעוד כדקה</li></ul></div></article><article><time data-t='2026-12-15 23:13'>לפני 3 דקות</time><small>15.12 23:13</small><div class='svc'><b>✓ לוח המחוונים באתר</b><ul><li>העלה את לוח המחוונים לאתר (/agent/), יתעדכן בעוד כדקה</li></ul></div></article><article><time data-t='2026-12-15 23:08'>לפני 8 דקות</time><small>15.12 23:08</small><div class='svc'><b>✓ לוח המחוונים באתר</b><ul><li>העלה את לוח המחוונים לאתר (/agent/), יתעדכן בעוד כדקה</li></ul></div></article><article><time data-t='2026-12-15 22:54'>לפני 22 דקות</time><small>15.12 22:54</small><div class='svc quiet'>התעורר ובדק. שום שירות לא הגיע זמנו.</div></article><article><time data-t='2026-12-15 22:51'>לפני 25 דקות</time><small>15.12 22:51</small><div class='svc'><b>✓ מפתח Moodle</b></div><div class='svc'><b>✓ סריקת Moodle והורדה</b></div></article></div></div>
-<div class="panel" id="p-new" hidden><div class="grid"><p class='empty'>לא ירד שום דבר חדש השבוע.</p></div></div>
+<div class="soon">בבנייה לפי סדר השלבים: <span class="chip" title="משיכת עמודים חדשים פעם בשבוע"><i>4</i>סיכומי כיתה (טל)</span><span class="chip" title="קריאת הדגשים פעם בשבוע"><i>4</i>הדגשים שלך</span><span class="chip" title="בדיקה עיוורת אחרי מצגת חדשה"><i>4</i>תיקוף סיכומים</span><span class="chip" title="חמישי בערב"><i>5</i>דוח שבועי</span><span class="chip" title="טיוטה כשיש מספיק חומר"><i>6</i>כתיבת סיכומים ביוזמה</span><span class="chip" title="השוואה לשבוע הקודם"><i>7</i>צריכת טוקנים</span></div></section>
+<div class="cols">
+ <section class="col"><h2 class="sec">מה הסוכן עשה <span class="n">6</span><small>הריצות האחרונות</small></h2><div class="rows"><div class='row'><div class='when'><b data-t='2026-12-15 23:16'>לפני 18 דקות</b><small>15.12 23:16</small></div><div class='rh'><div class='ln'><span class='tag '>✓ לוח המחוונים באתר</span><small>העלה את לוח המחוונים לאתר (/agent/), יתעדכן בעוד כדקה</small></div></div></div><div class='row'><div class='when'><b data-t='2026-12-15 23:15'>לפני 19 דקות</b><small>15.12 23:15</small></div><div class='rh'><div class='ln'><span class='tag '>✓ גיבוי קוד הסוכן</span><small>גיבה 12 קבצים שהשתנו לריפו הפרטי (commit d729710)</small></div><div class='ln'><span class='tag '>✓ הכנה לשיעור</span><small>כתב תדריך: סמינר מצטיינים ב, 16.12 11:15, 0/0 קריאות בתיקייה · כתב תדריך: תורת המשחקים, 16.12 15:45, 0/0 קריאות בתיקייה</small></div><div class='ln'><span class='tag '>✓ לוח המחוונים באתר</span><small>העלה את לוח המחוונים לאתר (/agent/), יתעדכן בעוד כדקה</small></div></div></div><div class='row'><div class='when'><b data-t='2026-12-15 23:13'>לפני 21 דקות</b><small>15.12 23:13</small></div><div class='rh'><div class='ln'><span class='tag '>✓ לוח המחוונים באתר</span><small>העלה את לוח המחוונים לאתר (/agent/), יתעדכן בעוד כדקה</small></div></div></div><div class='row'><div class='when'><b data-t='2026-12-15 23:08'>לפני 26 דקות</b><small>15.12 23:08</small></div><div class='rh'><div class='ln'><span class='tag '>✓ לוח המחוונים באתר</span><small>העלה את לוח המחוונים לאתר (/agent/), יתעדכן בעוד כדקה</small></div></div></div><div class='row'><div class='when'><b data-t='2026-12-15 22:54'>לפני 40 דקות</b><small>15.12 22:54</small></div><div class='rh'><small>התעורר ובדק. לא היה צריך להריץ שום שירות.</small></div></div><div class='row'><div class='when'><b data-t='2026-12-15 22:51'>לפני 43 דקות</b><small>15.12 22:51</small></div><div class='rh'><div class='ln'><span class='tag '>✓ מפתח Moodle</span><small></small></div><div class='ln'><span class='tag '>✓ סריקת Moodle והורדה</span><small></small></div></div></div></div></section>
+ <section class="col"><h2 class="sec">ירד השבוע <span class="n">0</span><small>מצגות וסילבוסים חדשים לפי קורס</small></h2><div class="rows"><div class='empty'><span class='ok'>✓</span>לא ירד שום דבר חדש השבוע</div></div></section>
+</div>
 </main>
+<footer>סוכן הלימודים · הדף נבנה אוטומטית בסוף כל ריצה</footer>
 <script>
-// כרטיסיות; הבחירה נשמרת בכתובת (#log) כדי שאפשר יהיה לקשר ישר אליה
-const tabs = [...document.querySelectorAll('nav button')];
-function show(p) {
-  tabs.forEach(b => b.setAttribute('aria-selected', String(b.dataset.p === p)));
-  document.querySelectorAll('.panel').forEach(x => x.hidden = x.id !== 'p-' + p);
-}
-tabs.forEach(b => b.addEventListener('click', () => { show(b.dataset.p); history.replaceState(null, '', '#' + b.dataset.p); }));
-if (location.hash && document.getElementById('p-' + location.hash.slice(1))) show(location.hash.slice(1));
+// מצב כהה/בהיר, נשמר כמו באתר
+document.getElementById('theme').onclick = () => {
+  const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  r.dataset.theme = dark ? 'light' : 'dark'; try { localStorage.setItem('theme', r.dataset.theme); } catch (e) {}
+};
 // הזמנים היחסיים מתעדכנים לפי השעה שבה פותחים את הדף, גם אם המק כבוי מאז
 for (const el of document.querySelectorAll('[data-t]')) {
   const t = el.dataset.t; if (!t) continue;
@@ -101,11 +136,10 @@ for (const el of document.querySelectorAll('[data-t]')) {
 const c = document.querySelector('#conductor [data-t]');
 if (c && c.dataset.t) {
   const h = (new Date() - new Date(c.dataset.t.replace(' ', 'T'))) / 3.6e6;
-  const col = h > 72 ? '#ff3b30' : h > 14 ? '#ffcc00' : null;
+  const col = h > 72 ? 'red' : h > 14 ? 'yellow' : null;
   if (col) {
-    document.querySelector('#conductor .dot').style.background = col;
-    document.querySelector('#hero .dot').style.background = col;
-    document.querySelector('#hero b').textContent = 'הסוכן לא רץ ' + (h >= 24 ? Math.floor(h / 24) + ' ימים' : Math.floor(h) + ' שעות') + '. המק כבוי?';
+    for (const d of document.querySelectorAll('#conductor .dot, #hero .dot')) d.className = 'dot ' + col;
+    document.getElementById('hero-t').textContent = 'הסוכן לא רץ ' + (h >= 24 ? Math.floor(h / 24) + ' ימים' : Math.floor(h) + ' שעות') + '. המק כבוי?';
   }
 }
 </script></body></html>
