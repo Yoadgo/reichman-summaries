@@ -1845,7 +1845,7 @@ def nav2_parts(s):
         topics = [[t["id"], t["title"], t["n"]] for t in s["topics"] if t["pane"] == pid]
         if pid == "p-overview":
             cs = [[k["id"], k["term"], k["en"]] for k in s["concepts"] if flash_pane.get(k["id"]) == pid]
-            out.append({"p": pid, "t": "עיקרי השיעור", "ic": "brief", "n": "", "it": [], "kind": "c"})   # the brief: no level 3 (יועד 16.12)
+            out.append({"p": pid, "t": "בריף" if s["kind"] == "reading" else "עיקרי השיעור", "ic": "brief", "n": "", "it": [], "kind": "c"})   # the brief: no level 3 (יועד 16.12)
         elif pid == "p-cmds":
             cmds = nav2_commands(text)
             out.append({"p": pid, "t": "פקודות", "ic": "code", "n": str(len(cmds)) if cmds else "", "it": cmds, "kind": "k"})
@@ -1929,7 +1929,7 @@ def nav2_prepare(courses):
 
 
 NAV2_HEAD = """<link rel="stylesheet" href="{root}nav2.css">
-<script>try{{var h=document.documentElement;h.classList.add('x2');if(localStorage.getItem('x2-fold')==='1')h.classList.add('x2-fold');if(localStorage.getItem('x2-fs')==='s')h.classList.add('x2-fs-s');}}catch(e){{}}</script>
+<script>try{{var h=document.documentElement;h.classList.add('x2');if(localStorage.getItem('x2-fold')==='1')h.classList.add('x2-fold');if(localStorage.getItem('x2-fs')!=='m')h.classList.add('x2-fs-s');}}catch(e){{}}</script>
 """
 
 

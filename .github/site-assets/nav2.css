@@ -259,9 +259,9 @@ html.x2 body:has(.pane.on .part) main.wrap{margin-inline:auto!important;max-widt
   .x2.x2-wb .x2-next{max-width:none;padding-inline:clamp(20px,2.4vw,40px)}
 }
 .x2 .hero>*{order:4}.x2 .hero>.title{order:1}.x2 .hero>.meta{order:2}.x2 .hero>.x-changed{order:3}
-/* reading width: up to 85% of the reading area (never narrower than the 82ch measure, never wider than 112ch) */
-@media (min-width:1100px){.x2 main.wrap{max-width:clamp(calc(82ch + 32px),85%,calc(112ch + 32px))}
-  .x2-next{max-width:clamp(calc(82ch + 32px),85%,calc(112ch + 32px))}}
+/* reading width: 85ch of the regular text size, the same on screen in both text sizes (יועד 16.12) */
+@media (min-width:1100px){.x2 main.wrap,.x2-next{max-width:calc(85ch + 32px)}
+  html.x2-fs-s main.wrap,html.x2-fs-s .x2-next{max-width:calc((85ch + 32px)/.9)}}
 .x2.x2-wide main.wrap,.x2.x2-wide .x2-next{max-width:none}
 /* two text sizes: the rail button "AA" */
 html.x2-fs-s main,html.x2-fs-s .x2-next{zoom:.9}
