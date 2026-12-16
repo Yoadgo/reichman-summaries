@@ -319,7 +319,8 @@ def parse_profile(path):
     if not path.exists():
         return info
     text = path.read_text(encoding="utf-8")
-    for key, label in (("lecturer", "מרצה"), ("type", "סוג הקורס"), ("semester", "סמסטר"), ("assessment", "הערכה"), ("icon", "אייקון")):
+    for key, label in (("lecturer", "מרצה"), ("type", "סוג הקורס"), ("semester", "סמסטר"), ("assessment", "הערכה"), ("icon", "אייקון"),
+                       ("short", "קיצור"), ("glyph", "סמליל")):
         m = re.search(rf"\*\*{label}:\*\*\s*(.+)", text)
         if m:
             info[key] = re.sub(r"\s*\(.*?\)", "", m.group(1)).strip().rstrip(".")
@@ -1264,6 +1265,7 @@ def build():
         c["semester"] = first["meta"].get("semester") or prof.get("semester") or key[0].strip()
         c["assessment"] = prof.get("assessment", "")
         c["icon"] = prof.get("icon", "")
+        c["short"], c["glyph"] = prof.get("short", ""), prof.get("glyph", "")
         c["dates"] = prof["dates"]
         c["planned"] = prof["lessons"]
         c["updated"] = max(x["updated"] for x in c["items"])
@@ -1289,6 +1291,8 @@ def build():
     (OUT / "site.css").write_text(design + "\n" + SITE_CSS + auth_css, encoding="utf-8")
     (OUT / "x.css").write_text(SHARED_CSS + auth_css, encoding="utf-8")
     (OUT / "site.js").write_text(SITE_JS, encoding="utf-8")
+    if NAV2:
+        nav2_prepare(courses)
 
     for s in summaries:
         write_summary(s)
@@ -1351,7 +1355,9 @@ def write_summary(s):
     text = text.replace('<button class="tool" id="themeBtn"', tools + '<button class="tool" id="themeBtn"', 1)
 
     cards = []
-    if s["kind"] == "lesson":
+    if nav2_on(c):
+        text = nav2_summary(s, text)
+    elif s["kind"] == "lesson":
         if prev:
             cards.append(f'<a href="{link_from(s, prev)}"><small>→ הקודם בקורס</small><b>{esc(kind_label(prev))} · {esc(prev["title"])}</b></a>')
         for r in s.get("reads", []):
@@ -1363,9 +1369,10 @@ def write_summary(s):
     elif s["kind"] in ("reading", "practice") and s.get("home"):
         h = s["home"]
         cards.append(f'<a href="{link_from(s, h)}"><small>{"השיעור של הקריאה" if s["kind"] == "reading" else "השיעור של התרגול"}</small><b>{esc(kind_label(h))} · {esc(h["title"])}</b></a>')
-    cards.append(f'<a href="{course_link}"><small>הקורס</small><b>כל הסיכומים של {esc(c["name"])}</b></a>')
-    nav = f'<nav class="sitenav wrap" aria-label="ניווט בקורס">{"".join(cards)}</nav>\n'
-    text = text.replace("<footer>", nav + "<footer>", 1)
+    if not nav2_on(c):
+        cards.append(f'<a href="{course_link}"><small>הקורס</small><b>כל הסיכומים של {esc(c["name"])}</b></a>')
+        nav = f'<nav class="sitenav wrap" aria-label="ניווט בקורס">{"".join(cards)}</nav>\n'
+        text = text.replace("<footer>", nav + "<footer>", 1)
 
     head = (HEAD_EXTRA.replace("{root}", root) + f'\n<link rel="stylesheet" href="{root}x.css">\n' + NAV_CSS
             + AUTO_THEME_JS + og_tags(f'{full_title(s)} · {c["name"]}', s["gist"][:200]) + auth_head())
@@ -1377,6 +1384,8 @@ def write_summary(s):
     text = text.replace("</head>", head + "\n</head>", 1)
     script = (f'<script src="{root}site.js" data-root="{root}" data-page="summary" data-u="{su(s)}" '
               f'data-title="{esc(full_title(s))}" data-course="{esc(c["name"])}" data-icon="{esc(ICON_SEARCH)}"></script>')
+    if nav2_on(c):
+        script = nav2_script(s, root) + script
     text = text.replace("</body>", HASH_JS + script + auth_script(root) + SW_REGISTER.replace("{root}", root) + "\n</body>", 1)
     dst = OUT / s["rel"]
     dst.parent.mkdir(parents=True, exist_ok=True)
@@ -1430,6 +1439,8 @@ def deadline_rows(c, with_course=False):
 
 
 def write_course(c):
+    if nav2_on(c):
+        return nav2_course(c)
     root = "../../"
     here = lambda s: url(*s["rel"].parts[2:])
 
@@ -1772,6 +1783,215 @@ self.addEventListener('fetch',e=>{{if(e.request.method!=='GET')return;
     (OUT / "sw.js").write_text(sw, encoding="utf-8")
     (OUT / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
     (OUT / ".nojekyll").write_text("")
+
+
+# ---------------------------------------------------------------- navigation v2 (pilot, behind a flag)
+# The approved course/lesson navigation: a narrow course rail + the course tree on the right, content
+# centred in the rest; on a phone a bottom position bar + a sheet with the same tree.
+# Off by default. Turn it on per course:  NAV2=SQL python3 .github/build_site.py . _site   (or NAV2=all)
+# Front end: site-assets/nav2.js + nav2.css. Spec: project memory site-nav-spec.md.
+NAV2 = [k.strip() for k in os.environ.get("NAV2", "").split(",") if k.strip()]
+
+# closed glyph library: one line language (24 grid, one stroke width, round ends, no fill, no emoji)
+GLYPHS = {
+    "db": '<ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-6"/>',
+    "grid": '<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M12 4v16M4 12h16"/><circle cx="8" cy="8" r=".6" fill="currentColor"/><circle cx="16" cy="16" r=".6" fill="currentColor"/>',
+    "globe": '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.3 3.8 5.1 3.8 8.5s-1.3 6.2-3.8 8.5c-2.5-2.3-3.8-5.1-3.8-8.5S9.5 5.8 12 3.5z"/>',
+    "atom": '<circle cx="12" cy="12" r="1.2" fill="currentColor"/><ellipse cx="12" cy="12" rx="9" ry="3.5"/><ellipse cx="12" cy="12" rx="9" ry="3.5" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.5" transform="rotate(120 12 12)"/>',
+    "spark": '<path d="M10 4.5l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5zM17.5 14l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
+    "gov": '<path d="M4 9.5 12 4.5l8 5M5 9.5h14M7 12.5v4.5M12 12.5v4.5M17 12.5v4.5M5 19.5h14"/>',
+    "chart": '<path d="M4.5 4.5v15h15"/><path d="m8 15 3.5-4 3 2.5 4-5.5"/>',
+    "book": '<path d="M5 4.5h10a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3z"/><path d="M5 16.5a3 3 0 0 1 3-3h10"/>',
+}
+GLYPH_DEFAULTS = [("SQL", "SQL", "db"), ("משחקים", "משחקים", "grid"), ("סין", "סין", "globe"), ("גרעינ", "גרעין", "atom"),
+                  ("בינה מלאכותית", "AI", "spark"), ("מחקר", "מחקר", "gov"), ("נתונים", "נתונים", "chart")]
+
+
+def nav2_on(c):
+    return bool(NAV2) and ("all" in NAV2 or any(k in c["name"] or k in c["dir"][1] for k in NAV2))
+
+
+def glyph_svg(name):
+    return ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" '
+            f'stroke-linejoin="round" aria-hidden="true">{GLYPHS.get(name, GLYPHS["book"])}</svg>')
+
+
+def course_mark(c):
+    """(one-word abbreviation, glyph name) from the profile (קיצור / סמליל), else a keyword guess, else the first word."""
+    hit = next(((s, g) for k, s, g in GLYPH_DEFAULTS if k in c["name"] or k in c["dir"][1]), None)
+    short = c.get("short") or (hit[0] if hit else c["name"].split()[0])
+    glyph = c.get("glyph") if c.get("glyph") in GLYPHS else (hit[1] if hit else "book")
+    return short[:6], glyph
+
+
+PANE_ORDER = {"p-overview": 0, "p-content": 1, "p-cmds": 2}
+
+
+def nav2_parts(s):
+    """The parts of one summary as tree rows: (pane id, label, icon, count text, level-3 items)."""
+    text = s["text"]
+    starts = [(m.start(), m.group(1)) for m in re.finditer(r'<section class="pane" id="([^"]+)"', text)]
+    def pane_at(pos):
+        cur = None
+        for st, pid in starts:
+            if st < pos:
+                cur = pid
+        return cur
+    flash_pane = {m.group(1): pane_at(m.start()) for m in re.finditer(r'<div class="flash" id="([^"]+)"', text)}
+    tabs = dict(s["tabs"])
+    out = []
+    for pid, label in sorted(s["tabs"], key=lambda x: PANE_ORDER.get(x[0], 9)):
+        topics = [[t["id"], t["title"], t["n"]] for t in s["topics"] if t["pane"] == pid]
+        if pid == "p-overview":
+            cs = [[k["id"], k["term"], k["en"]] for k in s["concepts"] if flash_pane.get(k["id"]) == pid]
+            out.append({"p": pid, "t": "עיקרי השיעור", "ic": "brief", "n": "", "it": [], "kind": "c"})   # the brief: no level 3 (יועד 16.12)
+        elif pid == "p-cmds":
+            cmds = nav2_commands(text)
+            out.append({"p": pid, "t": "פקודות", "ic": "code", "n": str(len(cmds)) if cmds else "", "it": cmds, "kind": "k"})
+        else:
+            out.append({"p": pid, "t": tabs.get(pid) or label, "ic": "list", "n": f"{len(topics)} פרקים" if topics else "", "it": topics, "kind": "s"})
+    return out
+
+
+def nav2_cmd_section(text):
+    m = re.search(r'(<section class="pane" id="p-cmds"[^>]*>)(.*?)(</section>)', text, re.S)
+    return m
+
+
+def nav2_commands(text):
+    m = nav2_cmd_section(text)
+    if not m:
+        return []
+    body = re.search(r"<tbody>(.*?)</tbody>", m.group(2), re.S)
+    rows = re.findall(r"<tr[^>]*>(.*?)</tr>", body.group(1) if body else m.group(2), re.S)
+    out = []
+    for i, r in enumerate(rows, 1):
+        td = re.search(r"<td[^>]*>(.*?)</td>", r, re.S)
+        if td:
+            out.append([f"x2k-{i}", strip_tags(td.group(1)).strip()])
+    return out
+
+
+def nav2_unit(s):
+    tag = kind_label(s) if s["kind"] in ("practice", "reading", "combined", "page") else ""
+    n = num(s["range"]).replace("<bdi dir=\"ltr\">", "").replace("</bdi>", "") if s["kind"] == "lesson" and s["range"] else ""
+    return {"u": su(s), "k": s["kind"], "n": n, "tag": tag, "t": short_title(s) if s["kind"] != "reading" else lesson_label(s),
+            "tot": s["learned"], "upd": s["updated"], "parts": nav2_parts(s)}
+
+
+def nav2_course_commands(c):
+    f = SRC / c["dir"][0] / c["dir"][1] / "סיכומים" / "_קורס" / "פקודות.html"
+    if not f.exists():
+        return ""
+    m = re.search(r"<table>(.*?)</table>", f.read_text(encoding="utf-8"), re.S)
+    if not m:
+        return ""
+    body = m.group(1).replace('href="../', 'href="' + quote("סיכומים") + "/")
+    return f'<table class="dt x2-cmdt">{body}</table>'
+
+
+def nav2_prepare(courses):
+    """Per course: the tree data (embedded in every page of the course) and the study order."""
+    ordered = sorted(courses.values(), key=lambda c: (semester_key(c["dir"][0]), c["dir"][1]))
+    rail = []
+    for c in ordered:
+        short, glyph = course_mark(c)
+        c["mark"] = (short, glyph)
+        rail.append({"name": c["name"], "s": short, "g": glyph, "h": c["hue"], "u": c["url"]})
+    for c in ordered:
+        if not nav2_on(c):
+            continue
+        units, order = [], []
+        for x in c["combined"]:
+            units.append(dict(nav2_unit(x), kids=[]))
+            order.append(su(x))
+        for l in c["lessons"]:
+            kids = [nav2_unit(r) for r in l["practs"] + l["reads"]]
+            units.append(dict(nav2_unit(l), kids=kids))
+            order += [su(l)] + [k["u"] for k in kids]
+        loose = [nav2_unit(r) for r in c["practices"] + c["readings"] if not r.get("home")]
+        order += [k["u"] for k in loose]
+        n_concepts = sum(len(x["concepts"]) for x in c["items"] if x["kind"] != "page")
+        c["cmd_table"] = nav2_course_commands(c)
+        links = [{"id": "ov", "t": "סקירת הקורס", "ic": "grid"}]
+        if n_concepts:
+            links.append({"id": "p-concepts", "t": "מילון הקורס", "ic": "az", "n": str(n_concepts)})
+        if c["cmd_table"]:
+            links.append({"id": "p-cmds", "t": "דף הפקודות המצטבר", "ic": "code"})
+        short, glyph = c["mark"]
+        c["nav2"] = {"c": {"name": c["name"], "s": short, "g": glyph, "h": c["hue"], "lect": c["lecturer"], "u": c["url"],
+                           "links": links},
+                     "rail": rail, "units": units, "loose": loose, "order": order,
+                     "glyphs": {r["g"]: GLYPHS.get(r["g"], GLYPHS["book"]) for r in rail}}
+    for f in ("nav2.js", "nav2.css"):
+        shutil.copy2(ASSETS / f, OUT / f)
+
+
+NAV2_HEAD = """<link rel="stylesheet" href="{root}nav2.css">
+<script>try{{var h=document.documentElement;h.classList.add('x2');if(localStorage.getItem('x2-fold')==='1')h.classList.add('x2-fold');}}catch(e){{}}</script>
+"""
+
+
+def nav2_summary(s, text):
+    m = nav2_cmd_section(text)
+    if m:
+        i = [0]
+        def tr(mm):
+            i[0] += 1
+            return f'<tr id="x2k-{i[0]}"'
+        tbody = re.sub(r"<tbody>(.*?)</tbody>", lambda b: "<tbody>" + re.sub(r"<tr(?=[\s>])", tr, b.group(1)) + "</tbody>", m.group(2), flags=re.S)
+        text = text[:m.start(2)] + tbody + text[m.end(2):]
+    return text.replace("</head>", NAV2_HEAD.format(root=rel_root(s["rel"])) + "</head>", 1)
+
+
+def nav2_data(c):
+    return json.dumps(c["nav2"], ensure_ascii=False).replace("</", "<\\/")
+
+
+def nav2_script(s, root):
+    return (f'<script id="x2-data" type="application/json">{nav2_data(s["course"])}</script>'
+            f'<script src="{root}nav2.js" data-root="{root}" data-page="summary" data-u="{su(s)}"></script>')
+
+
+def nav2_course(c):
+    root = "../../"
+    here = lambda s: url(*s["rel"].parts[2:])
+    hero = (f'<section class="hero x2-hero"><p class="course">{esc(c["semester"])}{" · " + esc(c["lecturer"]) if c["lecturer"] else ""}</p>'
+            f'<h1 class="title">{esc(c["name"])}</h1><div class="meta"><span>{count_line(c)}</span>'
+            f'<span class="x2-cprog" data-x2-prog></span></div></section>')
+    dl = deadline_rows(c)
+    ov = ('<a class="x2-cont" id="x2-cont" href="#" hidden><span class="x2-cont-t"><small>להמשיך מאיפה שעצרת</small><b></b><em></em></span>'
+          '<span class="x2-go">המשך</span></a>'
+          '<h2 class="x2-gl" id="x2-new-h" hidden>חדש מאז הביקור הקודם</h2><div class="x2-list" id="x2-new" hidden></div>'
+          '<h2 class="x2-gl">מועדים קרובים</h2>'
+          + (f'<div class="x-rows x2-dl">{"".join(r for _, r in dl)}</div>' if dl else '<p class="x2-none">אין מועדים בפרופיל הקורס.</p>'))
+    panes = [("ov", "סקירת הקורס", ov)]
+    concepts = [(x, k) for x in c["items"] if x["kind"] != "page" for k in x["concepts"]]
+    if concepts:
+        cards = "".join(
+            f'<a class="x-term" href="{here(x)}#{k["id"]}" data-k="term" data-t="{esc(k["term"])}" data-en="{esc(k["en"])}" data-d="{esc(k["def"])}" data-s="{esc(k["src"] or kind_label(x))}">'
+            f'<b>{esc(k["term"])}</b>' + (f'<i>{esc(k["en"])}</i>' if k["en"] else "") +
+            f'<span>{esc(k["def"])}</span><small>{esc(k["src"] or kind_label(x))}</small></a>' for x, k in concepts)
+        panes.append(("p-concepts", "מילון הקורס",
+                      f'<h2 class="x2-ph">מילון הקורס <span class="x-c">{len(concepts)}</span></h2>'
+                      f'<div class="x-filter" data-for="x-gloss" role="toolbar" aria-label="סינון מושגים">'
+                      f'<label class="x-search">{ICON_SEARCH}<input type="search" placeholder="חיפוש מושג או הגדרה" aria-label="חיפוש מושג"></label>'
+                      f'<button type="button" class="x-btn" data-x-cards style="border-radius:999px">{ICON_CARDS.replace("<svg ", "<svg width=16 height=16 ")} חזרה בכרטיסיות</button></div>'
+                      f'<div class="x-gloss" id="x-gloss">{cards}<div class="x-empty" hidden>לא נמצא מושג כזה</div></div>'))
+    if c.get("cmd_table"):
+        panes.append(("p-cmds", "דף הפקודות המצטבר", f'<h2 class="x2-ph">דף הפקודות המצטבר</h2><p class="x2-none">כל הפקודות לפי סדר הלימוד.</p>{c["cmd_table"]}'))
+    tabs = "".join(f'<a href="#{pid}" role="tab" data-pane="{pid}">{label}</a>' for pid, label, _ in panes)
+    body = hero + f'<div class="tabs" hidden><nav role="tablist">{tabs}</nav></div>' + "".join(
+        f'<section class="pane" id="{pid}">{h}</section>' for pid, _, h in panes)
+    tail = (f'<script id="x2-data" type="application/json">{nav2_data(c)}</script>'
+            f'<script src="{root}nav2.js" data-root="{root}" data-page="course" data-u="{c["url"]}"></script>')
+    html_ = page(f'{c["name"]} · סיכומי לימודים', root, body, crumbs(root, (c["name"], None)), kind="course",
+                 hue=c["hue"], concepts_href="#p-concepts", course=c["name"], tail=tail,
+                 og_desc=strip_tags(" · ".join(x for x in (c["lecturer"], count_line(c)) if x)))
+    html_ = html_.replace("</head>", NAV2_HEAD.format(root=root) + "</head>", 1)
+    dst = OUT / c["dir"][0] / c["dir"][1] / "index.html"
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    dst.write_text(html_, encoding="utf-8")
 
 
 if __name__ == "__main__":
