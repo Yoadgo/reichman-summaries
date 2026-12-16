@@ -38,7 +38,8 @@ function gate(state, msg){
   const G = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.5-4.100 7-10.200 7-17.600z"/><path fill="#FBBC05" d="M10.500 28.600A14.500 14.500 0 0 1 9.500 24c0-1.600.3-3.200.8-4.600l-7.900-6.200A24 24 0 0 0 0 24c0 3.900.9 7.500 2.600 10.800z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.600-5.900c-2.100 1.400-4.900 2.300-8.300 2.300-6.300 0-11.600-4.200-13.500-10l-7.900 6.200C6.500 42.600 14.600 48 24 48z"/></svg>';
   const body = {
     wait: '<p class="x-gate-s">מתחבר…</p>',
-    in: '<button class="x-gate-b" type="button" data-a="in">' + G + '<span>כניסה עם Google</span></button>',
+    in: CFG.gis && window.google && google.accounts ? '<div class="x-gate-g"></div>'
+      : '<button class="x-gate-b" type="button" data-a="in">' + G + '<span>כניסה עם Google</span></button>',
     busy: '<button class="x-gate-b" type="button" disabled>' + G + '<span>ממתין לחלון הכניסה…</span></button>',
     fail: '<button class="x-gate-b" type="button" data-a="retry"><span>לנסות שוב</span></button>'
   }[state];
@@ -48,6 +49,38 @@ function gate(state, msg){
     '<p class="x-gate-n">נשמרים: השם והמייל שלך, אילו סיכומים פתחת, זמן קריאה וסימוני "נלמד". בעל האתר רואה את הנתונים האלה. <a href="' + ROOT + 'privacy/index.html">מה נשמר ולמה</a></p></div>';
   const b = gateEl.querySelector('[data-a]');
   if(b) b.addEventListener('click', () => b.dataset.a === 'in' ? signIn() : location.reload());
+  const g = gateEl.querySelector('.x-gate-g');
+  if(g) google.accounts.id.renderButton(g, {type: 'standard', theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', locale: 'he', width: 260});
+  if(state === 'in' && INAPP) gateEl.querySelector('.x-gate-c').insertAdjacentHTML('beforeend',
+    '<p class="x-gate-e">נראה שהאתר פתוח בתוך אפליקציה. אם הכניסה לא עובדת: לפתוח את הקישור ב-Safari (⋯ ← "פתח בדפדפן").</p>');
+}
+
+/* כניסה בכפתור הרשמי של Google (Google Identity Services): החלון של Google מחזיר אסימון ישירות לעמוד,
+   ו-Firebase מקבל אותו ב-signInWithCredential. אין מעבר בדף הביניים של firebaseapp.com, שנשבר באייפון
+   כי Safari מפריד ומוחק את האחסון שלו ("missing initial state"). בלי CFG.gis, או אם הסקריפט של Google
+   לא נטען, חוזרים לחלון הקופץ הרגיל של Firebase. */
+const INAPP = /FBAN|FBAV|Instagram|Line\/|LinkedInApp|Snapchat|TikTok|musical_ly/i.test(navigator.userAgent);
+function loadGis(){
+  return new Promise(res => {
+    if(!CFG.gis) return res(false);
+    const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+    s.onload = () => {
+      try{
+        google.accounts.id.initialize({client_id: CFG.gis, ux_mode: 'popup', auto_select: false, itp_support: true,
+          use_fedcm_for_button: true, callback: onGis});
+        res(true);
+      }catch(e){ res(false); }
+    };
+    s.onerror = () => res(false);
+    document.head.appendChild(s);
+  });
+}
+let gisP = null;
+const loadGisOnce = () => gisP || (gisP = loadGis());
+async function onGis(r){
+  gate('busy');
+  try{ await A.signInWithCredential(auth, A.GoogleAuthProvider.credential(r.credential)); }
+  catch(e){ gate('in', e && e.code === 'auth/network-request-failed' ? 'אין חיבור לרשת. בדוק את החיבור ונסה שוב.' : 'הכניסה לא הצליחה. נסה שוב.'); }
 }
 async function signIn(){
   gate('busy');
@@ -230,7 +263,7 @@ async function start(){
   const known = !!ls.raw('x-uid');
   if(!known && !OPEN) gate('wait');
   try{
-    const [app, a, f] = await Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-auth.js'), import(SDK + 'firebase-firestore-lite.js')]);
+    const [app, a, f] = await Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-auth.js'), import(SDK + 'firebase-firestore-lite.js'), known || OPEN ? 0 : loadGisOnce()]);
     A = a; F = f; const fb = app.initializeApp(CFG); auth = A.getAuth(fb); db = F.getFirestore(fb);
     if(CFG.emu){ A.connectAuthEmulator(auth, 'http://127.0.0.1:' + CFG.emu[0], {disableWarnings: true}); F.connectFirestoreEmulator(db, '127.0.0.1', CFG.emu[1]); }
   }catch(e){
@@ -242,6 +275,6 @@ async function start(){
   A.onAuthStateChanged(auth, u => {
     user = u;
     if(u){ ls.set('x-uid', u.uid); gate('off'); account(); start().then(() => ready({user: u, db, F, A, auth, isAdmin})); }
-    else{ ls.del('x-uid'); sessionStorage.removeItem('x-adm'); isAdmin = false; account(); if(!OPEN) gate('in'); }
+    else{ ls.del('x-uid'); sessionStorage.removeItem('x-adm'); isAdmin = false; account(); if(!OPEN) loadGisOnce().then(() => gate('in')); }
   });
 })();

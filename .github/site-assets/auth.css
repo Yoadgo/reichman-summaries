@@ -93,3 +93,5 @@
 .x-adm-tw.ltr{direction:ltr}
 .x-adm-more{display:block;margin:8px auto 0;padding:7px 16px;border:1px solid var(--rule);border-radius:999px;background:none;color:inherit;font:500 13px inherit;cursor:pointer}
 @media(max-width:760px){.x-adm-3{grid-template-columns:1fr}.x-adm-hb div{grid-template-columns:90px 1fr auto}.x-adm-k{grid-template-columns:repeat(2,1fr)}.x-adm-bars span{font-size:9px}}
+
+.x-gate-g{display:flex;justify-content:center;min-height:44px;color-scheme:light}

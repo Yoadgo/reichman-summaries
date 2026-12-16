@@ -53,6 +53,8 @@ FIREBASE_CONFIG = {
     "authDomain": "reichman-summaries.firebaseapp.com",
     "projectId": "reichman-summaries",
     "appId": "1:993281695303:web:bbeb73a518928a1da01b62",
+    # מזהה הלקוח (Web client ID) של Google, לכפתור הכניסה הרשמי. ריק = חלון הקופץ של Firebase (נשבר באייפון).
+    "gis": "993281695303-uod4el8cngbbm97vjunh3bmppq04dcsq.apps.googleusercontent.com",
 }
 if os.environ.get("FIREBASE_CONFIG"):
     FIREBASE_CONFIG = json.loads(os.environ["FIREBASE_CONFIG"])
