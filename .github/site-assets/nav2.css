@@ -1,8 +1,8 @@
 /* Navigation v2 (pilot). Desktop ≥1100px: rail + tree on the right (400px), content centred in the rest.
    700–1099px: rail only, the tree opens as a drawer. <700px: full-screen reading, top bar that hides on scroll,
    position bar at the bottom, the same tree in a bottom sheet. Colours: the site's own variables. */
-html.x2{--x2-rail:68px;--x2-w:452px;scroll-padding-top:24px}
-html.x2 body{--x2-rail:68px;--x2-w:452px;--x2-sel:color-mix(in srgb,var(--ink,#1d1d1f) 6%,transparent);--x2-hl:var(--rule,rgba(0,0,0,.09));--x2-sf:var(--surface,#fff);--x2-bg:var(--page,#f5f5f7);
+html.x2{--x2-rail:68px;--x2-w:510px;scroll-padding-top:24px}
+html.x2 body{--x2-rail:68px;--x2-w:510px;--x2-sel:color-mix(in srgb,var(--ink,#1d1d1f) 6%,transparent);--x2-hl:var(--rule,rgba(0,0,0,.09));--x2-sf:var(--surface,#fff);--x2-bg:var(--page,#f5f5f7);
   --x2-ac:var(--accent,#1f7a3d);--x2-acs:var(--accent-soft,#e6f4ea);--x2-mut:var(--muted,#6e6e73)}
 /* what the tree replaces */
 .x2 .topbar,.x2 .tabs,.x2 .hero .chips,.x2 .sitenav,.x2 .x-dock,.x2 noscript,.x2 .nstoc,.x2 .resume{display:none!important}
