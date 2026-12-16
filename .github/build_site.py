@@ -1296,7 +1296,7 @@ def build():
         write_course(c)
     write_home(courses, summaries)
     write_search(summaries)
-    write_account_pages()
+    write_account_pages(summaries)
     write_pwa(summaries, courses)
     print(f"Built {len(summaries)} summaries in {len(courses)} courses into {OUT}")
 
@@ -1705,6 +1705,7 @@ PRIVACY_BODY = """<section class="x-priv">
 <ul><li>השם, כתובת המייל ותמונת הפרופיל מחשבון Google שלך.</li>
 <li>מתי נכנסת בפעם הראשונה ובפעם האחרונה, כמה ימים ביקרת, ומאיזה סוג מכשיר (מחשב או טלפון).</li>
 <li>אילו סיכומים פתחת, מתי, וכמה זמן בערך קראת בכל אחד.</li>
+<li>עד איזה חלק של כל סיכום גללת (באחוזים), ובאיזו שעה עגולה ביום קראת.</li>
 <li>הנושאים שסימנת "נלמד ✓".</li></ul>
 <h2>מה לא נשמר</h2>
 <ul><li>מה שהקלדת בחיפוש.</li><li>מיקום או כתובת IP.</li><li>הסיסמה שלך. הכניסה נעשית אצל Google, והאתר לא רואה אותה.</li></ul>
@@ -1718,7 +1719,7 @@ PRIVACY_BODY = """<section class="x-priv">
 </section>"""
 
 
-def write_account_pages():
+def write_account_pages(summaries):
     """Login assets, the owner's back dashboard and the 'what is stored' page (only with Firebase configured)."""
     if not FIREBASE_CONFIG:
         return
@@ -1726,6 +1727,9 @@ def write_account_pages():
         shutil.copy2(ASSETS / f, OUT / f)
     for f in ASSETS.glob("admin-*.js"):          # לשוניות נוספות בדשבורד (למשל admin-agent.js)
         shutil.copy2(f, OUT / f.name)
+    # רשימת כל הסיכומים לדשבורד: כדי להראות גם סיכומים שאף אחד לא פתח, ואחוז נושאים שנלמדו
+    index = [{"u": su(s), "t": full_title(s), "c": s["course"]["name"], "k": s["kind"], "n": len(s["topics"])} for s in summaries]
+    (OUT / "admin-index.json").write_text(json.dumps(index, ensure_ascii=False), encoding="utf-8")
     root = "../"
     (OUT / "privacy").mkdir(exist_ok=True)
     (OUT / "privacy" / "index.html").write_text(

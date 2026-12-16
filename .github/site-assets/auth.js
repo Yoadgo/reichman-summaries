@@ -2,8 +2,8 @@
    נטען בכל עמוד כ-module. בלי הגדרות Firebase הקובץ לא נטען בכלל (ראו build_site.py).
    מה נשמר, לכל משתמש רק תחת users/{uid}:
      users/{uid}                 שם, מייל, כניסה ראשונה ואחרונה, מספר ימי ביקור
-     users/{uid}/progress/{id}   לכל סיכום: סימוני "נלמד", מתי נפתח, זמן קריאה מצטבר
-     users/{uid}/days/{תאריך}     לכל יום: זמן קריאה ומספר פתיחות
+     users/{uid}/progress/{id}   לכל סיכום: סימוני "נלמד", מתי נפתח, זמן קריאה מצטבר, עד איזה אחוז מהעמוד נגלל (dp)
+     users/{uid}/days/{תאריך}     לכל יום: זמן קריאה ופתיחות, גם לפי סיכום (s, o), לפי שעה עגולה (h) ולפי סוג מכשיר (dv)
    לא נשמרים: חיפושים, מיקום, כתובת IP. */
 const me = document.querySelector('script[data-x-auth]');
 const ROOT = me.dataset.root || '', SDK = me.dataset.sdk, CFG = JSON.parse(me.dataset.cfg);
@@ -22,7 +22,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
 const dec = p => { try{ return decodeURIComponent(p); }catch(e){ return p; } };
 async function idOf(p){                                      // מזהה קצר וקבוע לסיכום, מתוך הנתיב שלו
-  const b = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(p));
+  const b = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(p.split('/').map(x => { try{ return encodeURIComponent(decodeURIComponent(x)); }catch(e){ return x; } }).join('/')));
   return [...new Uint8Array(b)].slice(0, 10).map(x => ('0' + x.toString(16)).slice(-2)).join('');
 }
 
@@ -180,17 +180,24 @@ async function reading(){
   const v = {u, d: today(), t: Date.now(), title: sumTag.dataset.title || document.title, course: sumTag.dataset.course || '', cu: sumTag.dataset.cu || ''};
   const day = () => F.doc(db, 'users', user.uid, 'days', today());
   await push(p, {v, title: v.title, course: v.course, opens: F.increment(1), last: F.serverTimestamp()});
-  await F.setDoc(day(), {d: today(), opens: F.increment(1)}, {merge: true});
+  await F.setDoc(day(), {d: today(), opens: F.increment(1), o: {[id]: F.increment(1)}}, {merge: true});
   let act = Date.now(), acc = 0;
+  // עומק קריאה: האחוז הרחוק ביותר בעמוד שהמשתמש הגיע אליו (נשמר רק כשהוא גדל)
+  const dps = ls.get('x-dp') || {}; let dp = dps[id] || 0, dpSent = dp;
+  const depth = () => { const h = document.documentElement.scrollHeight; if(h > 0) dp = Math.max(dp, Math.min(100, Math.round(100 * (scrollY + innerHeight) / h))); };
+  addEventListener('scroll', depth, {passive: true}); depth();
+  const dev = matchMedia('(max-width: 760px)').matches ? 'm' : 'd';
   ['scroll', 'keydown', 'pointermove', 'pointerdown', 'touchstart'].forEach(ev => addEventListener(ev, () => { act = Date.now(); }, {passive: true}));
   setInterval(() => { if(document.visibilityState === 'visible' && Date.now() - act < 120000) acc += 15; }, 15000);
   async function beat(){
     if(!acc || !user) return; const n = acc; acc = 0;
     try{
       const b = F.writeBatch(db);
-      b.set(await refP(p), {secs: F.increment(n)}, {merge: true});
-      b.set(day(), {d: today(), secs: F.increment(n), s: {[id]: F.increment(n)}}, {merge: true});
+      const more = dp > dpSent ? {dp} : {};
+      b.set(await refP(p), Object.assign({secs: F.increment(n)}, more), {merge: true});
+      b.set(day(), {d: today(), secs: F.increment(n), s: {[id]: F.increment(n)}, h: {[new Date().getHours()]: F.increment(n)}, dv: {[dev]: F.increment(n)}}, {merge: true});
       await b.commit(); setSync(true);
+      if(more.dp){ dpSent = dp; dps[id] = dp; ls.set('x-dp', dps); }
     }catch(e){ acc += n; setSync(false); }
   }
   setInterval(beat, 60000);

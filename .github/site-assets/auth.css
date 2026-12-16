@@ -52,4 +52,44 @@
 .x-adm-bars b{font-size:11px;font-weight:600;order:-1;min-height:14px}
 .x-adm-bars span{font-size:10.5px;color:var(--muted);padding-bottom:6px}
 .x-priv h2{font-size:17px;margin:24px 0 6px}.x-priv{max-width:680px}.x-priv li{margin:4px 0}
-@media(max-width:760px){.x-adm-k{grid-template-columns:repeat(2,1fr)}.x-adm-bars span{font-size:9px}}
+.x-adm-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--rule);margin:6px 0 18px}
+.x-adm-top .x-adm-tabs{margin:0;border:0;overflow-x:auto}
+.x-adm-per{display:flex;gap:2px;padding:3px;margin-bottom:8px;border-radius:999px;background:color-mix(in srgb,currentColor 7%,transparent)}
+.x-adm-per[hidden]{display:none}
+.x-adm-per button{padding:5px 12px;border:0;border-radius:999px;background:none;color:var(--muted);font:500 12.5px inherit;cursor:pointer}
+.x-adm-per button[aria-pressed="true"]{background:var(--surface);color:inherit;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.x-adm-k small{display:block;margin-top:4px;font-size:11.5px;color:var(--muted)}
+.x-adm-k small.up{color:var(--ok,#1a7f37)}.x-adm-k small.down{color:var(--bad,#c0392b)}
+.x-adm-t th{padding:0}
+.x-adm-t th button{width:100%;text-align:start;padding:10px 12px;border:0;background:none;color:inherit;font:inherit;cursor:pointer;white-space:nowrap}
+.x-adm-t th button:hover,.x-adm-t th button.on{color:var(--text,inherit)}
+.x-adm-t tr[data-r]{cursor:pointer}.x-adm-t tr[data-r]:hover{background:color-mix(in srgb,currentColor 4%,transparent)}
+.x-adm-tag{display:inline-block;font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;margin-inline-start:4px;border:1px solid var(--rule);color:var(--muted)}
+.x-adm-tag.a{background:var(--accent,#333);border-color:transparent;color:var(--surface,#fff)}
+.x-adm-tag.b{color:var(--accent,inherit);border-color:currentColor}
+.x-adm-tag.d{opacity:.6}
+.x-adm-d h4,.x-adm-pane h3{font-size:14px;margin:18px 0 6px}
+.x-adm-hb{display:grid;gap:8px;padding:14px;border:1px solid var(--rule);border-radius:14px;background:var(--surface)}
+.x-adm-hb div{display:grid;grid-template-columns:minmax(90px,200px) 1fr minmax(96px,auto);gap:10px;align-items:center;font-size:13.5px}
+.x-adm-hb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.x-adm-hb i{height:10px;border-radius:5px;background:color-mix(in srgb,currentColor 7%,transparent);overflow:hidden}
+.x-adm-hb i b{display:block;height:100%;border-radius:5px;background:var(--accent,#666)}
+.x-adm-hb em{font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap}
+.x-adm-hb em small{color:var(--muted);font-size:11.5px;margin-inline-start:6px}
+.x-adm-bars.many{gap:2px}.x-adm-bars.many span{font-size:0}.x-adm-bars.many div:nth-child(5n+1) span{font-size:9.5px}.x-adm-bars.many b{font-size:9.5px}
+.x-adm-heat{display:grid;gap:3px;padding:12px;min-width:560px}
+.x-adm-heat div{display:grid;grid-template-columns:26px repeat(24,1fr);gap:3px;align-items:center}
+.x-adm-heat span{font-size:10.5px;color:var(--muted);text-align:center}
+.x-adm-heat i,.x-adm-strip i{aspect-ratio:1;border-radius:4px;background:color-mix(in srgb,var(--accent,#666) calc(var(--v)*1%),color-mix(in srgb,currentColor 6%,transparent))}
+.x-adm-strip{display:grid;grid-template-columns:repeat(30,1fr);gap:3px;max-width:560px}
+.x-adm-split{height:14px;border-radius:7px;overflow:hidden;background:color-mix(in srgb,var(--accent,#666) 30%,transparent);max-width:560px}
+.x-adm-split i{display:block;height:100%;background:var(--accent,#666)}
+.x-adm-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.x-adm-3>div{padding:14px;border:1px solid var(--rule);border-radius:14px;background:var(--surface)}
+.x-adm-3 h3{margin:0 0 2px}
+.x-adm-3 ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px;font-size:13.5px}
+.x-adm-3 li small{display:block;color:var(--muted);font-size:12px}
+.x-adm-bars,.x-adm-heat,.x-adm-strip{direction:ltr}
+.x-adm-tw.ltr{direction:ltr}
+.x-adm-more{display:block;margin:8px auto 0;padding:7px 16px;border:1px solid var(--rule);border-radius:999px;background:none;color:inherit;font:500 13px inherit;cursor:pointer}
+@media(max-width:760px){.x-adm-3{grid-template-columns:1fr}.x-adm-hb div{grid-template-columns:90px 1fr auto}.x-adm-k{grid-template-columns:repeat(2,1fr)}.x-adm-bars span{font-size:9px}}
