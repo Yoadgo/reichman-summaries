@@ -46,6 +46,33 @@ esc = lambda s: html.escape(str(s), quote=True)
 HUES = [290, 235, 190, 150, 65, 28, 345, 260]   # one colour per course, from the summary's family
 SITE_URL = "https://yoadgo.github.io/reichman-summaries/"
 # an icon per course: "**אייקון:** ⚛️" in the course profile wins; otherwise by a word in the course name
+# כניסה עם Google ומעקב שימוש (Firebase). ריק = האתר נבנה בלי כניסה, כמו קודם.
+# הערכים האלה אינם סוד: הם מזהים את הפרויקט בלבד, וההגנה כולה בכללים שב-.github/site-assets/firestore.rules.
+FIREBASE_CONFIG = {
+    "apiKey": "AIzaSyDLXImR71JE7QASM_KJQort1LawshZZtCY",
+    "authDomain": "reichman-summaries.firebaseapp.com",
+    "projectId": "reichman-summaries",
+    "appId": "1:993281695303:web:bbeb73a518928a1da01b62",
+}
+if os.environ.get("FIREBASE_CONFIG"):
+    FIREBASE_CONFIG = json.loads(os.environ["FIREBASE_CONFIG"])
+FIREBASE_SDK = "https://www.gstatic.com/firebasejs/13.5.1/"
+# לפני שהעמוד מצויר: מי שלא נכנס אף פעם בדפדפן הזה לא רואה תוכן עד שמסך הכניסה עולה.
+AUTH_LOCK = "<script>try{if(!localStorage.getItem('x-uid'))document.documentElement.classList.add('x-lock');}catch(e){}</script>"
+
+
+def auth_head(open_page=False):
+    return AUTH_LOCK if FIREBASE_CONFIG and not open_page else ""
+
+
+def auth_script(root, open_page=False):
+    if not FIREBASE_CONFIG:
+        return ""
+    flag = ' data-open="1"' if open_page else ""
+    return (f'<script type="module" src="{root}auth.js" data-x-auth data-root="{root}" data-sdk="{FIREBASE_SDK}" '
+            f'data-cfg="{html.escape(json.dumps(FIREBASE_CONFIG), quote=True)}"{flag}></script>')
+
+
 ICONS = [("גרעינ", "⚛️"), ("סין", "🐉"), ("משחקים", "♟️"), ("נתונים", "📊"), ("SQL", "📊"), ("בינה מלאכותית", "🤖"),
          ("כלכל", "💹"), ("משפט", "⚖️"), ("היסטורי", "📜"), ("ביטחון", "🛡️"), ("אסטרטגי", "🧭")]
 
@@ -1021,6 +1048,7 @@ addEventListener('hashchange',function(){if(show(location.hash.slice(1)))scrollT
 $$('[data-x-u]').forEach(function(el){var u=el.dataset.xU,tot=+el.dataset.xTotal||0,slot=$('.x-st',el),h='';if(!slot)return;
   var n=Math.min(nLearned(u),tot),p=tot?Math.round(100*n/tot):0;
   if(n)h+='<span class="x-prog" style="--p:'+p+'" title="'+n+' מתוך '+tot+' נושאים סומנו כנלמדו">'+(p===100?'✓ נלמד':p+'%')+'</span>';
+  if(!n&&visits[dec(u)])h+='<span class="x-read">נקרא</span>';
   var nw=isNew(u,el.dataset.xUpd);if(nw)h+='<span class="x-new">'+nw+'</span>';slot.innerHTML=h;
   if(tot&&p<100)el.classList.add('x-todo');});
 $$('[data-x-items]').forEach(function(el){var items=JSON.parse(el.dataset.xItems),n=0,t=0,news=0;
@@ -1090,7 +1118,7 @@ $$('.x-dock a').forEach(function(a){if(a.dataset.on===PAGE)a.classList.add('on')
 """
 
 
-def page(title, root, body, where, kind="site", hue=None, concepts_href="", og_desc="", course=""):
+def page(title, root, body, where, kind="site", hue=None, concepts_href="", og_desc="", course="", open_page=False, tail=""):
     """A site page in the summary's own shell: same top bar, fonts and components, full width."""
     cls = "x-site" + (" x-hue" if hue is not None else "") + (" x-homepage" if kind == "home" else "")
     style = f' style="--h:{hue}"' if hue is not None else ""
@@ -1110,6 +1138,7 @@ def page(title, root, body, where, kind="site", hue=None, concepts_href="", og_d
 {THEME_JS}
 {AUTO_THEME_JS}
 {og_tags(title, og_desc or "סיכומי לימודים · אוניברסיטת רייכמן")}
+{auth_head(open_page)}
 </head>
 <body class="{cls}"{style}>
 <header class="topbar">
@@ -1125,6 +1154,7 @@ def page(title, root, body, where, kind="site", hue=None, concepts_href="", og_d
 </main>
 {dock}
 <script src="{root}site.js" data-root="{root}" data-page="{kind}" data-course="{esc(course)}" data-icon="{esc(ICON_SEARCH)}"></script>
+{auth_script(root, open_page)}{tail}
 {SW_REGISTER.replace("{root}", root)}
 </body>
 </html>
@@ -1255,8 +1285,9 @@ def build():
             x["course"] = c
 
     design = design_css(max(summaries, key=lambda x: natural_key(x["meta"].get("system-version", "0")))["text"])
-    (OUT / "site.css").write_text(design + "\n" + SITE_CSS, encoding="utf-8")
-    (OUT / "x.css").write_text(SHARED_CSS, encoding="utf-8")
+    auth_css = (ASSETS / "auth.css").read_text(encoding="utf-8") if FIREBASE_CONFIG else ""
+    (OUT / "site.css").write_text(design + "\n" + SITE_CSS + auth_css, encoding="utf-8")
+    (OUT / "x.css").write_text(SHARED_CSS + auth_css, encoding="utf-8")
     (OUT / "site.js").write_text(SITE_JS, encoding="utf-8")
 
     for s in summaries:
@@ -1265,6 +1296,7 @@ def build():
         write_course(c)
     write_home(courses, summaries)
     write_search(summaries)
+    write_account_pages()
     write_pwa(summaries, courses)
     print(f"Built {len(summaries)} summaries in {len(courses)} courses into {OUT}")
 
@@ -1336,7 +1368,7 @@ def write_summary(s):
     text = text.replace("<footer>", nav + "<footer>", 1)
 
     head = (HEAD_EXTRA.replace("{root}", root) + f'\n<link rel="stylesheet" href="{root}x.css">\n' + NAV_CSS
-            + AUTO_THEME_JS + og_tags(f'{full_title(s)} · {c["name"]}', s["gist"][:200]))
+            + AUTO_THEME_JS + og_tags(f'{full_title(s)} · {c["name"]}', s["gist"][:200]) + auth_head())
     text = re.sub(r"<body([^>]*)>", lambda m: f'<body{m.group(1)} class="x-hue" style="--h:{c["hue"]}">' if "class=" not in m.group(1)
                   else m.group(0), text, count=1)
     ch = s["meta"].get("changes") and (s["updated"], s["meta"]["changes"]) or git_changes(s["rel"])
@@ -1345,7 +1377,7 @@ def write_summary(s):
     text = text.replace("</head>", head + "\n</head>", 1)
     script = (f'<script src="{root}site.js" data-root="{root}" data-page="summary" data-u="{su(s)}" '
               f'data-title="{esc(full_title(s))}" data-course="{esc(c["name"])}" data-icon="{esc(ICON_SEARCH)}"></script>')
-    text = text.replace("</body>", HASH_JS + script + SW_REGISTER.replace("{root}", root) + "\n</body>", 1)
+    text = text.replace("</body>", HASH_JS + script + auth_script(root) + SW_REGISTER.replace("{root}", root) + "\n</body>", 1)
     dst = OUT / s["rel"]
     dst.parent.mkdir(parents=True, exist_ok=True)
     dst.write_text(text, encoding="utf-8")
@@ -1664,6 +1696,45 @@ def write_search(summaries):
             texts.append([f"{u}#{tid}" if tid else u, title or st, st, c, body])
     (OUT / "search.json").write_text(json.dumps(entries, ensure_ascii=False), encoding="utf-8")
     (OUT / "search-text.json").write_text(json.dumps(texts, ensure_ascii=False), encoding="utf-8")
+
+
+PRIVACY_BODY = """<section class="x-priv">
+<h1>מה נשמר עליך ולמה</h1>
+<p>הכניסה לאתר היא עם חשבון Google. אין רשימת מורשים: כל מי שנכנס יכול לקרוא הכול.</p>
+<h2>מה נשמר</h2>
+<ul><li>השם, כתובת המייל ותמונת הפרופיל מחשבון Google שלך.</li>
+<li>מתי נכנסת בפעם הראשונה ובפעם האחרונה, כמה ימים ביקרת, ומאיזה סוג מכשיר (מחשב או טלפון).</li>
+<li>אילו סיכומים פתחת, מתי, וכמה זמן בערך קראת בכל אחד.</li>
+<li>הנושאים שסימנת "נלמד ✓".</li></ul>
+<h2>מה לא נשמר</h2>
+<ul><li>מה שהקלדת בחיפוש.</li><li>מיקום או כתובת IP.</li><li>הסיסמה שלך. הכניסה נעשית אצל Google, והאתר לא רואה אותה.</li></ul>
+<h2>למה</h2>
+<ul><li><b>בשבילך:</b> ההתקדמות שלך נשמרת בחשבון, ולכן היא אותה התקדמות במחשב ובטלפון.</li>
+<li><b>בשביל בעל האתר:</b> לראות אילו סיכומים באמת משמשים אנשים, כדי לדעת במה להשקיע.</li></ul>
+<h2>מי רואה</h2>
+<p>רק אתה ובעל האתר. משתמשים אחרים לא רואים שום דבר עליך. הנתונים נשמרים בשירות Firebase של Google.</p>
+<h2>מחיקה</h2>
+<p>בכל רגע אפשר למחוק את כל מה שנשמר עליך: לוחצים על העיגול עם האות שלך בסרגל העליון, ואז "מחיקת הנתונים שלי".</p>
+</section>"""
+
+
+def write_account_pages():
+    """Login assets, the owner's back dashboard and the 'what is stored' page (only with Firebase configured)."""
+    if not FIREBASE_CONFIG:
+        return
+    for f in ("auth.js", "admin.js"):
+        shutil.copy2(ASSETS / f, OUT / f)
+    for f in ASSETS.glob("admin-*.js"):          # לשוניות נוספות בדשבורד (למשל admin-agent.js)
+        shutil.copy2(f, OUT / f.name)
+    root = "../"
+    (OUT / "privacy").mkdir(exist_ok=True)
+    (OUT / "privacy" / "index.html").write_text(
+        page("מה נשמר עליך · סיכומים", root, PRIVACY_BODY, crumbs(root, ("מה נשמר עליך", "")), open_page=True), encoding="utf-8")
+    (OUT / "admin").mkdir(exist_ok=True)
+    body = '<h1>דשבורד</h1><div id="x-admin"><p class="x-adm-state">טוען…</p></div>'
+    tail = f'<script type="module" src="{root}admin.js" data-x-admin data-root="{root}"></script>'
+    (OUT / "admin" / "index.html").write_text(
+        page("דשבורד · סיכומים", root, body, crumbs(root, ("דשבורד", "")), tail=tail), encoding="utf-8")
 
 
 def write_pwa(summaries, courses):
