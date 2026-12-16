@@ -237,3 +237,6 @@ html.x2 body{--x2-rail:68px;--x2-w:510px;--x2-sel:color-mix(in srgb,var(--ink,#1
 .x2-brief>.gist{padding-block:14px!important}
 .x2.x2-wide .x2-cmdt td:last-child,.x2.x2-wide .x2-cmdt th:last-child{white-space:nowrap;max-width:230px;overflow:hidden;text-overflow:ellipsis;font-size:13px}
 .x2.x2-wide .x2-cmdt td:first-child,.x2.x2-wide .x2-cmdt th:first-child{width:24%;min-width:230px}
+/* old (1.2) summaries carry their own side tree: the course tree replaces it */
+html.x2 .stree{display:none!important}
+html.x2 body:has(.pane.on .part) main.wrap{margin-inline:auto!important;max-width:calc(82ch + 32px)!important}
