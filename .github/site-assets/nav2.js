@@ -201,10 +201,79 @@ addEventListener('keydown',function(e){if(e.key!=='ArrowLeft'&&e.key!=='ArrowRig
 function moveAcc(){var b=document.querySelector('.x-acc');if(!b)return;var slot=MOB.matches?document.getElementById('x2-macc'):document.getElementById('x2-acc');if(slot&&b.parentNode!==slot)slot.appendChild(b);}
 new MutationObserver(moveAcc).observe(document.body,{childList:true,subtree:true});
 
+/* ---------- the brief of a reading: source, extracts and the link to the lesson move into it (יועד 16.12). Nothing is deleted, only moved. Same class names as skill 1.22 ---------- */
+function readingBrief(ov){
+  var mk=function(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;};
+  var sub=function(t,em){return mk('span','x2-sub',esc(t)+(em?' <em>· '+esc(em)+'</em>':''));};
+  var src=document.getElementById('p-source'),ex=document.getElementById('p-extract'),ls=document.getElementById('p-lesson');
+  var h2=ov.querySelector(':scope > h2');if(h2)h2.textContent='בריף';
+  var kids=[].slice.call(ov.children),gist=ov.querySelector(':scope > .gist'),qt=ov.querySelector(':scope > .card.qt');
+  var main=kids.filter(function(k){return k.classList.contains('card')&&k.querySelector('ol.ideas');})[0];
+  var deck=kids.filter(function(k){return k.classList.contains('card')&&k.querySelector('.deck');})[0];
+  if(!main){main=mk('div','card','<h3></h3>');}
+  main.classList.add('brief-main');var mh=main.querySelector('h3');if(mh)mh.textContent='הרעיונות המרכזיים';
+  var at=mh;[gist,qt].forEach(function(el){if(!el)return;if(el===qt){el.className='qt';$$(':scope > p',el).forEach(function(q){var l=q.querySelector(':scope > .lbl');if(!l)return;var w=mk('span','x2-qb');while(l.nextSibling)w.appendChild(l.nextSibling);q.appendChild(w);l.textContent=l.textContent.replace(/^שאלת הטקסט$/,'השאלה').replace(/^הטענה המרכזית$/,'הטענה');});}if(at)at.insertAdjacentElement('afterend',el);else main.insertBefore(el,main.firstChild);at=el;});
+  if(deck)deck.classList.add('brief-concepts');
+  /* about the source */
+  var about=null,rest=[];
+  if(src){about=mk('div','card brief-source','<h3>על המקור</h3>');about.id='p-source';
+    var why=[],ext=[],cites=[],notes=[],other=[];
+    [].slice.call(src.children).forEach(function(k){
+      if(k.tagName==='H2')return;
+      if(k.classList.contains('source'))cites.push(k);
+      else if(k.matches('ul.facts')){var hero=$('main .hero');if(hero){k.classList.add('hero-facts');hero.appendChild(k);hero.classList.add('x2-rh');
+          var first=ls&&[].slice.call(ls.querySelectorAll('a.read')).filter(function(x){return /שיעור/.test(dec(x.getAttribute('href')||''));})[0];$$('li',k).forEach(function(li){var b=li.querySelector('b');if(first&&b&&/שייך/.test(b.textContent)&&!li.querySelector('a')){
+            var a=mk('a');a.href=first.getAttribute('href');while(b.nextSibling)a.appendChild(b.nextSibling);li.appendChild(a);li.classList.add('lk');}});}else other.push(k);}
+      else if(k.classList.contains('external'))ext.push(k);
+      else if(k.matches('.box.flag'))notes.push(k);
+      else if(k.classList.contains('card')&&k.querySelector('.why'))why.push(k);
+      else other.push(k);});
+    why.concat(other).forEach(function(c){var h=c.querySelector(':scope > h3');if(h){about.appendChild(sub(h.textContent));h.hidden=true;}
+      if(c.classList.contains('card')){c.className='x2-in';}about.appendChild(c);});
+    ext.forEach(function(b){var l=b.querySelector(':scope > .lbl'),t=(l?l.textContent:'על הכותבים').split('·');about.appendChild(sub(t[0].trim(),t.slice(1).join('·').trim()));if(l)l.hidden=true;about.appendChild(b);});
+    if(cites.length){about.appendChild(sub('הפניה'));cites.forEach(function(c){var p=c.querySelector('.cite'),b=c.querySelector('.copy');
+      if(p&&b){b.setAttribute('aria-label','העתק הפניה');b.title='העתק הפניה (APA)';b.classList.add('x2-cp');p.appendChild(document.createTextNode(' '));p.appendChild(b);}about.appendChild(c);});}
+    notes.forEach(function(f){var d=mk('details','srcnote x2-srcnote'),lb=f.querySelector('.lbl'),t=lb?lb.textContent.replace(/^[\s⚠]+/,''):'הערה על המקור';if(lb)lb.hidden=true;
+      d.innerHTML='<summary><span aria-hidden="true">⚠</span> '+esc(t)+'</summary>';d.appendChild(f);about.appendChild(d);});
+    src.remove();}
+  /* quotes, data, figures: three folds side by side */
+  var folds=null;
+  if(ex){folds=mk('div','brief-folds');folds.id='p-extract';
+    [].slice.call(ex.children).forEach(function(c){if(c.tagName==='H2')return;var h=c.querySelector(':scope > h3');
+      if(!c.classList.contains('card')||!h){rest.push(c);return;}
+      var t=h.textContent.trim(),kind=/ציטוט/.test(t)?'quotes':/נתונ/.test(t)?'data':'figs',n=0;
+      if(kind==='quotes')n=c.querySelectorAll('.box.quote').length||c.querySelectorAll('blockquote').length;
+      else if(kind==='data'){n=c.querySelectorAll('.box.data').length;if(!n&&c.querySelectorAll(':scope > p').length<3&&/אין /.test(c.textContent)){rest.push(c);c.hidden=true;return;}}
+      var d=mk('details','brief-fold');d.dataset.kind=kind;d.innerHTML='<summary><b>'+esc(t)+(n?' <small>· '+n+'</small>':'')+'</b></summary>';
+      var inn=mk('div','in'+(kind==='quotes'?' two':''));h.remove();while(c.firstChild)inn.appendChild(c.firstChild);d.appendChild(inn);folds.appendChild(d);});
+    ex.remove();}
+  /* the link to the lesson: one row per meeting point, opens on click */
+  var les=null;
+  if(ls){les=mk('div','card brief-lesson');les.id='p-lesson';var head=mk('h3','x2-lh','<span>קשר לשיעור</span>'),reads=mk('span','x2-reads'),body=mk('div'),n=0,hs=ls.querySelectorAll('.card > h3').length;
+    [].slice.call(ls.children).forEach(function(c){if(c.tagName==='H2')return;
+      if(c.matches('.box.flag')){body.appendChild(c);return;}
+      if(!c.classList.contains('card')){body.appendChild(c);return;}
+      [].slice.call(c.children).forEach(function(k){
+        if(k.matches('a.read')){reads.appendChild(k);return;}
+        if(k.tagName==='H3'){if(hs>1&&c.querySelector('p'))body.appendChild(sub(k.textContent));return;}
+        var b=k.tagName==='P'&&k.firstElementChild&&k.firstElementChild.tagName==='B'&&!k.textContent.indexOf(k.firstElementChild.textContent)?k.firstElementChild:null;
+        if(!b){body.appendChild(k);return;}
+        n++;var d=mk('details','brief-link'),sm=mk('summary'),tags={};
+        b.textContent=b.textContent.replace(/[.:]\s*$/,'');sm.appendChild(b);
+        $$('a[href]',k).forEach(function(a){var m=a.textContent.trim().match(/^[^,]+,\s*[\d.]+/),t=m?m[0].replace(/,\s*/,' · '):a.textContent.trim().slice(0,26);if(tags[t])return;tags[t]=1;sm.appendChild(mk('span','to',esc(t)));});
+        d.appendChild(sm);d.appendChild(k);body.appendChild(d);});});
+    if(n)head.appendChild(mk('small',null,'· '+n+' נקודות מפגש'));head.appendChild(mk('span','sp'));head.appendChild(reads);
+    les.appendChild(head);les.appendChild(body);ls.remove();}
+  $$('.tabs [data-pane="p-source"],.tabs [data-pane="p-extract"],.tabs [data-pane="p-lesson"]').forEach(function(t){t.remove();});
+  var cols=mk('div','brief-cols x2-duo'),col=mk('div','brief-col');col.appendChild(main);if(about)col.appendChild(about);cols.appendChild(col);if(deck)cols.appendChild(deck);
+  var after=h2||null;[cols,folds].concat(rest).concat([les]).filter(Boolean).forEach(function(el){if(after)after.insertAdjacentElement('afterend',el);else ov.insertBefore(el,ov.firstChild);after=el;});
+  ov.classList.add('x2-brief','x2-rdb');}
+
 /* ---------- the brief ("עיקרי השיעור"): one line, main ideas, compact concepts; the guide and the note on sources fold away ---------- */
 (function(){var ov=document.getElementById('p-overview');if(!ov||PAGE!=='summary')return;
   if(ov.hasAttribute('data-brief')){var bc=ov.querySelector('.brief-cols');if(bc)bc.classList.add('x2-duo');
     var bg=ov.querySelector('.brief-main > .gist');if(bg)bg.classList.add('x2-lead');ov.classList.add('x2-brief');return;}
+  if(document.getElementById('p-source')||document.getElementById('p-lesson')){readingBrief(ov);return;}
   var h2=ov.querySelector(':scope > h2');if(h2)h2.textContent='עיקרי השיעור';
   var kids=[].slice.call(ov.children),gist=ov.querySelector(':scope > .gist'),flag=ov.querySelector(':scope > .box.flag'),guide=ov.querySelector(':scope > .guide');
   var ideas=kids.filter(function(k){return k.classList.contains('card')&&k.querySelector('ol.ideas');})[0];

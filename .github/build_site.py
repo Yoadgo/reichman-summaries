@@ -1842,6 +1842,8 @@ def nav2_parts(s):
     tabs = dict(s["tabs"])
     out = []
     for pid, label in sorted(s["tabs"], key=lambda x: PANE_ORDER.get(x[0], 9)):
+        if s["kind"] == "reading" and pid in ("p-source", "p-extract", "p-lesson"):
+            continue   # a reading has two rows only: the brief holds source, extracts and the link to the lesson (יועד 16.12)
         topics = [[t["id"], t["title"], t["n"]] for t in s["topics"] if t["pane"] == pid]
         if pid == "p-overview":
             cs = [[k["id"], k["term"], k["en"]] for k in s["concepts"] if flash_pane.get(k["id"]) == pid]
