@@ -366,7 +366,9 @@ details.brief-link>p{margin:0 0 12px!important;max-width:110ch}
 @media (max-width:699.98px){
   html[data-ms]{--ms:12px}
   html[data-ms="11"]{--ms:11px}html[data-ms="13"]{--ms:13px}html[data-ms="14"]{--ms:14px}
-  .x2 main :is(p,li,dd,.box,.gist,.card,.def,summary,blockquote,.tgist){font-size:var(--ms)!important;line-height:1.6!important;text-align:start!important}
+  .x2 main :is(p,li,dd,.box,.gist,.card,.def,summary,blockquote,.tgist){font-size:var(--ms)!important;line-height:1.6!important}
+  .x2 main :is(p,li,dd,.box,.gist,.card,.def,blockquote,.tgist){text-align:justify!important;text-align-last:start;text-justify:inter-word}
+  .x2 main :is(summary,h1,h2,h3,h4,td,th,figcaption,pre){text-align:start!important}
   .x2 main :is(td,th,figcaption,h4,.lbl){font-size:calc(var(--ms) - 1px)!important}
   .x2 main h3{font-size:calc(var(--ms) + 2px)!important}
   .x2 main pre.code{font-size:calc(var(--ms) - 1px)!important;overflow-x:auto;max-width:100%}
