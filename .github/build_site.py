@@ -279,7 +279,8 @@ def parse_summary(rel, text):
     title = metas.get("lesson-title") or metas.get("title") or rel.stem
     combined = "סיכום-כולל" in rel.name or title.startswith("סיכום כולל")
     page = len(rel.parts) >= 4 and rel.parts[-3] == "סיכומים" and rel.parts[-2] == "קורס"   # עמוד קורס: ציר זמן, מילון מושגים
-    kind = "page" if page else "reading" if metas["type"] == "reading" else "combined" if combined else "lesson"
+    practice = rel.parts[-2] == "תרגולים" or metas.get("kind") == "practice"   # תרגול: שורה מוזחת מתחת לשיעור שלו
+    kind = "page" if page else "reading" if metas["type"] == "reading" else "practice" if practice else "combined" if combined else "lesson"
     return {"rel": rel, "meta": metas, "kind": kind, "title": title, "tabs": tabs, "topics": topics,
             "concepts": concepts, "tools": tools, "parts": parts, "gist": strip_tags(gist), "range": lesson_range(metas.get("lesson")),
             "learned": len(re.findall(r'class="learned"', text)),
@@ -333,6 +334,7 @@ SHARED_CSS = r"""
 .x-pill{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:58px;border-radius:999px;padding:2px 10px;font-size:11.5px;font-weight:600;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
 .x-pill.r{background:color-mix(in srgb,var(--ok) 14%,var(--surface));color:var(--ok)}
 .x-pill.rd{background:color-mix(in srgb,var(--ext) 14%,var(--surface));color:var(--ext)}
+.x-pill.pr{background:color-mix(in srgb,var(--warn) 15%,var(--surface));color:color-mix(in srgb,var(--warn) 80%,var(--ink))}
 .x-pill.k{background:color-mix(in srgb,var(--marker-solid) 24%,var(--surface));color:var(--ink)}
 .x-rows{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-lg);box-shadow:var(--shadow);overflow:hidden}
 .x-row{display:flex;align-items:center;gap:14px;padding:13px 18px;border-top:1px solid var(--rule);color:var(--ink);text-decoration:none;transition:background .15s}
@@ -604,6 +606,7 @@ body.x-site .hero{max-width:none}
 .x-n.off{background:transparent;border:1.5px dashed var(--rule);color:var(--muted)}
 .x-row.off{color:var(--muted)}
 .x-sub{padding-inline-start:66px;background:color-mix(in srgb,var(--ext) 4%,var(--surface))}
+.x-sub.x-pr{background:color-mix(in srgb,var(--warn) 5%,var(--surface))}
 .x-st{display:inline-flex;gap:6px;align-items:center;flex:0 0 auto}
 .x-st:empty{display:none}
 .x-prog{font-size:11.5px;font-weight:600;color:var(--ok);border-radius:999px;padding:2px 9px;background:linear-gradient(to left,color-mix(in srgb,var(--ok) 22%,var(--surface)) calc(var(--p)*1%),color-mix(in srgb,var(--ok) 7%,var(--surface)) 0);font-variant-numeric:tabular-nums}
@@ -794,7 +797,7 @@ var last=null;for(var u in visits){if(!last||visits[u].t>visits[last].t)last=u;}
 var ov=null,data=null,ftxt=null,FT={},vocab=null,sel=0,scope='all',kind='all',tok=0,IT=[],CURIT=[],WIDE=matchMedia('(min-width:900px)');
 var CUR=PAGE==='summary'?dec(me.dataset.u):'',CURC=me.dataset.course||'';
 var HY=/[\-־‑–]/g,PRE='[והבלמשכ]';
-var IC={sum:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+var IC={practice:'<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',sum:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
   concept:'<path d="M4 4h8l8 8-8 8-8-8z"/><circle cx="8.5" cy="8.5" r="1.4"/>',topic:'<path d="M5 9h14M5 15h14M10 3 8 21M16 3l-2 18"/>',
   text:'<path d="M4 6h16M4 12h16M4 18h10"/>',fig:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-9 9"/>',
   'f-image':'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-9 9"/>',
@@ -1144,6 +1147,9 @@ def kind_label(s):
         return "סיכום כולל"
     if s["kind"] == "page":
         return "עמוד קורס"
+    if s["kind"] == "practice":
+        m = re.match(r"תרגול[-\s]*0*(\d+)", s["rel"].stem) or re.match(r"תרגול\s*(\d+)", s["title"])
+        return f"תרגול {m.group(1)}" if m else "תרגול"
     lo, hi = s["range"] or (0, 0)
     return f"שיעור {lo}" if lo == hi else f"שיעורים ⁦{lo}–{hi}⁩"
 
@@ -1164,6 +1170,8 @@ def lesson_label(s):
 
 
 def short_title(s):
+    if s["kind"] == "practice":
+        return re.sub(r"^תרגול\s*\d+\s*[:·]\s*", "", s["title"])
     return lesson_label(s) if s["kind"] == "reading" else s["title"]
 
 
@@ -1232,15 +1240,17 @@ def build():
         c["url"] = url(key[0], key[1], "index.html")
         lessons = sorted([x for x in c["items"] if x["kind"] == "lesson"], key=lambda x: x["range"] or (99, 99))
         readings = [x for x in c["items"] if x["kind"] == "reading"]
-        c["lessons"], c["readings"] = lessons, readings
+        practices = sorted([x for x in c["items"] if x["kind"] == "practice"], key=lambda x: x["rel"].name)
+        c["lessons"], c["readings"], c["practices"] = lessons, readings, practices
         c["combined"] = [x for x in c["items"] if x["kind"] == "combined"]
         c["pages"] = sorted([x for x in c["items"] if x["kind"] == "page"], key=lambda x: x["rel"].name)
-        for r in readings:
+        for r in readings + practices:
             r["home"] = next((l for l in lessons if r["range"] and l["range"] and l["range"][0] <= r["range"][0] <= l["range"][1]), None)
         for i, l in enumerate(lessons):
             l["prev"] = lessons[i - 1] if i > 0 else None
             l["next"] = lessons[i + 1] if i + 1 < len(lessons) else None
             l["reads"] = [r for r in readings if r.get("home") is l]
+            l["practs"] = [r for r in practices if r.get("home") is l]
         for x in c["items"]:
             x["course"] = c
 
@@ -1274,7 +1284,7 @@ a.tool{color:var(--ink);text-decoration:none}a.tool.off{opacity:.35;pointer-even
 .sitenav{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:36px auto 0}
 .sitenav a{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-lg);padding:16px 18px;color:var(--ink);text-decoration:none;display:flex;flex-direction:column;gap:2px;transition:transform .18s,border-color .18s}
 .sitenav a:hover{border-color:var(--accent);transform:translateY(-2px)}.sitenav small{color:var(--muted);font-size:13px}
-.sitenav b{font-weight:500}.sitenav .rd small{color:var(--ext)}
+.sitenav b{font-weight:500}.sitenav .rd small{color:var(--ext)}.sitenav .pr small{color:var(--warn)}
 @media print{.sitenav,a.tool{display:none!important}}
 </style>"""
 
@@ -1314,11 +1324,13 @@ def write_summary(s):
             cards.append(f'<a href="{link_from(s, prev)}"><small>→ הקודם בקורס</small><b>{esc(kind_label(prev))} · {esc(prev["title"])}</b></a>')
         for r in s.get("reads", []):
             cards.append(f'<a class="rd" href="{link_from(s, r)}"><small>הקריאה של השיעור</small><b>{esc(lesson_label(r))} · {esc(r["meta"].get("title", r["title"]))}</b></a>')
+        for r in s.get("practs", []):
+            cards.append(f'<a class="pr" href="{link_from(s, r)}"><small>התרגול של השיעור</small><b>{esc(kind_label(r))} · {esc(short_title(r))}</b></a>')
         if nxt:
             cards.append(f'<a href="{link_from(s, nxt)}"><small>הבא בקורס ←</small><b>{esc(kind_label(nxt))} · {esc(nxt["title"])}</b></a>')
-    elif s["kind"] == "reading" and s.get("home"):
+    elif s["kind"] in ("reading", "practice") and s.get("home"):
         h = s["home"]
-        cards.append(f'<a href="{link_from(s, h)}"><small>השיעור של הקריאה</small><b>{esc(kind_label(h))} · {esc(h["title"])}</b></a>')
+        cards.append(f'<a href="{link_from(s, h)}"><small>{"השיעור של הקריאה" if s["kind"] == "reading" else "השיעור של התרגול"}</small><b>{esc(kind_label(h))} · {esc(h["title"])}</b></a>')
     cards.append(f'<a href="{course_link}"><small>הקורס</small><b>כל הסיכומים של {esc(c["name"])}</b></a>')
     nav = f'<nav class="sitenav wrap" aria-label="ניווט בקורס">{"".join(cards)}</nav>\n'
     text = text.replace("<footer>", nav + "<footer>", 1)
@@ -1354,6 +1366,8 @@ def count_line(c):
         parts.append(f"{len(c['lessons'])} שיעורים")
     if c["readings"]:
         parts.append(f"{len(c['readings'])} קריאות")
+    if c.get("practices"):
+        parts.append(f"{len(c['practices'])} תרגולים")
     return " · ".join(parts)
 
 
@@ -1365,6 +1379,12 @@ def reading_row(r, here, sub=True):
     return (f'<a class="x-row{" x-sub" if sub else ""}" href="{here(r)}" data-k="reading" {track(r)}><span class="x-pill rd">קריאה</span>'
             f'<span class="x-head"><b>{esc(lesson_label(r))}</b><small>{esc(r["meta"].get("title", r["title"]))}</small></span>'
             f'<span class="x-st"></span></a>')
+
+
+def practice_row(r, here, sub=True):
+    return (f'<a class="x-row x-pr{" x-sub" if sub else ""}" href="{here(r)}" data-k="practice" {track(r)}><span class="x-pill pr">{esc(kind_label(r))}</span>'
+            f'<span class="x-head"><b>{esc(short_title(r))}</b><small>{esc(r["meta"].get("sources", ""))}</small></span>'
+            f'<span class="x-st"></span><span class="x-end">{short_date(r["updated"])}</span></a>')
 
 
 def deadline_rows(c, with_course=False):
@@ -1428,9 +1448,12 @@ def write_course(c):
             rows.append(f'<a class="x-row" href="{here(l)}" data-k="lesson" {track(l)}><span class="x-n">{num(rng)}</span><span class="x-head"><b>{esc(l["title"])}</b>'
                         f'<small>{esc(l["meta"].get("sources", ""))}</small></span><span class="x-st"></span><span class="x-end">{short_date(l["updated"])}</span></a>')
             rows += [reading_row(r, here) for r in l["reads"]]
+            rows += [practice_row(r, here) for r in l["practs"]]
             kinds.add("lesson")
             if l["reads"]:
                 kinds.add("reading")
+            if l["practs"]:
+                kinds.add("practice")
         else:
             label, title = obj
             rows.append(f'<div class="x-row off" data-k="plan"><span class="x-n off"><bdi dir="ltr">{esc(label)}</bdi></span>'
@@ -1440,8 +1463,12 @@ def write_course(c):
     rows += [reading_row(r, here, bool(c["lessons"])) for r in loose]
     if loose:
         kinds.add("reading")
+    loose_p = [r for r in c["practices"] if not r.get("home")]
+    rows += [practice_row(r, here, bool(c["lessons"])) for r in loose_p]
+    if loose_p:
+        kinds.add("practice")
     if rows:
-        flt = [("all", "הכל")] + [(k, n) for k, n in (("combined", "סיכום כולל"), ("lesson", "שיעורים"), ("reading", "קריאות"), ("plan", "עוד לא סוכם")) if k in kinds]
+        flt = [("all", "הכל")] + [(k, n) for k, n in (("combined", "סיכום כולל"), ("lesson", "שיעורים"), ("reading", "קריאות"), ("practice", "תרגולים"), ("plan", "עוד לא סוכם")) if k in kinds]
         flt += [("todo", "לא נלמד עד הסוף"), ("new", "חדש")]
         btns = "".join(f'<button type="button" data-f="{k}" aria-pressed="{str(k == "all").lower()}">{n}</button>' for k, n in flt)
         main.append(f'<h2 class="x-h2">כל הסיכומים בקורס <span class="x-c">{len(c["items"]) - len(c["pages"])}</span></h2>'
@@ -1511,7 +1538,7 @@ def course_tile(c, latest=False):
 
 
 def row_for(s):
-    pill = {"reading": "rd", "combined": "r"}.get(s["kind"], "")
+    pill = {"reading": "rd", "combined": "r", "practice": "pr"}.get(s["kind"], "")
     return (f'<a class="x-row x-hue" style="--h:{s["course"]["hue"]}" href="{su(s)}" {track(s)}><span class="x-pill {pill}">{esc(kind_label(s))}</span>'
             f'<span class="x-head"><b>{esc(short_title(s))}</b><small>{esc(s["course"]["name"])}</small></span><span class="x-st"></span>'
             f'<span class="x-end">{short_date(s["updated"])}</span></a>')
