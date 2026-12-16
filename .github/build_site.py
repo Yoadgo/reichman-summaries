@@ -649,6 +649,8 @@ a.x-tile:hover,.x-tile.lift:hover{transform:translateY(-3px);border-color:color-
 .x-sec{display:flex;align-items:baseline;flex-wrap:wrap;gap:10px;font:400 20px/1.25 var(--display);color:var(--ink);margin:18px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--rule)}
 .x-sec .x-c{font:600 12px var(--body);color:var(--muted);background:var(--rule);border-radius:99px;padding:2px 9px}
 .x-sec small{font:400 12.5px var(--body);color:var(--muted);margin-inline-start:auto}
+.x-agent{display:inline-flex;align-items:center;gap:6px;font:500 12px var(--body);color:var(--muted);border:1px solid var(--rule);border-radius:99px;padding:2px 10px;align-self:center}
+.x-agent i{width:7px;height:7px;border-radius:50%;background:#34c759;flex:none}.x-agent.y i{background:#ff9f0a}.x-agent.r i{background:#ff3b30}
 .x-me{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));background:color-mix(in srgb,var(--ink) 3%,var(--surface));border:1px dashed var(--rule);border-radius:20px}
 .x-me.n2{--n:2}.x-me.n1{--n:1}
 .x-me-c{display:flex;flex-direction:column;gap:5px;padding:12px 18px;min-width:0;color:var(--ink);text-decoration:none}
@@ -1515,6 +1517,32 @@ def row_for(s):
             f'<span class="x-end">{short_date(s["updated"])}</span></a>')
 
 
+def agent_pill():
+    """שורת המצב של סוכן הלימודים (שלב 7): נקודה צבעונית + "רץ לפני X". רק שעה ומספרים, בלי שמות (האתר ציבורי).
+    הקובץ agent-status.json נכתב ע"י הסוכן במק בכל ריצה. הגיל מחושב בדפדפן, כך שהשורה נכונה גם בין בניות."""
+    st = {}
+    try:
+        st = json.loads((ASSETS / "agent-status.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return ""
+    if not st.get("last_run"):
+        return ""
+    bad = st.get("red", 0)
+    warn = st.get("yellow", 0)
+    note = "יש תקלה" if bad else ("יש דברים לבדוק" if warn else "הכול תקין")
+    return (f'<span class="x-agent {"r" if bad else "y" if warn else "g"}" data-at="{esc(st["last_run"])}" data-r="{bad}" data-y="{warn}" '
+            f'title="סוכן הלימודים · ריצה הבאה {esc(st.get("next") or "")}"><i></i>'
+            f'<span>הסוכן רץ {esc(st["last_run"][8:10] + "." + st["last_run"][5:7] + " " + st["last_run"][11:16])} · {note}</span></span>'
+            + AGENT_PILL_JS)
+
+
+AGENT_PILL_JS = """<script>(function(){var e=document.querySelector('.x-agent');if(!e)return;
+var t=new Date(e.dataset.at.replace(' ','T')),h=(Date.now()-t)/36e5,r=+e.dataset.r,y=+e.dataset.y;
+var a=h<1?'לפני פחות משעה':h<24?'לפני '+Math.round(h)+' שעות':'לפני '+Math.round(h/24)+' ימים';
+var c=r||h>72?'r':(y||h>14?'y':'g');e.className='x-agent '+c;
+e.lastChild.textContent='הסוכן רץ '+a+' · '+(h>72?'לא רץ כבר '+Math.round(h/24)+' ימים':r?'יש תקלה':y?'יש דברים לבדוק':'הכול תקין');})();</script>"""
+
+
 def write_home(courses, summaries):
     by_sem = {}
     for c in courses.values():
@@ -1529,10 +1557,10 @@ def write_home(courses, summaries):
             f'<div class="meta"><span>{len(courses)} קורסים</span><span>{len(summaries)} סיכומים</span><span>עודכן {short_date(last)}</span></div></div>'
             f'<button class="x-search" type="button" id="search" data-x-search>{ICON_SEARCH}<span class="x-ph">חיפוש: קורס, נושא, מושג, טקסט</span><kbd>/</kbd></button></section>')
 
-    def sec(title, count="", sub=""):
+    def sec(title, count="", sub="", extra=""):
         c = f' <span class="x-c">{count}</span>' if count != "" else ""
         sb = f'<small>{esc(sub)}</small>' if sub else ""
-        return f'<h2 class="x-sec">{esc(title)}{c}{sb}</h2>'
+        return f'<h2 class="x-sec">{esc(title)}{c}{extra}{sb}</h2>'
 
     # 1. personal status: where I stopped, what's new, deadlines (one panel, not course cards)
     me = []
@@ -1553,7 +1581,7 @@ def write_home(courses, summaries):
             f'<span class="x-head"><b>{esc(c["name"])}</b><small style="-webkit-line-clamp:3">{esc(c["assessment"])}</small></span></a>' for c in now if c["assessment"]) + "</div>"
     if dl or any(c["assessment"] for c in now):
         me.append(f'<div class="x-me-c x-list"><span class="x-kick"><span>מטלות ומבחנים</span></span>{dl_html}</div>')
-    body = [hero, sec("איפה אני עומד", sub="נשמר בדפדפן הזה בלבד"), f'<div class="x-me n{len(me)}">' + "".join(me) + "</div>"]
+    body = [hero, sec("איפה אני עומד", sub="נשמר בדפדפן הזה בלבד", extra=agent_pill()), f'<div class="x-me n{len(me)}">' + "".join(me) + "</div>"]
 
     # 2. courses of the current semester: equal cards, newest-updated first
     body.append(sec(f"הקורסים שלי · {current}", len(now)))
