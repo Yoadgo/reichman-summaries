@@ -1932,8 +1932,9 @@ def nav2_prepare(courses):
         shutil.copy2(ASSETS / f, OUT / f)
 
 
+# the head script: entering a course (its page, or arriving from outside it) always opens the tree (יועד 16.12)
 NAV2_HEAD = """<link rel="stylesheet" href="{root}nav2.css">
-<script>try{{var h=document.documentElement;h.classList.add('x2');if(localStorage.getItem('x2-fold')==='1')h.classList.add('x2-fold');if(localStorage.getItem('x2-fs')!=='m')h.classList.add('x2-fs-s');}}catch(e){{}}</script>
+<script>try{{var h=document.documentElement;h.classList.add('x2');var k={crs},l=sessionStorage.getItem('x2-crs');sessionStorage.setItem('x2-crs',k);if({course}||l!==k)localStorage.setItem('x2-fold','0');if(localStorage.getItem('x2-fold')==='1')h.classList.add('x2-fold');if(localStorage.getItem('x2-fs')!=='m')h.classList.add('x2-fs-s');}}catch(e){{}}</script>
 """
 
 
@@ -1946,7 +1947,7 @@ def nav2_summary(s, text):
             return f'<tr id="x2k-{i[0]}"'
         tbody = re.sub(r"<tbody>(.*?)</tbody>", lambda b: "<tbody>" + re.sub(r"<tr(?=[\s>])", tr, b.group(1)) + "</tbody>", m.group(2), flags=re.S)
         text = text[:m.start(2)] + tbody + text[m.end(2):]
-    return text.replace("</head>", NAV2_HEAD.format(root=rel_root(s["rel"])) + "</head>", 1)
+    return text.replace("</head>", NAV2_HEAD.format(root=rel_root(s["rel"]), crs=json.dumps(s["course"]["url"]), course="false") + "</head>", 1)
 
 
 def nav2_data(c):
@@ -2005,7 +2006,7 @@ def nav2_course(c):
     html_ = page(f'{c["name"]} · סיכומי לימודים', root, body, crumbs(root, (c["name"], None)), kind="course",
                  hue=c["hue"], concepts_href="#p-concepts", course=c["name"], tail=tail,
                  og_desc=strip_tags(" · ".join(x for x in (c["lecturer"], count_line(c)) if x)))
-    html_ = html_.replace("</head>", NAV2_HEAD.format(root=root) + "</head>", 1)
+    html_ = html_.replace("</head>", NAV2_HEAD.format(root=root, crs=json.dumps(c["url"]), course="true") + "</head>", 1)
     dst = OUT / c["dir"][0] / c["dir"][1] / "index.html"
     dst.parent.mkdir(parents=True, exist_ok=True)
     dst.write_text(html_, encoding="utf-8")
