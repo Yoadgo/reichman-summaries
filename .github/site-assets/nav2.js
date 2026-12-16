@@ -102,26 +102,25 @@ function treeHTML(){
 var aside=document.createElement('aside');aside.className='x2-pane';aside.id='x2';aside.setAttribute('aria-label','ניווט בקורס');
 function railHTML(){
   return '<nav class="x2-rail" aria-label="קורסים">'+
-    '<a class="x2-rb" href="'+ROOT+'index.html" title="דף הבית (g)" aria-label="דף הבית">'+I.home+'</a>'+
+    '<a class="x2-rb x2-home" href="'+ROOT+'index.html" title="דף הבית (g)" aria-label="דף הבית">'+I.home+'</a>'+
     '<button class="x2-rb" type="button" data-x-search data-scope="'+(PAGE==='summary'?'here':esc(C.name))+'" title="חיפוש (⌘K)" aria-label="חיפוש">'+I.srch+'</button>'+
-    '<div class="x2-crs">'+D.rail.map(function(r){return tile(r,r.name===C.name);}).join('')+'</div>'+
-    '<span class="x2-sp"></span><span class="x2-acc" id="x2-acc"></span><hr>'+
-    '<button class="x2-rb" type="button" data-a="fold" title="מצב קריאה: הסתרת העץ" aria-label="מצב קריאה">'+I.side+'</button>'+
-    '<button class="x2-rb x2-fsb" type="button" data-a="fs" title="גודל גופן: רגיל / קטן" aria-label="גודל גופן"><span aria-hidden="true">A<small>A</small></span></button>'+
-    '<button class="x2-rb" type="button" data-a="theme" title="מצב לילה" aria-label="מצב לילה">'+I.moon+'</button>'+
-    '<button class="x2-rb" type="button" data-a="print" title="הדפסה או PDF" aria-label="הדפסה">'+I.print+'</button></nav>';}
-function footHTML(){var b=[];
-  if(document.querySelector('.modesw'))b.push('<button type="button" data-a="brief" aria-pressed="'+(document.body.classList.contains('brief'))+'">'+I.brief+'<span>תמצית</span></button>');
-  if(document.querySelector('.refsw'))b.push('<button type="button" data-a="src" aria-pressed="'+(($('.refsw')||{}).getAttribute&&$('.refsw').getAttribute('aria-pressed')==='true')+'">'+I.src+'<span>מקורות</span></button>');
-  return b.length?'<div class="x2-ft">'+b.join('')+'</div>':'';}
+    '<span class="x2-acc" id="x2-acc"></span>'+
+    '<button class="x2-rb x2-fsb" type="button" data-a="view" title="תצוגה: גודל טקסט, מצב, הדפסה" aria-label="תצוגה" aria-haspopup="dialog"><span aria-hidden="true">A<small>a</small></span></button>'+
+    '<button class="x2-rb x2-foldb" type="button" data-a="fold" title="הסתרת העץ" aria-label="הסתרת העץ">'+I.side+'</button>'+
+    '<hr class="x2-hr">'+
+    '<div class="x2-crs">'+D.rail.map(function(r){return tile(r,r.name===C.name);}).join('')+'</div></nav>';}
+function mhHTML(){return '<div class="x2-mh"><button type="button" class="x2-mc" data-a="courses" aria-label="החלפת קורס"><span class="x2-tile fill" style="--h:'+C.h+'">'+glyph(C.g)+'</span><span class="x2-mn"><b>'+esc(C.name)+'</b><small>החלפת קורס <i aria-hidden="true">▾</i></small></span></button>'+
+  '<a class="x2-mb" href="'+ROOT+'index.html" aria-label="דף הבית">'+I.home+'</a><span id="x2-macc"></span><button type="button" class="x2-mb" data-a="close" aria-label="סגירה">'+I.x+'</button></div>'+
+  '<div class="x2-cs">'+D.rail.map(function(r){return '<a class="x2-cr2'+(r.name===C.name?' on':'')+'" href="'+href(r.u)+'" style="--h:'+r.h+'"><span class="x2-tile">'+glyph(r.g)+'</span><span>'+esc(r.name)+'</span></a>';}).join('')+'</div>';}
+function footHTML(){return '';}
 var treeBox;
 function render(keepScroll){
   var st=treeBox?treeBox.scrollTop:0;
-  if(!aside.firstChild){aside.innerHTML='<div class="x2-grab" aria-hidden="true"><i></i></div>'+railHTML()+'<div class="x2-tc"><div class="x2-tree"></div>'+footHTML()+'</div>';treeBox=$('.x2-tree',aside);}
+  if(!aside.firstChild){aside.innerHTML='<div class="x2-grab" aria-hidden="true"><i></i></div>'+mhHTML()+railHTML()+'<div class="x2-tc"><div class="x2-tree"></div>'+footHTML()+'</div>';treeBox=$('.x2-tree',aside);}
   treeBox.innerHTML=treeHTML();
   if(keepScroll)treeBox.scrollTop=st;else{var on=$('.x2-out a.on',treeBox)||$('.x2-tn.on',treeBox)||$('.x2-pt.act',treeBox);if(on)on.scrollIntoView({block:'nearest'});}
-  paintFoot();paintPos();}
-function paintFoot(){var b=$('[data-a="brief"]',aside);if(b)b.setAttribute('aria-pressed',document.body.classList.contains('brief'));
+  paintFoot();paintPos();paintView();}
+function paintFoot(){var al=$('.x2-all',aside);if(al)al.hidden=false;var b=$('[data-a="brief"]',aside);if(b)b.setAttribute('aria-pressed',document.body.classList.contains('brief'));
   var r=$('[data-a="src"]',aside),rs=$('.refsw');if(r&&rs)r.setAttribute('aria-pressed',rs.getAttribute('aria-pressed')==='true'||rs.classList.contains('on'));}
 
 /* ---------- scroll spy: the green "you are here" line ---------- */
@@ -144,8 +143,9 @@ document.addEventListener('toggle',function(e){if(e.target.matches&&e.target.mat
 var mtop=document.createElement('header');mtop.className='x2-mtop';
 mtop.innerHTML='<a class="x2-mb" href="'+(PAGE==='course'?ROOT+'index.html':href(C.u))+'" aria-label="'+(PAGE==='course'?'לדף הבית':'לעמוד הקורס')+'">'+I.back+'</a><b>'+esc(PAGE==='course'?C.name:(cur?label(cur):C.name))+'</b>'+
   '<button class="x2-mb" type="button" data-x-search data-scope="'+(PAGE==='summary'?'here':esc(C.name))+'" aria-label="חיפוש">'+I.srch+'</button>';
+mtop.addEventListener('click',function(e){if(e.target.closest('b'))scrollTo({top:0,behavior:'smooth'});});
 var mpos=document.createElement('nav');mpos.className='x2-pos';mpos.setAttribute('aria-label','מיקום בקורס');
-mpos.innerHTML='<i class="x2-pbar"><b></b></i><button type="button" class="x2-where" data-a="sheet"><span class="x2-tile fill" style="--h:'+C.h+'">'+glyph(C.g)+'</span><span class="x2-wt"><b></b><small></small></span></button><button type="button" class="x2-mb" data-a="tools" aria-label="כלים">'+I.more+'</button>';
+mpos.innerHTML='<i class="x2-pbar"><b></b></i><button type="button" class="x2-tocb" data-a="tree" aria-label="תוכן הקורס">'+I.list+'<span>תוכן</span></button><button type="button" class="x2-where" data-a="tree" tabindex="-1" aria-hidden="true"><span class="x2-wt"><b></b><small></small></span></button><button type="button" class="x2-mb x2-fsb" data-a="view" aria-label="תצוגה"><span aria-hidden="true">A<small>a</small></span></button>';
 function paintPos(){var b=$('.x2-wt b',mpos),s=$('.x2-wt small',mpos);if(!b)return;
   var part=PAGE==='summary'&&cur&&(partOf(S.pane)||cur.parts[0]),it=part&&S.id&&part.it.filter(function(x){return x[0]===S.id;})[0];
   b.textContent=it?(part.kind==='s'?(it[2]||'')+(it[2]?'. ':'')+it[1]:it[1]):(part?part.t:(PAGE==='course'?'סקירת הקורס':C.name));
@@ -153,21 +153,30 @@ function paintPos(){var b=$('.x2-wt b',mpos),s=$('.x2-wt small',mpos);if(!b)retu
 function progress(){var h=document.documentElement.scrollHeight-innerHeight;var b=$('.x2-pbar b',mpos);if(b)b.style.width=(h>0?Math.min(100,scrollY/h*100):0)+'%';}
 var scrim=document.createElement('div');scrim.className='x2-scrim';
 var tools=document.createElement('div');tools.className='x2-tools';tools.setAttribute('role','dialog');tools.setAttribute('aria-label','כלים');
-function toolsHTML(){var b=[];if(document.querySelector('.modesw'))b.push(['brief',I.brief,'תמצית']);if(document.querySelector('.refsw'))b.push(['src',I.src,'מקורות']);
-  b.push(['msz','<span class="x2-szv">'+MS()+'</span>','גודל גופן'],['theme',I.moon,'לילה'],['print',I.print,'הדפסה']);
-  return '<div class="x2-grab"><i></i></div><div class="x2-acts">'+b.map(function(x){return '<button type="button" data-a="'+x[0]+'">'+x[1]+'<span>'+x[2]+'</span></button>';}).join('')+'</div><div class="x2-macc" id="x2-macc"></div>';}
-function sheet(state){/* '', 'half', 'full', 'tools' */
-  H.classList.toggle('x2-sh-half',state==='half');H.classList.toggle('x2-sh-full',state==='full');H.classList.toggle('x2-sh-tools',state==='tools');
-  H.classList.toggle('x2-sheet',!!state);
-  if(state==='half'||state==='full'){var on=$('.x2-out a.on',aside)||$('.x2-tn.on',aside)||$('.x2-pt.act',aside);if(on)setTimeout(function(){on.scrollIntoView({block:'center'});},30);}}
-function sheetState(){return H.classList.contains('x2-sh-full')?'full':H.classList.contains('x2-sh-half')?'half':H.classList.contains('x2-sh-tools')?'tools':'';}
-/* drag on the handle: up = whole course, down = smaller, then closed */
-(function(){var y0=null,st=null;
-  document.addEventListener('touchstart',function(e){var g=e.target.closest&&e.target.closest('.x2-grab');if(!g||!MOB.matches)return;y0=e.touches[0].clientY;st=sheetState();},{passive:true});
-  document.addEventListener('touchend',function(e){if(y0===null)return;var dy=e.changedTouches[0].clientY-y0;y0=null;
-    if(Math.abs(dy)<12){if(st==='half')sheet('full');else if(st==='full')sheet('half');return;}
-    if(dy<-30&&st==='half')sheet('full');else if(dy>30)sheet(st==='full'?'half':'');},{passive:true});
-  document.addEventListener('click',function(e){var g=e.target.closest&&e.target.closest('.x2-grab');if(!g||!MOB.matches)return;var s=sheetState();if(s==='half')sheet('full');else if(s==='full')sheet('half');else sheet('');});})();
+function seg(items,cur){return '<span class="x2-seg">'+items.map(function(x){return '<button type="button" data-a="'+x[0]+'" aria-pressed="'+(x[0]===cur)+'">'+x[1]+'</button>';}).join('')+'</span>';}
+function themeMode(){var t=null;try{t=localStorage.getItem('sum-theme');}catch(e){}return t==='dark'?'th-night':t==='light'?'th-day':'th-auto';}
+function setTheme(m){var r=H;try{if(m==='th-auto'){localStorage.removeItem('sum-theme');localStorage.removeItem('sum-theme-at');r.removeAttribute('data-theme');var h=new Date().getHours();if(h>=20||h<7)r.dataset.theme='dark';}
+  else{r.dataset.theme=m==='th-night'?'dark':'light';localStorage.setItem('sum-theme',r.dataset.theme);localStorage.setItem('sum-theme-at',Date.now());}}catch(e){}}
+function tog(a,name,hint,on){return '<div class="x2-vr"><span>'+name+(hint?'<small>'+hint+'</small>':'')+'</span><button type="button" class="x2-sw" role="switch" data-a="'+a+'" aria-checked="'+on+'" aria-label="'+name+'"></button></div>';}
+function viewHTML(){var b=[];
+  b.push('<h5>תצוגה</h5>');
+  b.push('<div class="x2-vr"><span>גודל טקסט</span>'+(MOB.matches?seg(MSZ.map(function(v){return ['ms-'+v,v];}),'ms-'+MS()):seg([['fs-s','קטן'],['fs-m','רגיל']],H.classList.contains('x2-fs-s')?'fs-s':'fs-m'))+'</div>');
+  if(document.querySelector('.modesw'))b.push(tog('brief','קריאה מהירה','רק שורת העיקר של כל פרק',document.body.classList.contains('brief')));
+  if(document.querySelector('.refsw')){var rs=$('.refsw');b.push(tog('src','מספרי מקור','שקף 4, כיתה 5 ליד כל טענה',rs.getAttribute('aria-pressed')==='true'||rs.classList.contains('on')));}
+  b.push('<div class="x2-vr"><span>מצב</span>'+seg([['th-auto','אוטו'],['th-day','יום'],['th-night','לילה']],themeMode())+'</div>');
+  b.push('<button type="button" class="x2-vp" data-a="print">'+I.print+'<span>הדפסה או PDF</span></button>');
+  return b.join('');}
+function toolsHTML(){return '<div class="x2-grab"><i></i></div><div class="x2-vbox">'+viewHTML()+'</div>';}
+function paintView(){var bx=$('.x2-vbox',tools);if(bx)bx.innerHTML=viewHTML();var v=$$('[data-a="view"]');v.forEach(function(e){e.setAttribute('aria-pressed',H.classList.contains('x2-vw')||H.classList.contains('x2-sh-tools'));});}
+function sheet(state){/* '', 'tree', 'tools' */
+  H.classList.toggle('x2-sh-tree',state==='tree');H.classList.toggle('x2-sh-tools',state==='tools');if(state)H.classList.remove('x2-vw');
+  H.classList.toggle('x2-sheet',!!state);if(state!=='tree')H.classList.remove('x2-cs-on');
+  if(state==='tree'){var on=$('.x2-out a.on',aside)||$('.x2-tn.on',aside)||$('.x2-pt.act',aside)||$('.x2-unit.cur',aside);if(on)setTimeout(function(){on.scrollIntoView({block:'center'});},30);}}
+function sheetState(){return H.classList.contains('x2-sh-tree')?'tree':H.classList.contains('x2-sh-tools')?'tools':'';}
+/* drag down on the handle closes the sheet */
+(function(){var y0=null;
+  document.addEventListener('touchstart',function(e){var g=e.target.closest&&e.target.closest('.x2-grab');if(!g||!MOB.matches)return;y0=e.touches[0].clientY;},{passive:true});
+  document.addEventListener('touchend',function(e){if(y0===null)return;var dy=e.changedTouches[0].clientY-y0;y0=null;if(dy>30||Math.abs(dy)<12)sheet('');},{passive:true});})();
 var lastY=scrollY;
 addEventListener('scroll',function(){var y=scrollY;if(MOB.matches&&!sheetState()){H.classList.toggle('x2-hide-top',y>lastY+4&&y>80);if(y<lastY-4)H.classList.remove('x2-hide-top');}lastY=y;progress();requestAnimationFrame(spy);},{passive:true});
 
@@ -178,20 +187,34 @@ function setMS(v){H.setAttribute('data-ms',v);try{localStorage.setItem('x2-ms',v
 setMS(MS());
 /* ---------- actions ---------- */
 function act(a){
-  if(a==='msz'){var n=MSZ[(MSZ.indexOf(MS())+1)%MSZ.length];setMS(n);var z=document.querySelector('.x2-szv');if(z)z.textContent=n;return;}
-  if(a==='fs'){var sm=!H.classList.contains('x2-fs-s');H.classList.toggle('x2-fs-s',sm);try{localStorage.setItem('x2-fs',sm?'s':'m');}catch(e){}return;}
-  if(a==='fold'){if(TAB.matches){H.classList.toggle('x2-drawer');return;}var on=!H.classList.contains('x2-fold');H.classList.toggle('x2-fold',on);try{localStorage.setItem('x2-fold',on?'1':'0');}catch(e){}return;}
-  if(a==='theme'){var t=document.getElementById('themeBtn');if(t)t.click();else if(window.toggleTheme)window.toggleTheme();return;}
-  if(a==='print'){sheet('');setTimeout(function(){window.print();},50);return;}
-  if(a==='brief'){var on2=!document.body.classList.contains('brief'),b=$('.modesw button[data-mode="'+(on2?'brief':'full')+'"]');if(b)b.click();paintFoot();return;}
-  if(a==='src'){var r=$('.refsw');if(r)r.click();setTimeout(paintFoot,30);return;}
-  if(a==='sheet'){sheet(sheetState()?'':'half');return;}
-  if(a==='tools'){tools.innerHTML=toolsHTML();moveAcc();sheet(sheetState()==='tools'?'':'tools');return;}}
+  if(a==='view'){if(MOB.matches){tools.innerHTML=toolsHTML();sheet(sheetState()==='tools'?'':'tools');}
+    else{var on=!H.classList.contains('x2-vw');if(on){tools.innerHTML=toolsHTML();}H.classList.toggle('x2-vw',on);}paintView();return;}
+  if(a==='close'){sheet('');return;}
+  if(a==='courses'){H.classList.toggle('x2-cs-on');return;}
+  if(a==='tree'){tools.innerHTML='';sheet(sheetState()==='tree'?'':'tree');return;}
+  if(a.indexOf('ms-')===0){setMS(+a.slice(3));paintView();return;}
+  if(a==='fs-s'||a==='fs-m'){var sm=a==='fs-s';H.classList.toggle('x2-fs-s',sm);try{localStorage.setItem('x2-fs',sm?'s':'m');}catch(e){}paintView();return;}
+  if(a.indexOf('th-')===0){setTheme(a);paintView();return;}
+  if(a==='fold'){if(TAB.matches){H.classList.toggle('x2-drawer');return;}var on1=!H.classList.contains('x2-fold');H.classList.toggle('x2-fold',on1);try{localStorage.setItem('x2-fold',on1?'1':'0');}catch(e){}return;}
+  if(a==='print'){sheet('');H.classList.remove('x2-vw');setTimeout(function(){window.print();},50);return;}
+  if(a==='brief'){var on2=!document.body.classList.contains('brief'),b=$('.modesw button[data-mode="'+(on2?'brief':'full')+'"]');if(b)b.click();setTimeout(paintView,30);return;}
+  if(a==='src'){var r=$('.refsw');if(r)r.click();setTimeout(paintView,30);return;}
+  }
 addEventListener('click',function(e){
   var t=e.target.closest&&e.target.closest('[data-a]');
   if(t&&(aside.contains(t)||mpos.contains(t)||tools.contains(t))){e.preventDefault();e.stopPropagation();act(t.dataset.a);return;}
+  if(H.classList.contains('x2-vw')&&!(e.target.closest&&e.target.closest('.x2-tools')))H.classList.remove('x2-vw');
   if(e.target===scrim){sheet('');H.classList.remove('x2-drawer');return;}
+  if(e.target.closest&&e.target.closest('.x2-tools'))return;
   var a=e.target.closest&&e.target.closest('#x2 a');if(!a)return;
+  if(MOB.matches&&a.classList.contains('x2-l1')){var un=a.parentNode;if(un&&un.querySelector('.x2-kid')){e.preventDefault();e.stopPropagation();
+    var isCur=un.classList.contains('cur'),was=isCur?!un.classList.contains('x2-cl'):un.classList.contains('x2-op');
+    $$('.x2-unit.x2-op',aside).forEach(function(u){u.classList.remove('x2-op');});
+    if(isCur){un.classList.toggle('x2-cl',was);}
+    else{var cu=$('.x2-unit.cur',aside);if(cu)cu.classList.toggle('x2-cl',!was);}
+    if(!isCur&&!was){un.classList.add('x2-op');var kd=un.querySelector('.x2-kid'),go2=un.querySelector('.x2-go');if(!go2){go2=document.createElement('a');go2.className='x2-tn x2-l2 x2-go';go2.href=a.getAttribute('href');go2.innerHTML='<span class="x2-t">פתיחת השיעור</span><span class="x2-e">←</span>';kd.insertBefore(go2,kd.firstChild);}
+      }
+      setTimeout(function(){un.scrollIntoView({block:'nearest',behavior:'smooth'});},30);return;}}
   /* a part of this page: switch the pane, keep the sheet open */
   if(a.dataset.pane){e.preventDefault();selectPane(a.dataset.pane);S.id=null;history.pushState({x2:1},'','#'+a.dataset.pane);scrollTo({top:topOfContent()});render(true);saveMem();e.stopPropagation();return;}
   /* a section / concept / command of this page */
@@ -199,6 +222,7 @@ addEventListener('click',function(e){
   /* a course link on the course page */
   if(PAGE==='course'&&a.dataset.cpane){e.preventDefault();selectPane(a.dataset.cpane);history.pushState({x2:1},'','#'+a.dataset.cpane);scrollTo({top:0});render(true);sheet('');H.classList.remove('x2-drawer');e.stopPropagation();return;}
   sheet('');},true);
+addEventListener('keydown',function(e){if(e.key==='Escape'&&H.classList.contains('x2-vw')){H.classList.remove('x2-vw');paintView();}});
 addEventListener('popstate',function(){var id=dec(location.hash.slice(1));
   if(!id){if(PAGE==='course')selectPane('ov');}
   else if(document.getElementById(id)&&document.getElementById(id).classList.contains('pane')){selectPane(id);S.id=null;scrollTo({top:PAGE==='course'?0:topOfContent()});}
@@ -209,7 +233,7 @@ addEventListener('keydown',function(e){if(e.key!=='ArrowLeft'&&e.key!=='ArrowRig
   var u=e.key==='ArrowLeft'?nextU:prevU;e.stopImmediatePropagation();if(u){e.preventDefault();location.href=href(u);}},true);
 
 /* ---------- account button (auth.js puts it in the old top bar): moved to the rail / tools sheet ---------- */
-function moveAcc(){var b=document.querySelector('.x-acc');if(!b)return;var slot=MOB.matches?document.getElementById('x2-macc'):document.getElementById('x2-acc');if(slot&&b.parentNode!==slot)slot.appendChild(b);}
+function moveAcc(){var b=document.querySelector('.x-acc');if(!b)return;var slot=document.getElementById(MOB.matches?'x2-macc':'x2-acc');if(slot&&b.parentNode!==slot)slot.appendChild(b);}
 new MutationObserver(moveAcc).observe(document.body,{childList:true,subtree:true});
 
 /* ---------- the brief of a reading: source, extracts and the link to the lesson move into it (יועד 16.12). Nothing is deleted, only moved. Same class names as skill 1.22 ---------- */
@@ -226,13 +250,13 @@ function readingBrief(ov){
   var at=mh;[gist,qt].forEach(function(el){if(!el)return;if(el===qt){el.className='qt';$$(':scope > p',el).forEach(function(q){var l=q.querySelector(':scope > .lbl');if(!l)return;var w=mk('span','x2-qb');while(l.nextSibling)w.appendChild(l.nextSibling);q.appendChild(w);l.textContent=l.textContent.replace(/^שאלת הטקסט$/,'השאלה').replace(/^הטענה המרכזית$/,'הטענה');});}if(at)at.insertAdjacentElement('afterend',el);else main.insertBefore(el,main.firstChild);at=el;});
   if(deck)deck.classList.add('brief-concepts');
   /* about the source */
-  var about=null,rest=[];
+  var about=null,rest=[],fact2=null;
   if(src){about=mk('div','card brief-source','<h3>על המקור</h3>');about.id='p-source';
     var why=[],ext=[],cites=[],notes=[],other=[];
     [].slice.call(src.children).forEach(function(k){
       if(k.tagName==='H2')return;
       if(k.classList.contains('source'))cites.push(k);
-      else if(k.matches('ul.facts')){var hero=$('main .hero');if(hero){k.classList.add('hero-facts');hero.appendChild(k);hero.classList.add('x2-rh');
+      else if(k.matches('ul.facts')){var hero=$('main .hero');if(hero){k.classList.add('hero-facts');hero.appendChild(k);hero.classList.add('x2-rh');fact2=k;
           var first=ls&&[].slice.call(ls.querySelectorAll('a.read')).filter(function(x){return /שיעור/.test(dec(x.getAttribute('href')||''));})[0];$$('li',k).forEach(function(li){var b=li.querySelector('b');if(first&&b&&/שייך/.test(b.textContent)&&!li.querySelector('a')){
             var a=mk('a');a.href=first.getAttribute('href');while(b.nextSibling)a.appendChild(b.nextSibling);li.appendChild(a);li.classList.add('lk');}});}else other.push(k);}
       else if(k.classList.contains('external'))ext.push(k);
@@ -247,6 +271,14 @@ function readingBrief(ov){
     notes.forEach(function(f){var d=mk('details','srcnote x2-srcnote'),lb=f.querySelector('.lbl'),t=lb?lb.textContent.replace(/^[\s⚠]+/,''):'הערה על המקור';if(lb)lb.hidden=true;
       d.innerHTML='<summary><span aria-hidden="true">⚠</span> '+esc(t)+'</summary>';d.appendChild(f);about.appendChild(d);});
     src.remove();}
+  if(fact2){var lis=[].slice.call(fact2.querySelectorAll('li')),hero2=fact2.parentNode;
+    var panel=mk('div','x2-fpanel');panel.id='x2-fpanel';panel.hidden=true;var dl=mk('ul');
+    lis.forEach(function(li){var c=li.cloneNode(true);c.classList.remove('lk');dl.appendChild(c);});panel.appendChild(dl);
+    lis.forEach(function(li){if(!li.classList.contains('lk'))li.remove();});
+    var la=fact2.querySelector('li.lk a');if(la){var lt=la.textContent,lm=lt.indexOf('. ');if(lm>8&&lm<lt.length-2){la.title=lt;la.textContent=lt.slice(0,lm);}}
+    var hl=mk('div','x2-hl'),fb=mk('button','x2-fbtn','פרטי הטקסט <span aria-hidden="true">▾</span>');fb.type='button';fb.setAttribute('aria-expanded','false');fb.setAttribute('aria-controls','x2-fpanel');
+    fb.onclick=function(){panel.hidden=!panel.hidden;fb.setAttribute('aria-expanded',!panel.hidden);fb.lastChild.textContent=panel.hidden?'▾':'▴';};
+    if(fact2.children.length)hl.appendChild(fact2);else fact2.remove();hl.appendChild(fb);hero2.appendChild(hl);hero2.appendChild(panel);}
   /* quotes, data, figures: three folds side by side */
   var folds=null;
   if(ex){folds=mk('div','brief-folds');folds.id='p-extract';
@@ -278,7 +310,7 @@ function readingBrief(ov){
   $$('.tabs [data-pane="p-source"],.tabs [data-pane="p-extract"],.tabs [data-pane="p-lesson"]').forEach(function(t){t.remove();});
   var cols=mk('div','brief-cols x2-duo'),col=mk('div','brief-col');col.appendChild(main);if(about)col.appendChild(about);cols.appendChild(col);if(deck)cols.appendChild(deck);
   var after=h2||null;[cols,folds].concat(rest).concat([les]).filter(Boolean).forEach(function(el){if(after)after.insertAdjacentElement('afterend',el);else ov.insertBefore(el,ov.firstChild);after=el;});
-  ov.classList.add('x2-brief','x2-rdb');}
+  ov.classList.add('x2-brief','x2-rdb');H.classList.add('x2-rdp');}
 
 /* ---------- the brief ("עיקרי השיעור"): one line, main ideas, compact concepts; the guide and the note on sources fold away ---------- */
 (function(){var ov=document.getElementById('p-overview');if(!ov||PAGE!=='summary')return;
@@ -300,18 +332,19 @@ function readingBrief(ov){
   ov.classList.add('x2-brief');})();
 
 /* ---------- inside the text: "mark as learned" at the end of every section, and "next" at the end ---------- */
-function paintDone(){$$('.x2-done').forEach(function(b){var on=learnedHere(b.dataset.topic);b.setAttribute('aria-pressed',on);b.innerHTML=I.chk+'<span>'+(on?'הפרק סומן כנלמד':'סמן את הפרק כנלמד')+'</span>';});}
+function paintDone(){$$('.x2-done').forEach(function(b){var on=learnedHere(b.dataset.topic);b.setAttribute('aria-pressed',on);b.innerHTML=I.chk+'<span>'+(on?'הפרק סומן כנלמד':b.dataset.nx?'סיימתי · לפרק הבא':'סמן את הפרק כנלמד')+(on||!b.dataset.nx?'':' <span aria-hidden="true">←</span>')+'</span>';});}
 if(PAGE==='summary'){
   $$('details.topic').forEach(function(t){var body=$('.body',t),lb=$('.learned[data-topic="'+t.id+'"]');if(!body||!lb)return;
-    var b=document.createElement('button');b.type='button';b.className='x2-done';b.dataset.topic=t.id;body.appendChild(b);});
-  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.x2-done');if(b){var lb=$('.learned[data-topic="'+b.dataset.topic+'"]');if(lb)lb.click();}
+    var b=document.createElement('button');b.type='button';b.className='x2-done';b.dataset.topic=t.id;var all2=$$('details.topic'),nx2=all2[all2.indexOf(t)+1];if(nx2)b.dataset.nx=nx2.id;body.appendChild(b);});
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.x2-done');if(b){var lb=$('.learned[data-topic="'+b.dataset.topic+'"]'),was=learnedHere(b.dataset.topic);if(lb)lb.click();
+      if(!was&&b.dataset.nx&&document.getElementById(b.dataset.nx)){var cd=document.getElementById(b.dataset.topic);if(cd)cd.open=false;setTimeout(function(){go(b.dataset.nx,true);render(true);},30);}}
     if(e.target.closest&&e.target.closest('.learned,.x2-done'))setTimeout(function(){paintDone();learned[dec(CU)]=(get('sum:'+location.pathname)||{}).learned||{};render(true);},20);});
   paintDone();
   var hero=$('main .hero'),pv=prevU&&byU(prevU),nx0=nextU&&byU(nextU);
   if(hero&&(pv||nx0)){var hn=document.createElement('nav');hn.className='x2-hnav';hn.setAttribute('aria-label','מעבר בין סיכומים');
-    hn.innerHTML=(pv?'<a href="'+href(pv.u)+'" title="'+esc(label(pv))+'"><span aria-hidden="true">→</span> הקודם</a>':'')+
-      (nx0?'<a class="nx" href="'+href(nx0.u)+'" title="'+esc(label(nx0))+'"><small>הבא</small><b>'+esc(label(nx0))+'</b><span aria-hidden="true">←</span></a>':'');
-    hero.appendChild(hn);}
+    hn.innerHTML=(pv?'<a href="'+href(pv.u)+'" aria-label="הקודם: '+esc(label(pv))+'" title="הקודם: '+esc(label(pv))+'"><span aria-hidden="true">→</span> הקודם</a>':'')+
+      (nx0?'<a class="nx" href="'+href(nx0.u)+'" aria-label="הבא: '+esc(label(nx0))+'" title="הבא: '+esc(label(nx0))+'"><small>הבא</small><b>'+esc(label(nx0))+'</b><span aria-hidden="true">←</span></a>':'');
+    (hero.querySelector(':scope > .x2-hl')||hero).appendChild(hn);}
   var nx=nextU&&byU(nextU);
   if(nx){var nav=document.createElement('nav');nav.className='x2-next wrap';nav.setAttribute('aria-label','הבא בקורס');
     nav.innerHTML='<a href="'+href(nx.u)+'"><small>הבא בקורס ←</small><b>'+esc(label(nx))+'</b></a>';
