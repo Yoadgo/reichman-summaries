@@ -133,7 +133,12 @@ function spy(){
     if(on&&treeBox&&!MOB.matches){var r=a.getBoundingClientRect(),b=treeBox.getBoundingClientRect();if(r.top<b.top+40||r.bottom>b.bottom-40)a.scrollIntoView({block:'nearest'});}});
     paintPos();}
   saveMem();}
-var memT=null;function saveMem(){clearTimeout(memT);memT=setTimeout(function(){put(MEM,{p:S.pane,id:S.id,y:scrollY},sessionStorage);},250);}
+var memT=null;function saveMem(){clearTimeout(memT);memT=setTimeout(function(){put(MEM,{p:S.pane,id:S.id,y:scrollY,o:openTopics()},sessionStorage);},250);}
+/* content cards (details.topic) start closed (יועד 16.12). They open only when he opens one himself, when a tree row or link
+   points into one, or when he comes back to this page in the same session (the cards he had open come back open). */
+function openTopics(){return $$('main details.topic[open]').map(function(d){return d.id;}).filter(Boolean);}
+function openUp(el){for(var d=el;d;d=d.parentElement&&d.parentElement.closest('details')){if(d.tagName==='DETAILS')d.open=true;}}
+document.addEventListener('toggle',function(e){if(e.target.matches&&e.target.matches('details.topic'))saveMem();},true);
 
 /* ---------- phone: top bar, position bar, sheet ---------- */
 var mtop=document.createElement('header');mtop.className='x2-mtop';
@@ -332,8 +337,9 @@ if(PAGE==='course'){
 document.body.appendChild(aside);document.body.appendChild(scrim);document.body.appendChild(mtop);document.body.appendChild(mpos);document.body.appendChild(tools);
 var hid=dec(location.hash.slice(1)),mem=get(MEM,sessionStorage),restored=false;
 if(PAGE==='summary'){
-  if(hid&&document.getElementById(hid)){var he=document.getElementById(hid);if(he.classList.contains('pane'))selectPane(hid);else{var pn=he.closest('.pane');if(pn)selectPane(pn.id);S.id=hid;}}
-  else if(mem&&mem.p&&selectPane(mem.p)){S.id=mem.id;restored=true;}
+  $$('main details.topic[open]').forEach(function(d){d.open=false;});
+  if(hid&&document.getElementById(hid)){var he=document.getElementById(hid);if(he.classList.contains('pane'))selectPane(hid);else{var pn=he.closest('.pane');if(pn)selectPane(pn.id);S.id=hid;openUp(he);}}
+  else if(mem&&mem.p&&selectPane(mem.p)){S.id=mem.id;restored=true;(mem.o||[]).forEach(function(id){var t=document.getElementById(id);if(t)openUp(t);});}
   else if(!(cur&&cur.parts[0]&&selectPane(cur.parts[0].p)))S.pane=activePane();
   S.pane=S.pane||activePane();
 } else {selectPane(hid&&document.getElementById(hid)?hid:'ov');}
