@@ -240,3 +240,21 @@ html.x2 body{--x2-rail:68px;--x2-w:510px;--x2-sel:color-mix(in srgb,var(--ink,#1
 /* old (1.2) summaries carry their own side tree: the course tree replaces it */
 html.x2 .stree{display:none!important}
 html.x2 body:has(.pane.on .part) main.wrap{margin-inline:auto!important;max-width:calc(82ch + 32px)!important}
+/* brief on a wide screen: title in place, prev/next at the top left, ideas + concepts side by side */
+.x2 .hero{position:relative}
+.x2-hnav{position:absolute;inset-inline-end:0;top:26px;display:flex;gap:8px;align-items:center;font-size:13px}
+.x2-hnav a{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border:1px solid var(--x2-hl);border-radius:10px;background:var(--x2-sf);color:var(--x2-mut);text-decoration:none;white-space:nowrap}
+.x2-hnav a:hover{border-color:var(--x2-ac);color:var(--ink)}
+.x2-hnav a.nx b{font-weight:600;color:var(--ink);max-width:22ch;overflow:hidden;text-overflow:ellipsis}.x2-hnav a.nx small{font-size:12px}
+.x2 .hero .title{padding-inline-end:0}
+@media (min-width:1100px){.x2 .hero:has(.x2-hnav) .title,.x2 .hero:has(.x2-hnav) .meta{padding-inline-end:330px}}
+@media (max-width:1099.98px){.x2-hnav{display:none}}
+.x2-brief .x2-lead{background:none!important;border:0!important;box-shadow:none!important;padding:0 0 14px!important;margin:0 0 14px!important;border-bottom:1px solid var(--x2-hl)!important;border-radius:0!important}
+.x2-brief .x2-lead::before,.x2-brief .x2-lead::after{display:none!important}
+.x2-duo{display:grid;gap:12px;margin-bottom:12px}.x2-duo>.card{margin:0!important}
+@media (min-width:1360px){
+  .x2.x2-wb main.wrap{max-width:none;padding-inline:clamp(20px,2.4vw,40px)}
+  .x2.x2-wb .x2-duo{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+  .x2.x2-wb .x2-brief .flash{grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:0 14px}
+  .x2.x2-wb .x2-next{max-width:none;padding-inline:clamp(20px,2.4vw,40px)}
+}
