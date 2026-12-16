@@ -149,7 +149,7 @@ function progress(){var h=document.documentElement.scrollHeight-innerHeight;var 
 var scrim=document.createElement('div');scrim.className='x2-scrim';
 var tools=document.createElement('div');tools.className='x2-tools';tools.setAttribute('role','dialog');tools.setAttribute('aria-label','כלים');
 function toolsHTML(){var b=[];if(document.querySelector('.modesw'))b.push(['brief',I.brief,'תמצית']);if(document.querySelector('.refsw'))b.push(['src',I.src,'מקורות']);
-  b.push(['theme',I.moon,'לילה'],['print',I.print,'הדפסה']);
+  b.push(['msz','<span class="x2-szv">'+MS()+'</span>','גודל גופן'],['theme',I.moon,'לילה'],['print',I.print,'הדפסה']);
   return '<div class="x2-grab"><i></i></div><div class="x2-acts">'+b.map(function(x){return '<button type="button" data-a="'+x[0]+'">'+x[1]+'<span>'+x[2]+'</span></button>';}).join('')+'</div><div class="x2-macc" id="x2-macc"></div>';}
 function sheet(state){/* '', 'half', 'full', 'tools' */
   H.classList.toggle('x2-sh-half',state==='half');H.classList.toggle('x2-sh-full',state==='full');H.classList.toggle('x2-sh-tools',state==='tools');
@@ -166,8 +166,14 @@ function sheetState(){return H.classList.contains('x2-sh-full')?'full':H.classLi
 var lastY=scrollY;
 addEventListener('scroll',function(){var y=scrollY;if(MOB.matches&&!sheetState()){H.classList.toggle('x2-hide-top',y>lastY+4&&y>80);if(y<lastY-4)H.classList.remove('x2-hide-top');}lastY=y;progress();requestAnimationFrame(spy);},{passive:true});
 
+/* ---------- phone text size: 11 / 12 / 13 / 14 (default 12) ---------- */
+var MSZ=[11,12,13,14];
+function MS(){var v=12;try{v=+localStorage.getItem('x2-ms')||12;}catch(e){}return MSZ.indexOf(v)<0?12:v;}
+function setMS(v){H.setAttribute('data-ms',v);try{localStorage.setItem('x2-ms',v);}catch(e){}}
+setMS(MS());
 /* ---------- actions ---------- */
 function act(a){
+  if(a==='msz'){var n=MSZ[(MSZ.indexOf(MS())+1)%MSZ.length];setMS(n);var z=document.querySelector('.x2-szv');if(z)z.textContent=n;return;}
   if(a==='fs'){var sm=!H.classList.contains('x2-fs-s');H.classList.toggle('x2-fs-s',sm);try{localStorage.setItem('x2-fs',sm?'s':'m');}catch(e){}return;}
   if(a==='fold'){if(TAB.matches){H.classList.toggle('x2-drawer');return;}var on=!H.classList.contains('x2-fold');H.classList.toggle('x2-fold',on);try{localStorage.setItem('x2-fold',on?'1':'0');}catch(e){}return;}
   if(a==='theme'){var t=document.getElementById('themeBtn');if(t)t.click();else if(window.toggleTheme)window.toggleTheme();return;}

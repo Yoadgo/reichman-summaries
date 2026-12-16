@@ -360,3 +360,16 @@ details.brief-link>p{margin:0 0 12px!important;max-width:110ch}
 .x2-rdb [hidden]{display:none!important}
 .brief-fold>.in{align-items:start}
 .x2-rdb .brief-source .source,.x2-rdb .brief-source .cite{box-shadow:none!important;border-radius:0!important;border:0!important;background:none!important}
+
+/* ---------- phone text size (data-ms = 11..14 px, default 12); desktop untouched ---------- */
+.x2-szv{font:600 17px/1 var(--body,system-ui);color:var(--ink)}
+@media (max-width:699.98px){
+  html[data-ms]{--ms:12px}
+  html[data-ms="11"]{--ms:11px}html[data-ms="13"]{--ms:13px}html[data-ms="14"]{--ms:14px}
+  .x2 main :is(p,li,dd,.box,.gist,.card,.def,summary,blockquote,.tgist){font-size:var(--ms)!important;line-height:1.6!important;text-align:start!important}
+  .x2 main :is(td,th,figcaption,h4,.lbl){font-size:calc(var(--ms) - 1px)!important}
+  .x2 main h3{font-size:calc(var(--ms) + 2px)!important}
+  .x2 main pre.code{font-size:calc(var(--ms) - 1px)!important;overflow-x:auto;max-width:100%}
+  .x2 main .ref{font-size:calc(var(--ms) - 3px)!important;vertical-align:baseline!important;opacity:.55}
+  .x2 main .ref *{font-size:inherit!important}
+}
