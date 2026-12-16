@@ -264,7 +264,7 @@ html.x2 body:has(.pane.on .part) main.wrap{margin-inline:auto!important;max-widt
   html.x2-fs-s main.wrap,html.x2-fs-s .x2-next{max-width:calc((85ch + 32px)/.9)}}
 .x2.x2-wide main.wrap,.x2.x2-wide .x2-next{max-width:none}
 /* two text sizes: the rail button "AA" */
-html.x2-fs-s main,html.x2-fs-s .x2-next{zoom:.9}
+@media (min-width:700px){html.x2-fs-s main,html.x2-fs-s .x2-next{zoom:.9}}
 .x2-fsb span{font:600 15px/1 var(--body,system-ui);letter-spacing:-.02em}.x2-fsb small{font-size:11px}
 html.x2-fs-s .x2-fsb{color:var(--x2-ac)}
 /* less air everywhere in the text */
