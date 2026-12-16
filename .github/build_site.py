@@ -1775,10 +1775,10 @@ def write_pwa(summaries, courses):
     digest = h.hexdigest()[:10]
     sw = f"""const CACHE='sum-{digest}';
 const FILES={json.dumps(files, ensure_ascii=False)};
-self.addEventListener('install',e=>{{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));}});
+self.addEventListener('install',e=>{{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(FILES.map(u=>fetch(u,{{cache:'reload'}}).then(r=>r.ok?c.put(u,r):null).catch(()=>null)))).then(()=>self.skipWaiting()));}});
 self.addEventListener('activate',e=>{{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));}});
 self.addEventListener('fetch',e=>{{if(e.request.method!=='GET')return;
-  e.respondWith(fetch(e.request).then(r=>{{const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));return r;}})
+  e.respondWith(fetch(e.request,{{cache:'no-cache'}}).then(r=>{{const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));return r;}})
     .catch(()=>caches.match(e.request,{{ignoreSearch:true}}).then(r=>r||caches.match('index.html'))));}});
 """
     (OUT / "sw.js").write_text(sw, encoding="utf-8")
