@@ -456,14 +456,13 @@ html.x2-rdp .x2-next,html.x2-rdp #totop,html.x2-rdp .x-top{display:none!importan
   .x2-pos .x2-fsb{border:1px solid var(--x2-hl);border-radius:12px;width:44px;height:44px}
   .x2-unit:not(.cur):not(.x2-op)>.x2-kid{display:none}
   .x2-unit.cur.x2-cl>.x2-kid{display:none}
-  .x2-unit>.x2-l1::after{content:"";width:7px;height:7px;border:solid var(--x2-mut);border-width:0 2px 2px 0;transform:rotate(45deg);margin-inline-start:auto;margin-top:-3px;flex:none}
-  .x2-unit:not(:has(.x2-kid))>.x2-l1::after{display:none}
-  .x2-unit.x2-op>.x2-l1::after,.x2-unit.cur:not(.x2-cl)>.x2-l1::after{transform:rotate(-135deg);margin-top:3px}
+  .x2-chev{display:grid;place-items:center;width:44px;height:44px;margin:-8px -6px -8px 0;flex:none;border-radius:10px}
+  .x2-chev::after{content:"";width:8px;height:8px;border:solid var(--x2-mut);border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-3px}
+  .x2-unit:not(:has(.x2-kid))>.x2-l1 .x2-chev{display:none}
+  .x2-unit.x2-op>.x2-l1 .x2-chev::after,.x2-unit.cur:not(.x2-cl)>.x2-l1 .x2-chev::after{transform:rotate(-135deg);margin-top:3px}
   .x2-unit.x2-op>.x2-l1{background:var(--x2-sel)}
-  .x2-go{color:var(--x2-ac);font-weight:600}
   .x2-l1{min-height:50px;font-size:15px}
 }
-@media (max-width:699.98px){.x2-go,.x2-go:hover,.x2-go:active{background:var(--x2-acs)!important;color:var(--x2-ac)!important;border-radius:10px}}
 /* phone tree text follows the chosen text size (--ms, default 12px): denser, more rows on screen */
 @media (max-width:699.98px){
   html[data-ms]{--ms:12px}html[data-ms="11"]{--ms:11px}html[data-ms="13"]{--ms:13px}html[data-ms="14"]{--ms:14px}
@@ -477,3 +476,20 @@ html.x2-rdp .x2-next,html.x2-rdp #totop,html.x2-rdp .x-top{display:none!importan
 }
 /* full screen width for reading, no 85ch cap (יועד 16.12) */
 @media (min-width:1100px){html.x2 main.wrap,html.x2 body:has(.pane.on .part) main.wrap,html.x2 .x2-next,html.x2-fs-s main.wrap,html.x2-fs-s .x2-next{max-width:none!important;padding-inline:clamp(20px,2.4vw,40px)}}
+
+@media (min-width:700px){.x2-chev{display:none}}
+@media (max-width:699.98px){.x2-chead{display:none}}
+
+/* ---------- home page in the new format: rail only (desktop), thin top bar (phone) ---------- */
+.x2-hm .x2-tc,.x2-hm .x2-foldb{display:none}
+.x2-hm .x2-home{background:var(--x2-sel);color:var(--ink)}
+@media (min-width:700px){.x2-hm .x2-pane{width:var(--x2-rail)}.x2-hm body{padding-inline-start:var(--x2-rail)}}
+@media (max-width:699.98px){
+  .x2-hm .x2-pos,.x2-hm .x2-pane{display:none}
+  .x2-hm body{padding-bottom:24px}
+  .x2-mtop #x2-hacc{display:inline-flex}.x2-mtop #x2-hacc .x-acc{width:40px;height:40px;border:0;background:none;display:grid;place-items:center}
+  .x2-hm .x2-mtop b{text-align:start}
+}
+
+/* home: full screen width */
+html.x2.x2-hm main.wrap{max-width:none!important;padding-inline:clamp(20px,3vw,48px)}

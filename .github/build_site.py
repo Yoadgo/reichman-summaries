@@ -1668,8 +1668,18 @@ def write_home(courses, summaries):
     for sem in sems[1:]:
         body.append(sec(sem, len(by_sem[sem])) + '<div class="x-courses">' + "".join(course_tile(c) for c in by_sem[sem]) + "</div>")
     concepts_href = now[0]["url"] + "#p-concepts"
-    (OUT / "index.html").write_text(page("סיכומי לימודים", "", "\n".join(body), "<b>סיכומי לימודים</b> · רייכמן",
-                                         kind="home", concepts_href=concepts_href), encoding="utf-8")
+    html_ = page("סיכומי לימודים", "", "\n".join(body), "<b>סיכומי לימודים</b> · רייכמן",
+                 kind="home", concepts_href=concepts_href)
+    on = [c for c in courses.values() if c.get("nav2")]
+    if on:  # the home page gets the same rail and buttons as the course pages
+        d = {"c": {"name": "", "s": "", "g": "book", "h": 0, "lect": "", "u": "index.html", "links": []},
+             "rail": on[0]["nav2"]["rail"], "units": [], "loose": [], "order": [], "pages": [],
+             "glyphs": on[0]["nav2"]["glyphs"]}
+        data = json.dumps(d, ensure_ascii=False).replace("</", "<\\/")
+        html_ = html_.replace("</head>", NAV2_HEAD.format(root="", crs=json.dumps("home"), course="false") + "</head>", 1)
+        html_ = html_.replace("</body>", f'<script id="x2-data" type="application/json">{data}</script>'
+                                         '<script src="nav2.js" data-root="" data-page="home" data-u="index.html"></script>\n</body>', 1)
+    (OUT / "index.html").write_text(html_, encoding="utf-8")
 
 
 def write_search(summaries):

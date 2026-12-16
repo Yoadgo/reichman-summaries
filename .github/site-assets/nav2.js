@@ -15,7 +15,7 @@ function get(k,st){try{return JSON.parse((st||localStorage).getItem(k)||'null');
 function put(k,v,st){try{(st||localStorage).setItem(k,JSON.stringify(v));}catch(e){}}
 function href(u){return ROOT+u;}
 function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
-var H=document.documentElement;H.classList.add('x2');
+var H=document.documentElement;H.classList.add('x2');if(PAGE==='home')H.classList.add('x2-hm');
 var MOB=matchMedia('(max-width:699.98px)'),TAB=matchMedia('(min-width:700px) and (max-width:1099.98px)');
 
 /* ---------- icons ---------- */
@@ -84,7 +84,7 @@ function kidRow(k){var on=k.u===CU;
   return '<a class="x2-tn x2-l2'+(on?' on':'')+'" href="'+href(k.u)+'"'+(on?' aria-current="page"':'')+'><span class="x2-k'+(k.k==='reading'?' r':'')+'">'+esc(k.tag)+'</span><span class="x2-t">'+esc(k.t)+'</span><span class="x2-e">'+mark(k)+'</span></a>'+
     (on?'<div class="x2-kid">'+partsBlock(k,true)+'</div>':'');}
 function unitHTML(u){var on=u.u===CU,isCur=u===curUnit,kids=u.kids||[];
-  var h='<div class="x2-unit'+(isCur?' cur':'')+'"><a class="x2-tn x2-l1'+(on?' on':'')+'" href="'+href(u.u)+'"'+(on?' aria-current="page"':'')+'><i>'+esc(u.n||'·')+'</i><span class="x2-t">'+esc(u.tag&&!u.n?u.tag+' · '+u.t:u.t)+'</span><span class="x2-e">'+mark(u)+'</span></a>';
+  var h='<div class="x2-unit'+(isCur?' cur':'')+'"><a class="x2-tn x2-l1'+(on?' on':'')+'" href="'+href(u.u)+'"'+(on?' aria-current="page"':'')+'><i>'+esc(u.n||'·')+'</i><span class="x2-t">'+esc(u.tag&&!u.n?u.tag+' · '+u.t:u.t)+'</span><span class="x2-e">'+mark(u)+'</span>'+((isCur||kids.length)?'<span class="x2-chev" role="button" aria-label="הצגה והסתרה של תוכן השיעור"></span>':'')+'</a>';
   if(isCur||kids.length){h+='<div class="x2-kid">'+(isCur?partsBlock(u,on):'')+kids.map(kidRow).join('')+'</div>';}
   return h+'</div>';}
 function courseProgress(){var n=0,t=0;all.forEach(function(x){t+=x.tot||0;n+=Math.min(nLearned(x.u)+(x.u===CU?0:0),x.tot||0);});return {n:n,t:t};}
@@ -144,6 +144,8 @@ var mtop=document.createElement('header');mtop.className='x2-mtop';
 mtop.innerHTML='<a class="x2-mb" href="'+(PAGE==='course'?ROOT+'index.html':href(C.u))+'" aria-label="'+(PAGE==='course'?'לדף הבית':'לעמוד הקורס')+'">'+I.back+'</a><b>'+esc(PAGE==='course'?C.name:(cur?label(cur):C.name))+'</b>'+
   '<button class="x2-mb" type="button" data-x-search data-scope="'+(PAGE==='summary'?'here':esc(C.name))+'" aria-label="חיפוש">'+I.srch+'</button>';
 mtop.addEventListener('click',function(e){if(e.target.closest('b'))scrollTo({top:0,behavior:'smooth'});});
+if(PAGE==='home'){mtop.innerHTML='<b>סיכומי לימודים</b><button class="x2-mb" type="button" data-x-search data-scope="" aria-label="חיפוש">'+I.srch+'</button>'+
+  '<button class="x2-mb x2-fsb" type="button" data-a="view" aria-label="תצוגה"><span aria-hidden="true">A<small>a</small></span></button><span id="x2-hacc"></span>';}
 var mpos=document.createElement('nav');mpos.className='x2-pos';mpos.setAttribute('aria-label','מיקום בקורס');
 mpos.innerHTML='<i class="x2-pbar"><b></b></i><button type="button" class="x2-tocb" data-a="tree" aria-label="תוכן הקורס">'+I.list+'<span>תוכן</span></button><button type="button" class="x2-where" data-a="tree" tabindex="-1" aria-hidden="true"><span class="x2-wt"><b></b><small></small></span></button><button type="button" class="x2-mb x2-fsb" data-a="view" aria-label="תצוגה"><span aria-hidden="true">A<small>a</small></span></button>';
 function paintPos(){var b=$('.x2-wt b',mpos),s=$('.x2-wt small',mpos);if(!b)return;
@@ -202,19 +204,17 @@ function act(a){
   }
 addEventListener('click',function(e){
   var t=e.target.closest&&e.target.closest('[data-a]');
-  if(t&&(aside.contains(t)||mpos.contains(t)||tools.contains(t))){e.preventDefault();e.stopPropagation();act(t.dataset.a);return;}
+  if(t&&(aside.contains(t)||mpos.contains(t)||mtop.contains(t)||tools.contains(t))){e.preventDefault();e.stopPropagation();act(t.dataset.a);return;}
   if(H.classList.contains('x2-vw')&&!(e.target.closest&&e.target.closest('.x2-tools')))H.classList.remove('x2-vw');
   if(e.target===scrim){sheet('');H.classList.remove('x2-drawer');return;}
   if(e.target.closest&&e.target.closest('.x2-tools'))return;
   var a=e.target.closest&&e.target.closest('#x2 a');if(!a)return;
-  if(MOB.matches&&a.classList.contains('x2-l1')){var un=a.parentNode;if(un&&un.querySelector('.x2-kid')){e.preventDefault();e.stopPropagation();
+  if(MOB.matches&&e.target.closest('.x2-chev')){var un=a.parentNode;e.preventDefault();e.stopPropagation();
     var isCur=un.classList.contains('cur'),was=isCur?!un.classList.contains('x2-cl'):un.classList.contains('x2-op');
     $$('.x2-unit.x2-op',aside).forEach(function(u){u.classList.remove('x2-op');});
     if(isCur){un.classList.toggle('x2-cl',was);}
-    else{var cu=$('.x2-unit.cur',aside);if(cu)cu.classList.toggle('x2-cl',!was);}
-    if(!isCur&&!was){un.classList.add('x2-op');var kd=un.querySelector('.x2-kid'),go2=un.querySelector('.x2-go');if(!go2){go2=document.createElement('a');go2.className='x2-tn x2-l2 x2-go';go2.href=a.getAttribute('href');go2.innerHTML='<span class="x2-t">פתיחת השיעור</span><span class="x2-e">←</span>';kd.insertBefore(go2,kd.firstChild);}
-      }
-      setTimeout(function(){un.scrollIntoView({block:'nearest',behavior:'smooth'});},30);return;}}
+    else{var cu=$('.x2-unit.cur',aside);if(cu)cu.classList.toggle('x2-cl',!was);if(!was)un.classList.add('x2-op');}
+    setTimeout(function(){un.scrollIntoView({block:'nearest',behavior:'smooth'});},30);return;}
   /* a part of this page: switch the pane, keep the sheet open */
   if(a.dataset.pane){e.preventDefault();selectPane(a.dataset.pane);S.id=null;history.pushState({x2:1},'','#'+a.dataset.pane);scrollTo({top:topOfContent()});render(true);saveMem();e.stopPropagation();return;}
   /* a section / concept / command of this page */
@@ -233,7 +233,7 @@ addEventListener('keydown',function(e){if(e.key!=='ArrowLeft'&&e.key!=='ArrowRig
   var u=e.key==='ArrowLeft'?nextU:prevU;e.stopImmediatePropagation();if(u){e.preventDefault();location.href=href(u);}},true);
 
 /* ---------- account button (auth.js puts it in the old top bar): moved to the rail / tools sheet ---------- */
-function moveAcc(){var b=document.querySelector('.x-acc');if(!b)return;var slot=document.getElementById(MOB.matches?'x2-macc':'x2-acc');if(slot&&b.parentNode!==slot)slot.appendChild(b);}
+function moveAcc(){var b=document.querySelector('.x-acc');if(!b)return;var slot=document.getElementById(MOB.matches?(PAGE==='home'?'x2-hacc':'x2-macc'):'x2-acc');if(slot&&b.parentNode!==slot)slot.appendChild(b);}
 new MutationObserver(moveAcc).observe(document.body,{childList:true,subtree:true});
 
 /* ---------- the brief of a reading: source, extracts and the link to the lesson move into it (יועד 16.12). Nothing is deleted, only moved. Same class names as skill 1.22 ---------- */
