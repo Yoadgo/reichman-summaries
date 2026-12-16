@@ -146,6 +146,26 @@ html.x2 body{--x2-rail:68px;--x2-w:452px;--x2-sel:color-mix(in srgb,var(--ink,#1
 .x2-none{color:var(--x2-mut);font-size:15px}
 .x2-cmdt code{font-family:ui-monospace,Menlo,monospace;direction:ltr;unicode-bidi:plaintext}
 .x2-cmdt{width:100%}
+/* course glossary + commands sheet use the whole screen */
+.x2.x2-wide main.wrap{max-width:none;padding-inline:clamp(20px,3vw,44px)}
+.x2.x2-wide .hero{display:none}
+.x2.x2-wide .x2-ph{margin-top:26px}
+.x2-gloss{display:block!important}
+.x2-gg{margin:0 0 22px}.x2-gg[hidden]{display:none}
+.x2-gg h3{display:flex;align-items:baseline;gap:10px;margin:0 0 8px;padding:6px 0;border-bottom:1px solid var(--x2-hl);font-size:13px;font-weight:600;color:var(--x2-mut);position:sticky;top:0;background:var(--x2-bg);z-index:2}
+.x2-gg h3 a,.x2-gg h3 b{color:var(--ink);font-weight:700;text-decoration:none;font-size:14px}.x2-gg h3 a:hover{color:var(--x2-ac)}
+.x2-gg h3 span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400}
+.x2-gg h3 em{font-style:normal;font-weight:400;font-size:12px}
+.x2-gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.x2-gloss .x-term{border-radius:12px;padding:10px 13px;gap:2px;box-shadow:none!important;display:grid;grid-template-columns:1fr auto;column-gap:8px}
+.x2-gloss .x-term:hover{transform:none!important;border-color:var(--x2-ac)!important}
+.x2-gloss .x-term{grid-template-columns:1fr}.x2-gloss .x-term b{font-size:14.5px;line-height:1.3}.x2-gloss .x-term i{font-size:11.5px;text-align:start;direction:ltr;unicode-bidi:plaintext;margin-top:-1px}
+.x2-gloss .x-term span{grid-column:1/-1;font-size:13px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.x2-gloss .x-term small{display:none}.x2-gloss .x2-az .x-term small{display:block;grid-column:1/-1;color:var(--x2-mut);padding-top:2px}
+.x2-sort{display:inline-flex;border:1px solid var(--x2-hl);border-radius:999px;padding:2px;background:var(--x2-sf)}
+.x2-sort button{border:0;background:none;font:inherit;font-size:13px;color:var(--x2-mut);padding:5px 13px;border-radius:999px;cursor:pointer}
+.x2-sort button[aria-pressed="true"]{background:var(--x2-sel);color:var(--ink);font-weight:600}
+.x2.x2-wide .x2-cmdt{font-size:14px}.x2.x2-wide .x2-cmdt td,.x2.x2-wide .x2-cmdt th{padding:8px 12px;vertical-align:top}
 
 /* ---------- phone pieces (hidden on bigger screens) ---------- */
 .x2-mtop,.x2-pos,.x2-tools,.x2-scrim{display:none}
@@ -215,3 +235,5 @@ html.x2 body{--x2-rail:68px;--x2-w:452px;--x2-sel:color-mix(in srgb,var(--ink,#1
 .x2-out a>span>em{display:block;margin:1px 0 0!important;font-size:11.5px;text-align:right}
 .x2-brief ol.ideas{gap:2px!important}.x2-brief ol.ideas li{padding-block:4px!important;font-size:15.5px;line-height:1.55;margin:0!important}
 .x2-brief>.gist{padding-block:14px!important}
+.x2.x2-wide .x2-cmdt td:last-child,.x2.x2-wide .x2-cmdt th:last-child{white-space:nowrap;max-width:230px;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.x2.x2-wide .x2-cmdt td:first-child,.x2.x2-wide .x2-cmdt th:first-child{width:24%;min-width:230px}

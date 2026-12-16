@@ -1968,16 +1968,28 @@ def nav2_course(c):
     panes = [("ov", "סקירת הקורס", ov)]
     concepts = [(x, k) for x in c["items"] if x["kind"] != "page" for k in x["concepts"]]
     if concepts:
+        def card(x, k):
+            return (f'<a class="x-term" href="{here(x)}#{k["id"]}" data-k="term" data-t="{esc(k["term"])}" data-en="{esc(k["en"])}" data-d="{esc(k["def"])}" data-s="{esc(k["src"] or kind_label(x))}">'
+                    f'<b>{esc(k["term"])}</b>' + (f'<i>{esc(k["en"])}</i>' if k["en"] else "") +
+                    f'<span>{esc(k["def"])}</span><small>{esc(k["src"] or kind_label(x))}</small></a>')
+        groups, seen = [], {}
+        for x, k in concepts:
+            if id(x) not in seen:
+                seen[id(x)] = len(groups)
+                groups.append((x, []))
+            groups[seen[id(x)]][1].append(k)
+        rank = {u: n for n, u in enumerate(c["nav2"]["order"])}
+        groups.sort(key=lambda g: rank.get(su(g[0]), 999))
         cards = "".join(
-            f'<a class="x-term" href="{here(x)}#{k["id"]}" data-k="term" data-t="{esc(k["term"])}" data-en="{esc(k["en"])}" data-d="{esc(k["def"])}" data-s="{esc(k["src"] or kind_label(x))}">'
-            f'<b>{esc(k["term"])}</b>' + (f'<i>{esc(k["en"])}</i>' if k["en"] else "") +
-            f'<span>{esc(k["def"])}</span><small>{esc(k["src"] or kind_label(x))}</small></a>' for x, k in concepts)
+            f'<section class="x2-gg"><h3><a href="{here(x)}">{esc(kind_label(x))}</a><span>{esc(x["title"])}</span><em>{len(ks)}</em></h3>'
+            f'<div class="x2-gr">{"".join(card(x, k) for k in sorted(ks, key=lambda k: k["term"]))}</div></section>' for x, ks in groups)
         panes.append(("p-concepts", "מילון הקורס",
                       f'<h2 class="x2-ph">מילון הקורס <span class="x-c">{len(concepts)}</span></h2>'
                       f'<div class="x-filter" data-for="x-gloss" role="toolbar" aria-label="סינון מושגים">'
                       f'<label class="x-search">{ICON_SEARCH}<input type="search" placeholder="חיפוש מושג או הגדרה" aria-label="חיפוש מושג"></label>'
+                      f'<span class="x2-sort" role="group" aria-label="מיון"><button type="button" data-x2-sort="unit" aria-pressed="true">לפי שיעור</button><button type="button" data-x2-sort="az" aria-pressed="false">א׳–ב׳</button></span>'
                       f'<button type="button" class="x-btn" data-x-cards style="border-radius:999px">{ICON_CARDS.replace("<svg ", "<svg width=16 height=16 ")} חזרה בכרטיסיות</button></div>'
-                      f'<div class="x-gloss" id="x-gloss">{cards}<div class="x-empty" hidden>לא נמצא מושג כזה</div></div>'))
+                      f'<div class="x-gloss x2-gloss" id="x-gloss">{cards}<div class="x-empty" hidden>לא נמצא מושג כזה</div></div>'))
     if c.get("cmd_table"):
         panes.append(("p-cmds", "דף הפקודות המצטבר", f'<h2 class="x2-ph">דף הפקודות המצטבר</h2><p class="x2-none">כל הפקודות לפי סדר הלימוד.</p>{c["cmd_table"]}'))
     tabs = "".join(f'<a href="#{pid}" role="tab" data-pane="{pid}">{label}</a>' for pid, label, _ in panes)
