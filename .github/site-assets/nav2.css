@@ -258,3 +258,21 @@ html.x2 body:has(.pane.on .part) main.wrap{margin-inline:auto!important;max-widt
   .x2.x2-wb .x2-brief .flash{grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:0 14px}
   .x2.x2-wb .x2-next{max-width:none;padding-inline:clamp(20px,2.4vw,40px)}
 }
+.x2 .hero>*{order:4}.x2 .hero>.title{order:1}.x2 .hero>.meta{order:2}.x2 .hero>.x-changed{order:3}
+/* reading width: up to 85% of the reading area (never narrower than the 82ch measure, never wider than 112ch) */
+@media (min-width:1100px){.x2 main.wrap{max-width:clamp(calc(82ch + 32px),85%,calc(112ch + 32px))}
+  .x2-next{max-width:clamp(calc(82ch + 32px),85%,calc(112ch + 32px))}}
+.x2.x2-wide main.wrap,.x2.x2-wide .x2-next{max-width:none}
+/* two text sizes: the rail button "AA" */
+html.x2-fs-s main,html.x2-fs-s .x2-next{zoom:.9}
+.x2-fsb span{font:600 15px/1 var(--body,system-ui);letter-spacing:-.02em}.x2-fsb small{font-size:11px}
+html.x2-fs-s .x2-fsb{color:var(--x2-ac)}
+/* less air everywhere in the text */
+.x2 main .topic{margin-bottom:8px}
+.x2 main .topic>summary{padding:12px 18px}
+.x2 main .topic>.body{padding:0 20px 14px;line-height:1.62}
+.x2 main .topic>.body p{margin-bottom:.65em}
+.x2 main .topic>.body h4{margin:14px 0 4px}
+.x2 main .topic>.body figure.fig{margin:14px 0}
+.x2 main .topic>.body figure.fig ol>li{padding-block:2px}
+.x2 main .x2-done{margin-top:8px}

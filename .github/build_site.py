@@ -305,7 +305,7 @@ def parse_summary(rel, text):
     gist = re.sub(r'<span class="(lbl|ref|rs|rf)\b[^"]*">.*?</span>', "", gist.group(1), flags=re.S) if gist else ""
     title = metas.get("lesson-title") or metas.get("title") or rel.stem
     combined = "סיכום-כולל" in rel.name or title.startswith("סיכום כולל")
-    page = len(rel.parts) >= 4 and rel.parts[-3] == "סיכומים" and rel.parts[-2] == "קורס"   # עמוד קורס: ציר זמן, מילון מושגים
+    page = len(rel.parts) >= 4 and rel.parts[-3] == "סיכומים" and rel.parts[-2] in ("קורס", "_קורס")   # עמוד קורס: ציר זמן, מילון מושגים
     practice = rel.parts[-2] == "תרגולים" or metas.get("kind") == "practice"   # תרגול: שורה מוזחת מתחת לשיעור שלו
     kind = "page" if page else "reading" if metas["type"] == "reading" else "practice" if practice else "combined" if combined else "lesson"
     return {"rel": rel, "meta": metas, "kind": kind, "title": title, "tabs": tabs, "topics": topics,
@@ -1275,7 +1275,8 @@ def build():
         practices = sorted([x for x in c["items"] if x["kind"] == "practice"], key=lambda x: x["rel"].name)
         c["lessons"], c["readings"], c["practices"] = lessons, readings, practices
         c["combined"] = [x for x in c["items"] if x["kind"] == "combined"]
-        c["pages"] = sorted([x for x in c["items"] if x["kind"] == "page"], key=lambda x: x["rel"].name)
+        c["pages"] = sorted([x for x in c["items"] if x["kind"] == "page"],
+                            key=lambda x: (int(x["meta"]["order"]) if str(x["meta"].get("order", "")).isdigit() else 99, x["rel"].name))
         for r in readings + practices:
             r["home"] = next((l for l in lessons if r["range"] and l["range"] and l["range"][0] <= r["range"][0] <= l["range"][1]), None)
         for i, l in enumerate(lessons):
@@ -1921,14 +1922,14 @@ def nav2_prepare(courses):
         short, glyph = c["mark"]
         c["nav2"] = {"c": {"name": c["name"], "s": short, "g": glyph, "h": c["hue"], "lect": c["lecturer"], "u": c["url"],
                            "links": links},
-                     "rail": rail, "units": units, "loose": loose, "order": order,
+                     "rail": rail, "units": units, "loose": loose, "order": order, "pages": [nav2_unit(x) for x in c["pages"]],
                      "glyphs": {r["g"]: GLYPHS.get(r["g"], GLYPHS["book"]) for r in rail}}
     for f in ("nav2.js", "nav2.css"):
         shutil.copy2(ASSETS / f, OUT / f)
 
 
 NAV2_HEAD = """<link rel="stylesheet" href="{root}nav2.css">
-<script>try{{var h=document.documentElement;h.classList.add('x2');if(localStorage.getItem('x2-fold')==='1')h.classList.add('x2-fold');}}catch(e){{}}</script>
+<script>try{{var h=document.documentElement;h.classList.add('x2');if(localStorage.getItem('x2-fold')==='1')h.classList.add('x2-fold');if(localStorage.getItem('x2-fs')==='s')h.classList.add('x2-fs-s');}}catch(e){{}}</script>
 """
 
 

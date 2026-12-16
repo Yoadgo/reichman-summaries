@@ -41,7 +41,7 @@ function mark(x){if(x.u===CU)return '';var n=nLearned(x.u);if(x.tot&&n>=x.tot)re
 
 /* ---------- the tree model ---------- */
 var all=[];D.units.forEach(function(u){all.push(u);(u.kids||[]).forEach(function(k){k.par=u;all.push(k);});});
-D.loose.forEach(function(k){all.push(k);});
+D.loose.forEach(function(k){all.push(k);});D.pages=D.pages||[];D.pages.forEach(function(k){all.push(k);});
 var cur=all.filter(function(x){return x.u===CU;})[0]||null;
 var curUnit=cur?(cur.par||cur):null;
 var pos=D.order.indexOf(CU),nextU=pos>=0?D.order[pos+1]:null,prevU=pos>0?D.order[pos-1]:null;
@@ -94,6 +94,8 @@ function treeHTML(){
   var h='<div class="x2-chead" style="--h:'+C.h+'"><span class="x2-tile fill">'+glyph(C.g)+'</span><div><b>'+esc(C.name)+'</b><small>'+esc([C.lect,pr.n?Math.round(100*pr.n/pr.t)+'% נלמד':''].filter(Boolean).join(' · '))+'</small></div></div>';
   h+=C.links.map(function(l){var on=PAGE==='course'&&S.pane===l.id;
     return '<a class="x2-tn x2-lk'+(on?' on':'')+'" href="'+(PAGE==='course'?'':href(C.u))+'#'+l.id+'" data-cpane="'+l.id+'">'+I[l.ic]+'<span class="x2-t">'+esc(l.t)+'</span>'+(l.n?'<span class="x2-e">'+esc(l.n)+'</span>':'')+'</a>';}).join('');
+  h+=D.pages.map(function(k){var on=k.u===CU;
+    return '<a class="x2-tn x2-lk'+(on?' on':'')+'" href="'+href(k.u)+'"'+(on?' aria-current="page"':'')+'>'+I.list+'<span class="x2-t">'+esc(k.t)+'</span></a>'+(on&&k.parts.length?'<div class="x2-unit cur"><div class="x2-kid">'+partsBlock(k,true)+'</div></div>':'');}).join('');
   if(D.units.length)h+='<div class="x2-tg">שיעורים</div>'+D.units.map(unitHTML).join('');
   if(D.loose.length)h+='<div class="x2-tg">כללי לקורס</div><div class="x2-unit'+(curUnit&&!curUnit.par&&D.loose.indexOf(curUnit)>=0?' cur':'')+'"><div class="x2-kid x2-loose">'+D.loose.map(kidRow).join('')+'</div></div>';
   return h;}
@@ -105,6 +107,7 @@ function railHTML(){
     '<div class="x2-crs">'+D.rail.map(function(r){return tile(r,r.name===C.name);}).join('')+'</div>'+
     '<span class="x2-sp"></span><span class="x2-acc" id="x2-acc"></span><hr>'+
     '<button class="x2-rb" type="button" data-a="fold" title="מצב קריאה: הסתרת העץ" aria-label="מצב קריאה">'+I.side+'</button>'+
+    '<button class="x2-rb x2-fsb" type="button" data-a="fs" title="גודל גופן: רגיל / קטן" aria-label="גודל גופן"><span aria-hidden="true">A<small>A</small></span></button>'+
     '<button class="x2-rb" type="button" data-a="theme" title="מצב לילה" aria-label="מצב לילה">'+I.moon+'</button>'+
     '<button class="x2-rb" type="button" data-a="print" title="הדפסה או PDF" aria-label="הדפסה">'+I.print+'</button></nav>';}
 function footHTML(){var b=[];
@@ -165,6 +168,7 @@ addEventListener('scroll',function(){var y=scrollY;if(MOB.matches&&!sheetState()
 
 /* ---------- actions ---------- */
 function act(a){
+  if(a==='fs'){var sm=!H.classList.contains('x2-fs-s');H.classList.toggle('x2-fs-s',sm);try{localStorage.setItem('x2-fs',sm?'s':'m');}catch(e){}return;}
   if(a==='fold'){if(TAB.matches){H.classList.toggle('x2-drawer');return;}var on=!H.classList.contains('x2-fold');H.classList.toggle('x2-fold',on);try{localStorage.setItem('x2-fold',on?'1':'0');}catch(e){}return;}
   if(a==='theme'){var t=document.getElementById('themeBtn');if(t)t.click();else if(window.toggleTheme)window.toggleTheme();return;}
   if(a==='print'){sheet('');setTimeout(function(){window.print();},50);return;}
@@ -199,6 +203,8 @@ new MutationObserver(moveAcc).observe(document.body,{childList:true,subtree:true
 
 /* ---------- the brief ("עיקרי השיעור"): one line, main ideas, compact concepts; the guide and the note on sources fold away ---------- */
 (function(){var ov=document.getElementById('p-overview');if(!ov||PAGE!=='summary')return;
+  if(ov.hasAttribute('data-brief')){var bc=ov.querySelector('.brief-cols');if(bc)bc.classList.add('x2-duo');
+    var bg=ov.querySelector('.brief-main > .gist');if(bg)bg.classList.add('x2-lead');ov.classList.add('x2-brief');return;}
   var h2=ov.querySelector(':scope > h2');if(h2)h2.textContent='עיקרי השיעור';
   var kids=[].slice.call(ov.children),gist=ov.querySelector(':scope > .gist'),flag=ov.querySelector(':scope > .box.flag'),guide=ov.querySelector(':scope > .guide');
   var ideas=kids.filter(function(k){return k.classList.contains('card')&&k.querySelector('ol.ideas');})[0];
