@@ -474,8 +474,14 @@ html.x2-rdp .x2-next,html.x2-rdp #totop,html.x2-rdp .x-top{display:none!importan
   .x2-mn b{font-size:calc(var(--ms) + 3px)}.x2-mn small{font-size:calc(var(--ms) + 0px)}
   .x2-l1 i{min-width:22px;height:22px;font-size:11px}
 }
-/* full screen width for reading, no 85ch cap (יועד 16.12) */
-@media (min-width:1100px){html.x2 main.wrap,html.x2 body:has(.pane.on .part) main.wrap,html.x2 .x2-next,html.x2-fs-s main.wrap,html.x2-fs-s .x2-next{max-width:none!important;padding-inline:clamp(20px,2.4vw,40px)}}
+/* reading width back to 85 characters (יועד 18.12: full width was too wide). Same width on screen in both text sizes.
+   Exceptions stay wide: course pages (x2-wide), home (x2-hm). The two-column brief (x2-wb) gets two such columns. */
+@media (min-width:1100px){
+  html.x2:not(.x2-wide,.x2-hm) main.wrap,html.x2:not(.x2-wide,.x2-hm) body:has(.pane.on .part) main.wrap,html.x2:not(.x2-wide,.x2-hm) .x2-next{max-width:calc(85ch + 32px)!important;padding-inline:16px}
+  html.x2-fs-s:not(.x2-wide,.x2-hm) main.wrap,html.x2-fs-s:not(.x2-wide,.x2-hm) body:has(.pane.on .part) main.wrap,html.x2-fs-s:not(.x2-wide,.x2-hm) .x2-next{max-width:calc((85ch + 32px)/.9)!important}
+  html.x2.x2-wb:not(.x2-wide,.x2-hm) main.wrap,html.x2.x2-wb:not(.x2-wide,.x2-hm) .x2-next{max-width:calc(170ch + 64px)!important}
+  html.x2.x2-fs-s.x2-wb:not(.x2-wide,.x2-hm) main.wrap,html.x2.x2-fs-s.x2-wb:not(.x2-wide,.x2-hm) .x2-next{max-width:calc((170ch + 64px)/.9)!important}
+}
 
 @media (min-width:700px){.x2-chev{display:none}}
 @media (max-width:699.98px){.x2-chead{display:none}}
@@ -493,3 +499,10 @@ html.x2-rdp .x2-next,html.x2-rdp #totop,html.x2-rdp .x-top{display:none!importan
 
 /* home: full screen width */
 html.x2.x2-hm main.wrap{max-width:none!important;padding-inline:clamp(20px,3vw,48px)}
+
+/* text aligned to both sides everywhere in the reading text, also on desktop (יועד 18.12).
+   Not in tables, code, headings, captions or the bibliographic line. Last line stays at the start. */
+.x2 main :is(p,li,dd,blockquote,.box,.gist,.card,.def,.tgist):not(.cite){text-align:justify;text-align-last:start;text-justify:inter-word}
+.x2 main :is(table,pre,svg,nav,.hero) :is(p,li,dd,blockquote,.box,.gist,.card,.def,.tgist){text-align:start}
+/* the narrow concepts column of the brief: justify only when it is wide enough, otherwise the gaps between words grow */
+@media (max-width:1699.98px) and (min-width:700px){.x2 main .brief-concepts :is(p,li,dd,.def){text-align:start}}
