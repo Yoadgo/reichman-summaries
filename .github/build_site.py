@@ -1906,7 +1906,7 @@ def md_html(body):
 
 
 def nav2_task(t):
-    kids = ([{"u": url(*t["pdf"].parts), "k": "file", "tag": "PDF", "t": "הנחיות המטלה", "pg": t["pages"], "parts": [], "tot": 0, "upd": ""}]
+    kids = ([{"u": url(*guide_rel(t).parts), "k": "guide", "tag": "PDF", "t": "הנחיות המטלה", "parts": [], "tot": 0, "upd": ""}]
             if t["pdf"] else [])
     kids += [nav2_unit(r) for r in t["reads"]]
     return {"u": url(*t["rel"].parts), "k": "task", "n": "", "tag": "מטלה", "t": t["fm"].get("short") or t["title"].split(":")[0],
@@ -1929,8 +1929,7 @@ def write_task(c, t):
             f'<h1 class="title">{esc(t["title"])}</h1><div class="meta x2-tfacts">{"".join(facts)}</div></section>')
     links = []
     if t["pdf"]:
-        pg = json.dumps([root + u for u in t["pages"]], ensure_ascii=False)
-        links.append(f'<a class="x-row" href="{from_here(t["pdf"])}" target="_blank" rel="noopener" data-x2-pdf data-pg="{esc(pg)}" data-t="הנחיות המטלה"><span class="x-pill">PDF</span>'
+        links.append(f'<a class="x-row" href="{from_here(guide_rel(t))}"><span class="x-pill">PDF</span>'
                      f'<span class="x-head"><b>הנחיות המטלה</b><small>{esc(fm.get("guidelines-note", "הקובץ מאתר הקורס"))}</small></span></a>')
     if fm.get("moodle"):
         links.append(f'<a class="x-row" href="{esc(fm["moodle"])}" target="_blank" rel="noopener"><span class="x-pill">Moodle</span>'
@@ -1955,6 +1954,40 @@ def write_task(c, t):
     dst.write_text(html_, encoding="utf-8")
     if t["pdf"]:
         shutil.copy2(SRC / t["pdf"], OUT / t["pdf"])
+        write_guide(c, t)
+
+
+def guide_rel(t):
+    return t["rel"].with_name(t["rel"].stem + "_הנחיות.html")
+
+
+def write_guide(c, t):
+    """The guidelines as a page of the site: the PDF pages as content cards, the tree beside them (יועד 18.12)."""
+    rel = guide_rel(t)
+    root = rel_root(rel)
+    pdf = root + url(*t["pdf"].parts)
+    n = len(t["pages"])
+    hero = (f'<section class="hero x2-hero"><p class="course">{esc(c["name"])} · מטלה</p>'
+            f'<h1 class="title">הנחיות המטלה</h1><div class="meta x2-tfacts"><span>{esc(t["title"])}</span>'
+            + (f'<span>{n} עמודים</span>' if n else "")
+            + f'<a class="x2-gdl" href="{pdf}" download>הורדת PDF</a></div></section>')
+    if n:
+        cards = "".join(f'<figure class="x2-gpage" id="pg-{i}"><img src="{root + u}" alt="עמוד {i} מתוך {n}" loading="{"eager" if i < 3 else "lazy"}">'
+                        f'<figcaption>עמוד {i}</figcaption></figure>' for i, u in enumerate(t["pages"], 1))
+    else:
+        cards = f'<div class="x2-gpage x2-gframe"><iframe src="{pdf}#view=FitH" title="הנחיות המטלה"></iframe></div>'
+    note = f'<p class="x2-gnote">{esc(t["fm"]["guidelines-note"])}</p>' if t["fm"].get("guidelines-note") else ""
+    body = hero + f'<section class="pane on" id="p-guide">{note}<div class="x2-gpages">{cards}</div></section>'
+    tail = ""
+    if c.get("nav2"):
+        tail = (f'<script id="x2-data" type="application/json">{nav2_data(c)}</script>'
+                f'<script src="{root}nav2.js" data-root="{root}" data-page="task" data-u="{url(*rel.parts)}"></script>')
+    html_ = page(f'הנחיות · {t["title"]} · {c["name"]}', root, body,
+                 crumbs(root, (c["name"], root + c["url"]), (t["title"], root + url(*t["rel"].parts)), ("הנחיות", None)),
+                 kind="course", hue=c["hue"], course=c["name"], tail=tail)
+    if c.get("nav2"):
+        html_ = html_.replace("</head>", NAV2_HEAD.format(root=root, crs=json.dumps(c["url"]), course="false") + "</head>", 1)
+    (OUT / rel).write_text(html_, encoding="utf-8")
 
 
 def nav2_on(c):

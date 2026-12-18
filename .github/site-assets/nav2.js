@@ -81,7 +81,7 @@ function partsBlock(x,live){
     var h=live?'#'+p.p:href(x.u)+'#'+p.p,act=live&&openP===p.p;
     return '<a class="x2-tn x2-l2 x2-pt'+(act?' act':'')+'" href="'+h+'" data-pane="'+(live?p.p:'')+'">'+I[p.ic]+'<span class="x2-t">'+esc(p.t)+'</span><span class="x2-e">'+esc(p.n)+'</span></a>'+(act&&p.it.length?outRows(p,true):'');}).join('');}
 function kidRow(k){var on=k.u===CU;
-  return '<a class="x2-tn x2-l2'+(on?' on':'')+'" href="'+href(k.u)+'"'+(on?' aria-current="page"':'')+(k.k==='file'?' target="_blank" rel="noopener" data-x2-pdf data-t="'+esc(k.t)+'" data-pg="'+esc(JSON.stringify((k.pg||[]).map(href)))+'"':'')+'><span class="x2-k'+(k.k==='reading'?' r':k.k==='file'?' f':'')+'">'+esc(k.tag)+'</span><span class="x2-t">'+esc(k.t)+'</span><span class="x2-e">'+mark(k)+'</span></a>'+
+  return '<a class="x2-tn x2-l2'+(on?' on':'')+'" href="'+href(k.u)+'"'+(on?' aria-current="page"':'')+'><span class="x2-k'+(k.k==='reading'?' r':k.k==='guide'?' f':'')+'">'+esc(k.tag)+'</span><span class="x2-t">'+esc(k.t)+'</span><span class="x2-e">'+mark(k)+'</span></a>'+
     (on?'<div class="x2-kid">'+partsBlock(k,true)+'</div>':'');}
 function unitHTML(u){var on=u.u===CU,isCur=u===curUnit,kids=u.kids||[];
   var h='<div class="x2-unit'+(isCur?' cur':'')+'"><a class="x2-tn x2-l1'+(on?' on':'')+'" href="'+href(u.u)+'"'+(on?' aria-current="page"':'')+'><i>'+esc(u.n||'·')+'</i><span class="x2-t">'+esc(u.tag&&!u.n?u.tag+' · '+u.t:u.t)+'</span><span class="x2-e">'+mark(u)+'</span>'+((isCur||kids.length)?'<span class="x2-chev" role="button" aria-label="הצגה והסתרה של תוכן השיעור"></span>':'')+'</a>';
@@ -404,23 +404,4 @@ if(restored)requestAnimationFrame(function(){scrollTo({top:mem.y||0});var r=docu
 else if(PAGE==='summary'&&!hid)scrollTo({top:0});
 setTimeout(spy,120);
 
-/* ---------- a PDF (guidelines of an assignment) in an in-site window, like the search window (יועד 18.12) ---------- */
-(function(){
-  var ov=null,last=null;
-  function close(){if(!ov)return;ov.remove();ov=null;H.classList.remove('x2-pdfon');if(last)try{last.focus();}catch(e){}}
-  function open(a){
-    last=a;var pg=[];try{pg=JSON.parse(a.dataset.pg||'[]');}catch(e){}
-    var u=a.getAttribute('href'),t=a.dataset.t||'PDF';
-    ov=document.createElement('div');ov.className='x2-pdf';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label',t);
-    ov.innerHTML='<div class="x2-pdf-box"><div class="x2-pdf-hd"><b>'+esc(t)+'</b><span class="x2-pdf-n">'+(pg.length?pg.length+' עמודים':'')+'</span>'+
-      '<a class="x2-pdf-dl" href="'+esc(u)+'" download>הורדה</a><button type="button" class="x2-pdf-x" aria-label="סגירה">'+I.x+'</button></div>'+
-      '<div class="x2-pdf-pg">'+(pg.length?pg.map(function(s,i){return '<img src="'+esc(s)+'" alt="עמוד '+(i+1)+'" loading="'+(i<2?'eager':'lazy')+'">';}).join(''):
-      '<iframe src="'+esc(u)+'#view=FitH" title="'+esc(t)+'"></iframe>')+'</div></div>';
-    document.body.appendChild(ov);H.classList.add('x2-pdfon');
-    ov.addEventListener('click',function(e){if(e.target===ov||e.target.closest('.x2-pdf-x'))close();});
-    var b=ov.querySelector('.x2-pdf-x');if(b)b.focus();}
-  document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-x2-pdf]');
-    if(!a||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();e.stopPropagation();H.classList.remove('x2-sheet','x2-drawer');open(a);},true);
-  addEventListener('keydown',function(e){if(e.key==='Escape'&&ov){e.stopPropagation();close();}},true);
-})();
 })();
