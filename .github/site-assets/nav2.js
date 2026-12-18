@@ -27,7 +27,7 @@ var I={home:sv('<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>'),srch:sv('<circle cx=
   src:sv('<path d="M4 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H4zM20 5h-4"/>'),chk:sv('<path d="m5 12 5 5 9-10"/>'),
   moon:sv('<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>'),side:sv('<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M14.5 5v14"/>'),
   print:sv('<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/>'),more:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>',
-  back:sv('<path d="m9 6 6 6-6 6"/>',2),next:sv('<path d="m15 6-6 6 6 6"/>',2),x:sv('<path d="M6 6l12 12M18 6 6 18"/>',2)};
+  back:sv('<path d="m9 6 6 6-6 6"/>',2),task:sv('<path d="M8 4h8M9 4a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1M6 6h12v14H6zM9 12l2 2 4-4"/>'),next:sv('<path d="m15 6-6 6 6 6"/>',2),x:sv('<path d="M6 6l12 12M18 6 6 18"/>',2)};
 function glyph(g){return sv(D.glyphs[g]||'',1.7);}
 
 /* ---------- what this browser saved (same keys as the summaries and site.js) ---------- */
@@ -41,7 +41,7 @@ function mark(x){if(x.u===CU)return '';var n=nLearned(x.u);if(x.tot&&n>=x.tot)re
 
 /* ---------- the tree model ---------- */
 var all=[];D.units.forEach(function(u){all.push(u);(u.kids||[]).forEach(function(k){k.par=u;all.push(k);});});
-D.loose.forEach(function(k){all.push(k);});D.pages=D.pages||[];D.pages.forEach(function(k){all.push(k);});
+D.loose.forEach(function(k){all.push(k);});D.tasks=D.tasks||[];D.tasks.forEach(function(u){all.push(u);(u.kids||[]).forEach(function(k){k.par=u;all.push(k);});});D.pages=D.pages||[];D.pages.forEach(function(k){all.push(k);});
 var cur=all.filter(function(x){return x.u===CU;})[0]||null;
 var curUnit=cur?(cur.par||cur):null;
 var pos=D.order.indexOf(CU),nextU=pos>=0?D.order[pos+1]:null,prevU=pos>0?D.order[pos-1]:null;
@@ -81,12 +81,18 @@ function partsBlock(x,live){
     var h=live?'#'+p.p:href(x.u)+'#'+p.p,act=live&&openP===p.p;
     return '<a class="x2-tn x2-l2 x2-pt'+(act?' act':'')+'" href="'+h+'" data-pane="'+(live?p.p:'')+'">'+I[p.ic]+'<span class="x2-t">'+esc(p.t)+'</span><span class="x2-e">'+esc(p.n)+'</span></a>'+(act&&p.it.length?outRows(p,true):'');}).join('');}
 function kidRow(k){var on=k.u===CU;
-  return '<a class="x2-tn x2-l2'+(on?' on':'')+'" href="'+href(k.u)+'"'+(on?' aria-current="page"':'')+'><span class="x2-k'+(k.k==='reading'?' r':'')+'">'+esc(k.tag)+'</span><span class="x2-t">'+esc(k.t)+'</span><span class="x2-e">'+mark(k)+'</span></a>'+
+  return '<a class="x2-tn x2-l2'+(on?' on':'')+'" href="'+href(k.u)+'"'+(on?' aria-current="page"':'')+(k.k==='file'?' target="_blank" rel="noopener"':'')+'><span class="x2-k'+(k.k==='reading'?' r':k.k==='file'?' f':'')+'">'+esc(k.tag)+'</span><span class="x2-t">'+esc(k.t)+'</span><span class="x2-e">'+mark(k)+'</span></a>'+
     (on?'<div class="x2-kid">'+partsBlock(k,true)+'</div>':'');}
 function unitHTML(u){var on=u.u===CU,isCur=u===curUnit,kids=u.kids||[];
   var h='<div class="x2-unit'+(isCur?' cur':'')+'"><a class="x2-tn x2-l1'+(on?' on':'')+'" href="'+href(u.u)+'"'+(on?' aria-current="page"':'')+'><i>'+esc(u.n||'·')+'</i><span class="x2-t">'+esc(u.tag&&!u.n?u.tag+' · '+u.t:u.t)+'</span><span class="x2-e">'+mark(u)+'</span>'+((isCur||kids.length)?'<span class="x2-chev" role="button" aria-label="הצגה והסתרה של תוכן השיעור"></span>':'')+'</a>';
   if(isCur||kids.length){h+='<div class="x2-kid">'+(isCur?partsBlock(u,on):'')+kids.map(kidRow).join('')+'</div>';}
   return h+'</div>';}
+/* an assignment (מטלה): its row shows the due date and the days left; its kids are the guidelines PDF and its readings */
+function dueLbl(iso){if(!iso)return '';var d=new Date(iso+'T23:59:00'),n=Math.ceil((d-new Date())/864e5),p=iso.split('-');
+  var w=n<0?'עבר':n===0?'היום':n===1?'מחר':'עוד '+n+' ימים';return '<span class="x2-due'+(n>=0&&n<=3?' soon':n<0?' past':'')+'" title="'+esc(+p[2]+'.'+(+p[1])+'.'+p[0])+'">'+esc(+p[2]+'.'+(+p[1]))+' · '+w+'</span>';}
+function taskHTML(u){var on=u.u===CU,isCur=u===curUnit,kids=u.kids||[];
+  return '<div class="x2-unit x2-task'+(isCur?' cur':'')+'"><a class="x2-tn x2-l1'+(on?' on':'')+'" href="'+href(u.u)+'"'+(on?' aria-current="page"':'')+'><i>'+I.task+'</i><span class="x2-t">'+esc(u.t)+'</span><span class="x2-e">'+dueLbl(u.due)+'</span></a>'+
+    (kids.length?'<div class="x2-kid">'+kids.map(kidRow).join('')+'</div>':'')+'</div>';}
 function courseProgress(){var n=0,t=0;all.forEach(function(x){t+=x.tot||0;n+=Math.min(nLearned(x.u)+(x.u===CU?0:0),x.tot||0);});return {n:n,t:t};}
 function tile(r,on){return '<a class="x2-cr'+(on?' on':'')+'" href="'+href(r.u)+'" title="'+esc(r.name)+'" style="--h:'+r.h+'"'+(on?' aria-current="true"':'')+'><span class="x2-tile">'+glyph(r.g)+'</span><small>'+esc(r.s)+'</small></a>';}
 function treeHTML(){
@@ -96,6 +102,7 @@ function treeHTML(){
     return '<a class="x2-tn x2-lk'+(on?' on':'')+'" href="'+(PAGE==='course'?'':href(C.u))+'#'+l.id+'" data-cpane="'+l.id+'">'+I[l.ic]+'<span class="x2-t">'+esc(l.t)+'</span>'+(l.n?'<span class="x2-e">'+esc(l.n)+'</span>':'')+'</a>';}).join('');
   h+=D.pages.map(function(k){var on=k.u===CU;
     return '<a class="x2-tn x2-lk'+(on?' on':'')+'" href="'+href(k.u)+'"'+(on?' aria-current="page"':'')+'>'+I.list+'<span class="x2-t">'+esc(k.t)+'</span></a>'+(on&&k.parts.length?'<div class="x2-unit cur"><div class="x2-kid">'+partsBlock(k,true)+'</div></div>':'');}).join('');
+  if(D.tasks.length)h+='<div class="x2-tg">מטלות ועבודות</div>'+D.tasks.map(taskHTML).join('');
   if(D.units.length)h+='<div class="x2-tg">שיעורים</div>'+D.units.map(unitHTML).join('');
   if(D.loose.length)h+='<div class="x2-tg">כללי לקורס</div><div class="x2-unit'+(curUnit&&!curUnit.par&&D.loose.indexOf(curUnit)>=0?' cur':'')+'"><div class="x2-kid x2-loose">'+D.loose.map(kidRow).join('')+'</div></div>';
   return h;}

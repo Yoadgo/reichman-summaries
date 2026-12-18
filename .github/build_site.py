@@ -1279,6 +1279,13 @@ def build():
         c["combined"] = [x for x in c["items"] if x["kind"] == "combined"]
         c["pages"] = sorted([x for x in c["items"] if x["kind"] == "page"],
                             key=lambda x: (int(x["meta"]["order"]) if str(x["meta"].get("order", "")).isdigit() else 99, x["rel"].name))
+        c["tasks"] = parse_tasks(key)
+        for t_ in c["tasks"]:
+            t_["reads"] = [r for r in readings if r["meta"].get("assignment") == t_["id"]]
+            for r in t_["reads"]:
+                r["task"] = t_
+            if re.fullmatch(r"\d{4}-\d{2}-\d{2}", t_["due"]) and not any(d == t_["due"] for d, _ in c["dates"]):
+                c["dates"].append((t_["due"], t_["fm"].get("short") or t_["title"].split(":")[0]))
         for r in readings + practices:
             r["home"] = next((l for l in lessons if r["range"] and l["range"] and l["range"][0] <= r["range"][0] <= l["range"][1]), None)
         for i, l in enumerate(lessons):
@@ -1301,6 +1308,8 @@ def build():
         write_summary(s)
     for c in courses.values():
         write_course(c)
+        for t_ in c["tasks"]:
+            write_task(c, t_)
     write_home(courses, summaries)
     write_search(summaries)
     write_account_pages(summaries)
@@ -1820,6 +1829,108 @@ GLYPH_DEFAULTS = [("SQL", "SQL", "db"), ("משחקים", "משחקים", "grid")
                   ("בינה מלאכותית", "AI", "spark"), ("מחקר", "מחקר", "gov"), ("נתונים", "נתונים", "chart")]
 
 
+# ---------------------------------------------------------------- assignments (מטלות ועבודות)
+# One file per assignment: <course>/סיכומים/מטלות/<id>.md, front matter (title, id, due YYYY-MM-DD, weight,
+# group, guidelines = a PDF beside it, moodle, fetched) and a short markdown body. A reading joins an
+# assignment with meta "assignment": "<id>". The tree shows a group "מטלות ועבודות" (יועד 18.12).
+def parse_tasks(key):
+    d = SRC / key[0] / key[1] / "סיכומים" / "מטלות"
+    out = []
+    if not d.is_dir():
+        return out
+    for f in sorted(d.glob("*.md")):
+        m = re.match(r"---\s*\n(.*?)\n---\s*\n?(.*)", f.read_text(encoding="utf-8"), re.S)
+        if not m:
+            print(f"::warning::{f.relative_to(SRC)}: no front matter, skipped")
+            continue
+        fm = {}
+        for line in m.group(1).splitlines():
+            if ":" in line:
+                k, v = line.split(":", 1)
+                fm[k.strip()] = v.strip()
+        g = fm.get("guidelines", "")
+        out.append({"id": fm.get("id") or f.stem, "fm": fm, "body": m.group(2), "title": fm.get("title") or f.stem,
+                    "due": fm.get("due", ""), "rel": f.relative_to(SRC).with_suffix(".html"),
+                    "pdf": (d / g).relative_to(SRC) if g and (d / g).is_file() else None, "reads": []})
+    return out
+
+
+def md_inline(s):
+    return re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", esc(s))
+
+
+def md_html(body):
+    """The small markdown of an assignment file: ## headings, - lists, paragraphs."""
+    out, items = [], []
+    def flush():
+        if items:
+            out.append("<ul>" + "".join(f"<li>{md_inline(i)}</li>" for i in items) + "</ul>")
+            items.clear()
+    for line in body.splitlines():
+        s = line.strip()
+        if s.startswith("- "):
+            items.append(s[2:])
+            continue
+        flush()
+        if s.startswith("## "):
+            out.append(f'<h2 class="x2-gl">{md_inline(s[3:])}</h2>')
+        elif s:
+            out.append(f"<p>{md_inline(s)}</p>")
+    flush()
+    return "\n".join(out)
+
+
+def nav2_task(t):
+    kids = ([{"u": url(*t["pdf"].parts), "k": "file", "tag": "PDF", "t": "הנחיות המטלה", "parts": [], "tot": 0, "upd": ""}]
+            if t["pdf"] else [])
+    kids += [nav2_unit(r) for r in t["reads"]]
+    return {"u": url(*t["rel"].parts), "k": "task", "n": "", "tag": "מטלה", "t": t["fm"].get("short") or t["title"].split(":")[0],
+            "due": t["due"], "w": t["fm"].get("weight", ""), "tot": 0, "upd": t["fm"].get("fetched", ""), "parts": [], "kids": kids}
+
+
+def write_task(c, t):
+    root = rel_root(t["rel"])
+    from_here = lambda target: root + url(*target.parts)
+    fm = t["fm"]
+    facts = []
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", t["due"]):
+        d = datetime.date.fromisoformat(t["due"])
+        facts.append(f'<span class="x-days" data-x-date="{t["due"]}"><b>·</b><small></small></span>'
+                     f'<span><b>{d.day}.{d.month}.{d.year}</b>{" · " + esc(fm["due-note"]) if fm.get("due-note") else ""}</span>')
+    for k, lab in (("weight", "משקל"), ("kind", "מה"), ("group", "הקבוצה שלי")):
+        if fm.get(k):
+            facts.append(f'<span>{lab}: <b>{esc(fm[k])}</b></span>')
+    hero = (f'<section class="hero x2-hero"><p class="course">{esc(c["name"])} · מטלה</p>'
+            f'<h1 class="title">{esc(t["title"])}</h1><div class="meta x2-tfacts">{"".join(facts)}</div></section>')
+    links = []
+    if t["pdf"]:
+        links.append(f'<a class="x-row" href="{from_here(t["pdf"])}" target="_blank" rel="noopener"><span class="x-pill">PDF</span>'
+                     f'<span class="x-head"><b>הנחיות המטלה</b><small>{esc(fm.get("guidelines-note", "הקובץ מאתר הקורס"))}</small></span></a>')
+    if fm.get("moodle"):
+        links.append(f'<a class="x-row" href="{esc(fm["moodle"])}" target="_blank" rel="noopener"><span class="x-pill">Moodle</span>'
+                     f'<span class="x-head"><b>המטלה באתר הקורס</b><small>{"נשלף ב-" + esc(fm["fetched"]) if fm.get("fetched") else ""}</small></span></a>')
+    reads = "".join(f'<a class="x-row" href="{link_from({"rel": t["rel"]}, r)}" {track(r)}><span class="x-pill rd">קריאה</span>'
+                    f'<span class="x-head"><b>{esc(lesson_label(r))}</b><small>{esc(r["meta"].get("title", ""))}</small></span></a>'
+                    for r in t["reads"])
+    body = (hero + '<section class="pane on" id="p-task">'
+            + (f'<div class="x-rows">{"".join(links)}</div>' if links else "")
+            + (f'<h2 class="x2-gl">המקורות של המטלה <span class="x-c">{len(t["reads"])}</span></h2><div class="x-rows">{reads}</div>' if reads else "")
+            + f'<div class="x2-tbody">{md_html(t["body"])}</div></section>')
+    tail = ""
+    if c.get("nav2"):
+        tail = (f'<script id="x2-data" type="application/json">{nav2_data(c)}</script>'
+                f'<script src="{root}nav2.js" data-root="{root}" data-page="task" data-u="{url(*t["rel"].parts)}"></script>')
+    html_ = page(f'{t["title"]} · {c["name"]}', root, body, crumbs(root, (c["name"], root + c["url"]), (t["title"], None)), kind="course",
+                 hue=c["hue"], course=c["name"], tail=tail, og_desc=strip_tags(t["body"])[:160])
+    if c.get("nav2"):
+        html_ = html_.replace("</head>", NAV2_HEAD.format(root=root, crs=json.dumps(c["url"]), course="false") + "</head>", 1)
+    dst = OUT / t["rel"]
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    dst.write_text(html_, encoding="utf-8")
+    if t["pdf"]:
+        shutil.copy2(SRC / t["pdf"], OUT / t["pdf"])
+
+
 def nav2_on(c):
     return bool(NAV2) and ("all" in NAV2 or any(k in c["name"] or k in c["dir"][1] for k in NAV2))
 
@@ -1924,7 +2035,10 @@ def nav2_prepare(courses):
             kids = [nav2_unit(r) for r in l["practs"] + l["reads"]]
             units.append(dict(nav2_unit(l), kids=kids))
             order += [su(l)] + [k["u"] for k in kids]
-        loose = [nav2_unit(r) for r in c["practices"] + c["readings"] if not r.get("home")]
+        loose = [nav2_unit(r) for r in c["practices"] + c["readings"] if not r.get("home") and not r.get("task")]
+        tasks = [nav2_task(t_) for t_ in c["tasks"]]
+        for t_ in tasks:
+            order += [t_["u"]] + [k["u"] for k in t_["kids"] if k["k"] != "file" and k["u"] not in order]
         order += [k["u"] for k in loose]
         n_concepts = sum(len(x["concepts"]) for x in c["items"] if x["kind"] != "page")
         c["cmd_table"] = nav2_course_commands(c)
@@ -1936,7 +2050,7 @@ def nav2_prepare(courses):
         short, glyph = c["mark"]
         c["nav2"] = {"c": {"name": c["name"], "s": short, "g": glyph, "h": c["hue"], "lect": c["lecturer"], "u": c["url"],
                            "links": links},
-                     "rail": rail, "units": units, "loose": loose, "order": order, "pages": [nav2_unit(x) for x in c["pages"]],
+                     "rail": rail, "units": units, "loose": loose, "order": order, "pages": [nav2_unit(x) for x in c["pages"]], "tasks": tasks,
                      "glyphs": {r["g"]: GLYPHS.get(r["g"], GLYPHS["book"]) for r in rail}}
     for f in ("nav2.js", "nav2.css"):
         shutil.copy2(ASSETS / f, OUT / f)
