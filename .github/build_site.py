@@ -1281,6 +1281,8 @@ def build():
                             key=lambda x: (int(x["meta"]["order"]) if str(x["meta"].get("order", "")).isdigit() else 99, x["rel"].name))
         c["tasks"] = parse_tasks(key)
         for t_ in c["tasks"]:
+            t_["pages"] = pdf_page_images(t_["pdf"]) if t_["pdf"] else []
+        for t_ in c["tasks"]:
             t_["reads"] = [r for r in readings if r["meta"].get("assignment") == t_["id"]]
             for r in t_["reads"]:
                 r["task"] = t_
@@ -1855,6 +1857,29 @@ def parse_tasks(key):
     return out
 
 
+def pdf_page_images(rel):
+    """The guidelines PDF as page images beside it in the site (shown in an in-site window, also on iPhone).
+    Needs pypdfium2 + Pillow (installed in pages.yml); without them the window falls back to the PDF itself."""
+    try:
+        import pypdfium2
+    except ImportError:
+        print(f"::warning::pypdfium2 missing: {rel} will be shown as a PDF, not as page images")
+        return []
+    dst = OUT / rel
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    out = []
+    try:
+        doc = pypdfium2.PdfDocument(str(SRC / rel))
+        for i in range(len(doc)):
+            name = f"{rel.stem}.p{i + 1}.png"
+            doc[i].render(scale=2).to_pil().convert("L").save(dst.parent / name, optimize=False)
+            out.append(url(*rel.parent.parts, name))
+    except Exception as e:
+        print(f"::warning::{rel}: page images failed ({e})")
+        return []
+    return out
+
+
 def md_inline(s):
     return re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", esc(s))
 
@@ -1881,7 +1906,7 @@ def md_html(body):
 
 
 def nav2_task(t):
-    kids = ([{"u": url(*t["pdf"].parts), "k": "file", "tag": "PDF", "t": "הנחיות המטלה", "parts": [], "tot": 0, "upd": ""}]
+    kids = ([{"u": url(*t["pdf"].parts), "k": "file", "tag": "PDF", "t": "הנחיות המטלה", "pg": t["pages"], "parts": [], "tot": 0, "upd": ""}]
             if t["pdf"] else [])
     kids += [nav2_unit(r) for r in t["reads"]]
     return {"u": url(*t["rel"].parts), "k": "task", "n": "", "tag": "מטלה", "t": t["fm"].get("short") or t["title"].split(":")[0],
@@ -1904,7 +1929,8 @@ def write_task(c, t):
             f'<h1 class="title">{esc(t["title"])}</h1><div class="meta x2-tfacts">{"".join(facts)}</div></section>')
     links = []
     if t["pdf"]:
-        links.append(f'<a class="x-row" href="{from_here(t["pdf"])}" target="_blank" rel="noopener"><span class="x-pill">PDF</span>'
+        pg = json.dumps([root + u for u in t["pages"]], ensure_ascii=False)
+        links.append(f'<a class="x-row" href="{from_here(t["pdf"])}" target="_blank" rel="noopener" data-x2-pdf data-pg="{esc(pg)}" data-t="הנחיות המטלה"><span class="x-pill">PDF</span>'
                      f'<span class="x-head"><b>הנחיות המטלה</b><small>{esc(fm.get("guidelines-note", "הקובץ מאתר הקורס"))}</small></span></a>')
     if fm.get("moodle"):
         links.append(f'<a class="x-row" href="{esc(fm["moodle"])}" target="_blank" rel="noopener"><span class="x-pill">Moodle</span>'

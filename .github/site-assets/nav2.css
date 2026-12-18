@@ -516,3 +516,20 @@ html.x2.x2-hm main.wrap{max-width:none!important;padding-inline:clamp(20px,3vw,4
 .x2-tfacts{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
 .x2-tfacts .x-days{min-width:46px}
 .x2-tbody{margin-top:8px}.x2-tbody ul{padding-inline-start:20px;margin:6px 0 14px}.x2-tbody li{margin:4px 0;line-height:1.6}
+
+/* the in-site PDF window (18.12): same feel as the search window */
+.x2-pdf{position:fixed;inset:0;z-index:95;display:flex;align-items:flex-start;justify-content:center;padding:4vh 16px 16px;background:rgba(0,0,0,.18);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.x2-pdf-box{width:min(900px,100%);height:92vh;display:flex;flex-direction:column;background:var(--x2-sf);border:1px solid var(--x2-hl);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.22);overflow:hidden}
+.x2-pdf-hd{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--x2-hl);font-size:14px}
+.x2-pdf-hd b{font-weight:600}.x2-pdf-n{color:var(--x2-mut);font-size:12.5px}
+.x2-pdf-dl{margin-inline-start:auto;font-size:13px;color:var(--x2-mut);text-decoration:none;border:1px solid var(--x2-hl);border-radius:8px;padding:3px 10px}
+.x2-pdf-dl:hover{color:var(--ink)}
+.x2-pdf-x{border:0;background:none;color:var(--x2-mut);cursor:pointer;padding:4px;display:grid;place-items:center}.x2-pdf-x svg{width:20px;height:20px}
+.x2-pdf-pg{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;background:color-mix(in srgb,var(--x2-mut) 10%,var(--x2-sf));padding:16px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.x2-pdf-pg img{width:100%;max-width:820px;height:auto;background:#fff;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+:root[data-theme=dark] .x2-pdf-pg img{filter:invert(.9) hue-rotate(180deg)}
+.x2-pdf-pg iframe{width:100%;height:100%;border:0;background:#fff}
+html.x2-pdfon,html.x2-pdfon body{overflow:hidden}
+@media (max-width:699.98px){.x2-pdf{padding:0}.x2-pdf-box{height:100dvh;width:100%;border-radius:0;border:0}.x2-pdf-pg{padding:10px;gap:10px}
+  .x2-pdf-hd{padding:calc(8px + env(safe-area-inset-top)) 12px 8px}}
+@media print{.x2-pdf{display:none!important}}
