@@ -1149,6 +1149,27 @@ details.brief-link > summary::after{content:"＋";color:var(--muted)}
 details.brief-link[open] > summary::after{content:"－"}
 details.brief-link > p{margin:0 0 12px}
 
+/* ---------- 2.0.1 · סיכום קריאה: נתונים הדוקים ורצף וצמתים כציר זמן (יועד, 18.12) ---------- */
+/* נתונים בבריף: שורה במקום קובייה. המספר בעמודה קבועה מימין, ממורכז, קו אנכי, ואז הטקסט וההקשר. בלי תווית "נתון". */
+.brief-fold[data-kind="data"] .in{grid-template-columns:1fr}
+.brief-fold .data-row{display:block;margin:0}
+.brief-fold .box.data{display:grid;grid-template-columns:170px 1fr;column-gap:18px;row-gap:3px;align-items:center;border:0;border-bottom:1px solid var(--rule);border-radius:0;background:none;box-shadow:none;padding:12px 0;margin:0}
+.brief-fold .box.data:last-child{border-bottom:0}
+.brief-fold .box.data .num{grid-row:1/3;align-self:stretch;display:flex;align-items:center;justify-content:center;text-align:center;font:700 27px/1.15 var(--body);color:var(--accent);border-inline-end:2px solid var(--c-violet-soft,#EFEAFD);padding:4px 10px;white-space:nowrap}
+.brief-fold .box.data p{margin:0;grid-column:2}
+.brief-fold .box.data .dctx{font-size:.8em;gap:0 12px}
+.brief-fold .box.data .lbl{display:none}
+@media (max-width:560px){.brief-fold .box.data{grid-template-columns:104px 1fr;column-gap:12px}.brief-fold .box.data .num{font-size:20px;white-space:normal}}
+/* רצף וצמתים: ציר זמן. השנה בגלולה על קו, מה קרה, ומתחת "משרת את הטענה". */
+.brief-fold[data-kind="turns"] .in{grid-template-columns:1fr}
+ol.turns{list-style:none;margin:4px 0 0;padding:0;position:relative}
+ol.turns::before{content:"";position:absolute;inset-inline-start:27px;top:10px;bottom:10px;width:3px;border-radius:2px;background:var(--c-violet-soft,#EFEAFD)}
+ol.turns li{position:relative;display:grid;grid-template-columns:58px 1fr;column-gap:12px;padding:0 0 12px;break-inside:avoid}
+ol.turns .yr{grid-row:1/3;justify-self:center;align-self:start;position:relative;z-index:1;font:700 13px/1 var(--body);color:#fff;background:var(--c-violet,#6D4BD8);border-radius:999px;padding:5px 9px;font-variant-numeric:tabular-nums;unicode-bidi:isolate}
+ol.turns p{margin:0;font-size:14px}
+ol.turns p.why{font-size:12.5px;color:var(--muted)}
+ol.turns p.why b{font-weight:600}
+
 </style>
 <script>
 document.documentElement.classList.add('js');
@@ -1170,7 +1191,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
   <h1 class="title"><bdi lang="en" class="long">Top-Level Design and Enlarged Diplomacy: Foreign and Security Policymaking in Xi Jinping’s China</bdi><span class="sub">תכנון מלמעלה ודיפלומטיה מורחבת: קביעת מדיניות החוץ והביטחון בסין של שי ג'ין-פינג</span></h1>
   <div class="meta"><span><bdi lang="en">Suisheng Zhao</bdi></span><span>2023</span><span>מאמר בכתב עת</span><span>עמ' <bdi dir="ltr">73–86</bdi></span></div>
   <ul class="facts hero-facts">
-    <li><b>סוג:</b> מאמר אנליטי</li><li><b>היקף:</b> עמ' <bdi dir="ltr">73–86</bdi></li><li><b>שפה:</b> אנגלית</li>
+    <li><b>סוג:</b> מאמר טיעוני-ביקורתי</li><li><b>היקף:</b> עמ' <bdi dir="ltr">73–86</bdi></li><li><b>שפה:</b> אנגלית</li>
     <li class="lk"><a href="#brief-lesson">קשר לשיעור 5 ←</a></li>
   </ul>
   <ul class="chips" id="chips">
@@ -1199,18 +1220,18 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
   <div class="brief-col">
   <div class="card brief-main">
     <h3>הרעיונות המרכזיים</h3>
-    <p class="gist">שי ג'ין-פינג העביר את ההכרעות בחוץ ובביטחון מהסכמה בין גופים לידיו שלו. כך נעשתה סין מתואמת ופעילה יותר, אבל גם חשופה יותר לטעויות שקשה לתקן. <span class="ref">עמ' <bdi dir="ltr">73–74</bdi></span> <span class="ref">עמ' <bdi dir="ltr">85–86</bdi></span></p>
+    <p class="gist">ג'או מזהיר ששי ג'ין-פינג לקח לידיו את מדיניות החוץ והביטחון, הפך אותה לאישית ותבע נאמנות אישית לפני מקצועיות. הדיפלומטיה של סין התרחבה ונעשתה מתואמת, אבל מי שמבקר נענש, איש לא מתריע מפני טעויות, ונוצר <bdi lang="en" class="long">"vicious cycle"</bdi> שעלול להגדיל את הסיכוי ל<bdi lang="en">"foreign adventure"</bdi>. <span class="ref">עמ' <bdi dir="ltr">73–74</bdi></span> <span class="ref">עמ' 86</span></p>
     <div class="qt">
       <p><span class="lbl">שאלת הטקסט</span>איך השתנתה קביעת מדיניות החוץ והביטחון של סין תחת שי, ומה המחיר של השינוי? (ניסוח שלנו: המאמר לא מציג שאלת מחקר מפורשת.) <span class="ref">עמ' <bdi dir="ltr">73–74</bdi></span></p>
-      <p><span class="lbl">הטענה המרכזית</span>שי ריכז מחדש את הסמכות דרך גופי תיאום שבראשם הוא עצמו עומד, ותבע נאמנות אישית. התכנון מלמעלה הרחיב את הדיפלומטיה הרבה מעבר לדיפלומטים המקצועיים, אבל הפרסונליזציה הגדילה את הסיכוי לתוצאות מסוכנות, מכוונות ולא מכוונות. <span class="ref">עמ' <bdi dir="ltr">73–74</bdi></span></p>
+      <p><span class="lbl">הטענה המרכזית</span>שי ריכז מחדש את הסמכות בגופי תיאום חדשים שבראשם הוא עומד, כדי לעקוף אינטרסים מבוצרים ומחסומים בירוקרטיים, ותבע מהפקידים נאמנות אישית אליו, כפי שאף אחד מקודמיו הקרובים לא יכול היה. התכנון מלמעלה הרחיב את הדיפלומטיה הרבה מעבר לדיפלומטים המקצועיים. אבל הפרסונליזציה הגדילה את הסיכוי לתוצאות, מכוונות ולא מכוונות, של <span class="mq">"הרפתקה בחוץ"</span>. <span class="ref">עמ' <bdi dir="ltr">73–74</bdi></span></p>
     </div>
     <ol class="ideas">
-      <li>מודל הפוליטיקה הבירוקרטית, שנבנה על דמוקרטיות, לא מספיק כדי להסביר משטר סמכותני. שם אישיות המנהיג חשובה יותר מאופי המוסדות. <span class="basis"><b>נשען על:</b> טיעון תיאורטי וספרות קודמת</span> <span class="ref">עמ' <bdi dir="ltr">73–74</bdi></span></li>
-      <li>מדנג ועד חו ההחלטות נשענו על הנהגה קולקטיבית ועל הסכמה בין גופים רבים. שי פירק את הנורמות האלה. <span class="basis"><b>נשען על:</b> סקירה היסטורית וספרות משנית</span> <span class="ref">עמ' <bdi dir="ltr">75–77</bdi></span></li>
-      <li>הכלי המרכזי הוא מוסדי: ועדה לביטחון המדינה (2013) וועדה מרכזית לענייני חוץ (2018), ששי עומד בראשן. <span class="basis"><b>נשען על:</b> שינויים ארגוניים ודיווחי שינחואה</span> <span class="ref">עמ' <bdi dir="ltr">78–79</bdi></span></li>
-      <li>משרד החוץ התחזק במעמד ובתקציב, אבל הדרישה הראשונה מדיפלומט היא כעת נאמנות ורק אחריה מקצועיות. <span class="basis"><b>נשען על:</b> מינויים, נתוני תקציב ונאום של שי מ-2017</span> <span class="ref">עמ' <bdi dir="ltr">81–82</bdi></span></li>
-      <li>הדיפלומטיה התרחבה לערוץ המפלגתי ולערוץ הצבאי, ושניהם נשלטים הדוק יותר מהמרכז. <span class="basis"><b>נשען על:</b> מקרים: כנסי מפלגות, תרגילים עם רוסיה, הבסיס בג'יבוטי</span> <span class="ref">עמ' <bdi dir="ltr">82–85</bdi></span></li>
-      <li>הריכוז פוגע במידע שמגיע לצמרת וביכולת לתקן טעויות, ומשבר ירושה עלול להקצין את מדיניות החוץ. <span class="basis"><b>נשען על:</b> טיעון בלבד, בלי מקרה שמדגים זאת</span> <span class="ref">עמ' 86</span></li>
+      <li><b>התיאוריה לא מספיקה.</b> מודל הפוליטיקה הבירוקרטית נבנה על דמוקרטיות, שבהן המנהיגים מתחלפים בבחירות והבירוקרטיה נשארת, ולכן המנהיג תלוי בה. בסין המנהיג יכול להפעיל סמכות שרירותית על מנגנון החוץ, ולכן אישיותו חשובה יותר מאופי המוסדות. דנג, ג'יאנג וחו בנו הסכמה וביזור; שי הפך את הכיוון. <span class="basis"><b>נשען על:</b> ספרות תיאורטית (אליסון, ליברטל ולמפטון) וסקירה היסטורית; בלי השוואה שיטתית בין משטרים</span> <span class="ref">עמ' <bdi dir="ltr">73–76</bdi></span></li>
+      <li><b>ריכוז בהסכמת האליטה.</b> האליטה ראתה בהנהגת חו הנהגה חלשה ומפולגת מכדי לבלום שחיתות ולשלוט בצבא, וחששה מקריסה כמו של ברית המועצות, ולכן תמכה במנהיג כל-יכול. שי טיהר יריבים כדי להטיל פחד בבירוקרטיה, ביטל את מגבלת הכהונה, דרש דיווח אישי אליו ויצר סביב עצמו פולחן אישיות. <bdi lang="en" class="long">"Collective leadership has become a remote memory"</bdi>, ובלי משקל נגד הוא נעשה <bdi lang="en" class="long">"as untouchable as Joseph Stalin or Mao Zedong"</bdi>. <span class="basis"><b>נשען על:</b> כללים מפלגתיים, ההודעה הרשמית על 52 דוחות אישיים, ההחלטה על ההיסטוריה מ-2021, וספרות משנית</span> <span class="ref">עמ' <bdi dir="ltr">76–77</bdi></span></li>
+      <li><b>תכנון מלמעלה.</b> מתוך חוסר סבלנות לתהליך הבירוקרטי ההדרגתי, שי הפך את גופי התיאום, שהיו עד אז מנגנוני משבר בלי צוות קבוע, ל<span class="mq">"מרכז העצבים"</span> של האסטרטגיה, ועומד בראשם בעצמו. הוועדה לביטחון המדינה (2013) מקבלת החלטות ומתמקדת ב<span class="mq">"ביטחון המדינה"</span> (国家安全), כלומר בהגנה על המפלגה-מדינה ולא על סין או על העם. בגלל המיקוד הפנימי הזה שודרגה בנפרד הוועדה לענייני חוץ (2018). <span class="basis"><b>נשען על:</b> השינויים הארגוניים, נאומי שי בדיווחי שינחואה, ומחקרים של למפטון והופמן ומטיס</span> <span class="ref">עמ' <bdi dir="ltr">78–79</bdi></span></li>
+      <li><b>נאמנות לפני מקצועיות.</b> לפני שי נוצר פרדוקס: ככל שהדיפלומטים נעשו מקצועיים יותר, מעמדם הפוליטי ירד. שי הפך את זה: קידם דיפלומטים לצמרת והגדיל את התקציב. בתמורה הנאמנות למפלגה קודמת ליכולת המקצועית, ומשרד החוץ נעשה <bdi lang="en">"wolf warrior ministry"</bdi>: דיפלומטים מתחרים בטון התקפי ואכזרי כי הם מבינים מה שי רוצה לראות. <span class="basis"><b>נשען על:</b> מינויים, נתוני תקציב, נאום של שי מ-2017, ומחקר של ג'ינג סון</span> <span class="ref">עמ' <bdi dir="ltr">81–82</bdi></span></li>
+      <li><b>דיפלומטיה מורחבת.</b> שי הגדיל את טווח הדיפלומטיה המפלגתית והפך אותה לגלויה, כדי לשכנע אליטות זרות שהמודל הסיני הוא חלופה למערב. את הדיפלומטיה הצבאית הוא הידק, כי לפניו הצבא פעל בלי תיאום עם הדרג האזרחי ופגע במדיניות החוץ. <span class="basis"><b>נשען על:</b> מקרים: כנסי מפלגות 2017 ו-2021, ניסוי הטיל נגד לוויינים (2007), חשיפת ה-<bdi lang="en">J-20</bdi> (2011), ג'יבוטי; ומספרים רשמיים</span> <span class="ref">עמ' <bdi dir="ltr">82–85</bdi></span></li>
+      <li><b>המחיר: מעגל קסמים.</b> מטרת הדיפלומטיה עברה מסביבה שקטה לפיתוח להרחבת ההשפעה העולמית, וסין מוכנה לנצח <bdi lang="en" class="long">"even at the expense of appearing the villain"</bdi>. הריכוז מסכן את המידע שמגיע לשי וממזער את ההזדמנויות לתקן החלטות שגויות. ובמשבר ירושה, באווירה לאומנית, מנהיגים עלולים להתחרות בקו נוקשה ולשחרר לחץ בתוקפנות בחוץ. <span class="basis"><b>נשען על:</b> תיאור של ענישת מבקרים (עמ' 74) ושל טון <span class="mq">"לוחמי הזאב"</span> (עמ' 82); הסכנה לטעויות ולתוקפנות היא תחזית, בלי מקרה של החלטה שגויה שנבעה מהריכוז</span> <span class="ref">עמ' 74</span> <span class="ref">עמ' <bdi dir="ltr">85–86</bdi></span></li>
     </ol>
   </div>
   <div class="card brief-source">
@@ -1249,46 +1270,91 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
 <div class="flash" id="c-foreign-affairs-commission" data-concept="foreign-affairs-commission" data-src="zhao-2023" tabindex="0"><p class="t">הוועדה המרכזית לענייני חוץ</p><div class="en"><bdi lang="en" class="long">Central Foreign Affairs Commission (FAC)</bdi></div><p class="def">השדרוג, במרץ 2018, של הקבוצה הקטנה לענייני חוץ לוועדה רשמית יותר ובעלת מנדט רחב יותר. <span class="ref">עמ' 79</span></p><span class="hint">לחצו כדי לראות את ההגדרה</span></div>
 <div class="flash" id="c-holistic-national-security" data-concept="holistic-national-security" data-src="zhao-2023" tabindex="0"><p class="t">ביטחון לאומי הוליסטי</p><div class="en"><bdi lang="en" class="long">Holistic national security (总体安全观)</bdi></div><p class="def">תפיסה ששי הציג ב-2014 ומונה אחד-עשר תחומי איום, ובהם ביטחון פוליטי. המאמר קורא את הביטוי הזה כשם קוד לביטחון המשטר. <span class="ref">עמ' <bdi dir="ltr">78–79</bdi></span></p><span class="hint">לחצו כדי לראות את ההגדרה</span></div>
 <div class="flash" id="c-wolf-warrior" data-concept="wolf-warrior" data-src="zhao-2023" tabindex="0"><p class="t">לוחמי הזאב</p><div class="en"><bdi lang="en" class="long">Wolf Warriors</bdi></div><p class="def">כינוי לדור דיפלומטים שמתחרה בהפגנת רוח קרב, בטון תוקפני ועימותי, על חשבון הנימוס הדיפלומטי. <span class="ref">עמ' 82</span></p><span class="hint">לחצו כדי לראות את ההגדרה</span></div>
+<div class="flash" id="c-state-security" data-concept="state-security" data-src="zhao-2023" tabindex="0"><p class="t">ביטחון המדינה, לעומת ביטחון לאומי</p><div class="en"><bdi lang="en" class="long">State security (国家安全)</bdi></div><p class="def">בסינית המונח זהה לביטחון לאומי, אבל המשמעות היא הגנה על המפלגה-מדינה מאיומים פנימיים וחיצוניים, ולא על השטח, על סין או על העם. זה המיקוד של הוועדה לביטחון המדינה. <span class="ref">עמ' 79</span></p><span class="hint">לחצו כדי לראות את ההגדרה</span></div>
+<div class="flash" id="c-arbitrarily-against" data-concept="arbitrarily-against-the-center" data-src="zhao-2023" tabindex="0"><p class="t"><span class="mq">"פוגע במרכז באופן שרירותי"</span></p><div class="en"><bdi lang="en" class="long">Arbitrarily against the center (妄议中央)</bdi></div><p class="def">התווית שמודבקת לעמיתים ולכפופים שהעזו לבקר את מדיניות שי או לחלוק עליה. הם נענשים בהתאם. <span class="ref">עמ' 74</span></p><span class="hint">לחצו כדי לראות את ההגדרה</span></div>
+<div class="flash" id="c-four-two" data-concept="four-consciousnesses-two-safeguards" data-src="zhao-2023" tabindex="0"><p class="t">ארבע התודעות ושתי ההגנות</p><div class="en"><bdi lang="en" class="long">Four consciousnesses (四个意识), two safeguards (两个维护)</bdi></div><p class="def">חובה של כל חברי המפלגה <span class="mq">"להתיישר"</span> עם שי, ולהגן על מעמדו כגרעין ועל ההנהגה של הוועדה המרכזית. הביטויים נעשו שפה פוליטית תקנית והובילו להצהרות נאמנות פומביות לשי. <span class="ref">עמ' 77</span></p><span class="hint">לחצו כדי לראות את ההגדרה</span></div>
+<div class="flash" id="c-party-diplomacy-rule" data-concept="party-leads-diplomacy" data-src="zhao-2023" tabindex="0"><p class="t">המפלגה מנהלת את הדיפלומטיה</p><div class="en"><bdi lang="en" class="long">CCP leadership over diplomacy (党管外交)</bdi></div><p class="def">עיקרון מאז הקמת הרפובליקה: המפלגה שולטת בדיפלומטיה דרך מינויים והקצאת משאבים. ג'ואו אן-לאי כינה את הדיפלומטים <bdi lang="en" class="long">"the PLA with civilian clothes"</bdi>. <span class="ref">עמ' 74</span></p><span class="hint">לחצו כדי לראות את ההגדרה</span></div>
     </div>
   </div>
   </div>
 
   <div class="brief-folds">
     <details class="brief-fold" data-kind="quotes">
-      <summary><b>ציטוטים</b><small>· 1, ומפה לעוד</small></summary>
+      <summary><b>ציטוטים</b><small>· 8</small></summary>
       <div class="in">
+        <div class="box quote">
+          <blockquote lang="en">Xi Jinping has centralized foreign policymaking authorities by setting up new central coordination organizations with himself as the head to bypass entrenched interests and cut through bureaucratic roadblocks.</blockquote>
+          <p class="tr">תרגום חופשי: שי ג'ין-פינג ריכז את סמכויות קביעת מדיניות החוץ בכך שהקים ארגוני תיאום מרכזיים חדשים, שבראשם הוא עצמו, כדי לעקוף אינטרסים מבוצרים ולפרוץ מחסומים בירוקרטיים.</p>
+          <div class="foot"><span class="ref">עמ' 73</span><button class="copy" type="button" data-copy="“Xi Jinping has centralized foreign policymaking authorities by setting up new central coordination organizations with himself as the head to bypass entrenched interests and cut through bureaucratic roadblocks.” (Zhao, 2023, p. 73)">העתק עם הפניה</button></div>
+        </div>
         <div class="box quote">
           <blockquote lang="en">Sitting at the top, Xi does not want to hear anything that contradicts his views.</blockquote>
           <p class="tr">תרגום חופשי: שי, שיושב בצמרת, לא רוצה לשמוע שום דבר שסותר את דעותיו.</p>
           <div class="foot"><span class="ref">עמ' 74</span><button class="copy" type="button" data-copy="“Sitting at the top, Xi does not want to hear anything that contradicts his views.” (Zhao, 2023, p. 74)">העתק עם הפניה</button></div>
         </div>
-        <p><b>איפה למצוא עוד משפטים לציטוט,</b> לפי מה שצריך להוכיח: <span class="ref">עמ' <bdi dir="ltr">73–86</bdi></span></p>
-        <ul>
-          <li>הטענה המרכזית בניסוח מלא: המשפט האחרון של התקציר. <span class="ref">עמ' 73</span></li>
-          <li>סוף ההנהגה הקולקטיבית: סוף הפסקה על ארבע התודעות ושתי ההגנות. <span class="ref">עמ' 77</span></li>
-          <li>הפרדוקס של משרד החוץ, שבו יותר מקצועיות פירושה פחות מעמד: תחילת הפסקה השלישית בפרק על נאמנות. <span class="ref">עמ' 81</span></li>
-          <li>הסכנה שבפרסונליזציה: הפסקה האחרונה במאמר. <span class="ref">עמ' 86</span></li>
-        </ul>
+        <div class="box quote">
+          <blockquote lang="en">This development has prevented his colleagues from counseling against possible mistakes they anticipate or discover, a vicious cycle that may increase the possibility of intended or unintended consequences of foreign adventure and actions.</blockquote>
+          <p class="tr">תרגום חופשי: ההתפתחות הזו מנעה מעמיתיו להזהיר מפני טעויות אפשריות שהם צופים או מגלים: מעגל קסמים שעלול להגדיל את הסיכוי לתוצאות, מכוונות ולא מכוונות, של הרפתקה ופעולות בחוץ.</p>
+          <div class="foot"><span class="ref">עמ' 74</span><button class="copy" type="button" data-copy="“This development has prevented his colleagues from counseling against possible mistakes they anticipate or discover, a vicious cycle that may increase the possibility of intended or unintended consequences of foreign adventure and actions.” (Zhao, 2023, p. 74)">העתק עם הפניה</button></div>
+        </div>
+        <div class="box quote">
+          <blockquote lang="en">Collective leadership has become a remote memory.</blockquote>
+          <p class="tr">תרגום חופשי: ההנהגה הקולקטיבית נעשתה זיכרון רחוק.</p>
+          <div class="foot"><span class="ref">עמ' 77</span><button class="copy" type="button" data-copy="“Collective leadership has become a remote memory.” (Zhao, 2023, p. 77)">העתק עם הפניה</button></div>
+        </div>
+        <div class="box quote">
+          <blockquote lang="en">Running the country without interfering with elders or any credible rivals, Xi has become as untouchable as Joseph Stalin or Mao Zedong after the brutal purges each carried out during the Great Terror and the Cultural Revolution.</blockquote>
+          <p class="tr">תרגום חופשי: שי מנהל את המדינה בלי התערבות של ותיקים או של יריבים רציניים, ונעשה בלתי ניתן לפגיעה כמו יוסף סטלין או מאו דזה-דונג אחרי הטיהורים האכזריים שכל אחד מהם ביצע בטרור הגדול ובמהפכת התרבות.</p>
+          <div class="foot"><span class="ref">עמ' 77</span><button class="copy" type="button" data-copy="“Running the country without interfering with elders or any credible rivals, Xi has become as untouchable as Joseph Stalin or Mao Zedong after the brutal purges each carried out during the Great Terror and the Cultural Revolution.” (Zhao, 2023, p. 77)">העתק עם הפניה</button></div>
+        </div>
+        <div class="box quote">
+          <blockquote lang="en">the more specialized and professionalized the Chinese diplomats, the less important their political status.</blockquote>
+          <p class="tr">תרגום חופשי: ככל שהדיפלומטים הסינים נעשו מתמחים ומקצועיים יותר, כך ירד המעמד הפוליטי שלהם.</p>
+          <div class="foot"><span class="ref">עמ' 81</span><button class="copy" type="button" data-copy="“the more specialized and professionalized the Chinese diplomats, the less important their political status.” (Zhao, 2023, p. 81)">העתק עם הפניה</button></div>
+        </div>
+        <div class="box quote">
+          <blockquote lang="en">Proactively shaping the external environment rather than passively reacting to it, Xi has steered Chinese foreign policy to assert China’s interests and willingness to prevail even at the expense of appearing the villain.</blockquote>
+          <p class="tr">תרגום חופשי: שי מעצב את הסביבה החיצונית באופן יזום במקום להגיב לה, והוביל את מדיניות החוץ להציב את האינטרסים של סין ואת נכונותה לנצח, גם במחיר של להיראות הנבל.</p>
+          <div class="foot"><span class="ref">עמ' 85</span><button class="copy" type="button" data-copy="“Proactively shaping the external environment rather than passively reacting to it, Xi has steered Chinese foreign policy to assert China’s interests and willingness to prevail even at the expense of appearing the villain.” (Zhao, 2023, p. 85)">העתק עם הפניה</button></div>
+        </div>
+        <div class="box quote">
+          <blockquote lang="en">Xi’s personalization of foreign policymaking has minimized the opportunities for his wrong decisions to be corrected.</blockquote>
+          <p class="tr">תרגום חופשי: הפרסונליזציה של קביעת מדיניות החוץ בידי שי צמצמה למינימום את ההזדמנויות לתקן את החלטותיו השגויות.</p>
+          <div class="foot"><span class="ref">עמ' 86</span><button class="copy" type="button" data-copy="“Xi’s personalization of foreign policymaking has minimized the opportunities for his wrong decisions to be corrected.” (Zhao, 2023, p. 86)">העתק עם הפניה</button></div>
+        </div>
       </div>
     </details>
     <details class="brief-fold" data-kind="data">
       <summary><b>נתונים</b><small>· 4</small></summary>
       <div class="in">
-        <style>.brief-fold .data-row{grid-template-columns:1fr}@media(min-width:700px){.brief-fold .box.data{flex-wrap:wrap}.brief-fold .dctx{flex-basis:100%}}</style><div class="data-row">
-        <div class="box data"><span class="num"><bdi dir="ltr">$5.2B → $8B</bdi></span><p><span class="lbl">נתון</span>ההוצאה על ענייני חוץ <span class="ref">עמ' 82</span></p>
+        <div class="data-row">
+        <div class="box data"><span class="num"><bdi dir="ltr">$5.2B → $8B</bdi></span><p>ההוצאה על ענייני חוץ <span class="ref">עמ' 82</span></p>
           <p class="dctx"><span><b>יחידה:</b> מיליארדי דולרים</span><span><b>תקופה:</b> סוף 2012 עד סוף 2017</span><span><b>לעומת:</b> צמיחת התוצר, שהייתה נמוכה במידה ניכרת</span><span><b>תומך בטענה:</b> שי חיזק את משרד החוץ במשאבים</span> <span class="ref">עמ' 82</span></p></div>
-        <div class="box data"><span class="num">14.3</span><p><span class="lbl">נתון</span>ביקורי חוץ של שי בשנה, בממוצע <span class="ref">עמ' 80</span></p>
+        <div class="box data"><span class="num">14.3</span><p>ביקורי חוץ של שי בשנה, בממוצע <span class="ref">עמ' 80</span></p>
           <p class="dctx"><span><b>יחידה:</b> ביקורים בשנה, וכ-34 ימים בחו"ל</span><span><b>תקופה:</b> לפני הקורונה</span><span><b>לעומת:</b> אובמה 13.9 מדינות ו-25 ימים, טראמפ 12.3 ו-23</span><span><b>תומך בטענה:</b> שי מנהל את הדיפלומטיה באופן אישי</span> <span class="ref">עמ' 80</span></p></div>
-        <div class="box data"><span class="num">52</span><p><span class="lbl">נתון</span>בכירים שהגישו לשי דוח עבודה אישי בכתב <span class="ref">עמ' 77</span></p>
+        <div class="box data"><span class="num">52</span><p>בכירים שהגישו לשי דוח עבודה אישי בכתב <span class="ref">עמ' 77</span></p>
           <p class="dctx"><span><b>מי נבדק:</b> בכירי המפלגה והמדינה, לפי ההודעה הרשמית</span><span><b>לעומת:</b> תקופת חו, שבה הפוליטבירו דיווח כגוף לוועדה המרכזית</span><span><b>תומך בטענה:</b> האחריות עברה מהמוסד למנהיג</span> <span class="ref">עמ' 77</span></p></div>
-        <div class="box data"><span class="num">160+</span><p><span class="lbl">נתון</span>מדינות שיוצגו בפסגת המפלגות ביולי 2021 <span class="ref">עמ' 83</span></p>
+        <div class="box data"><span class="num">160+</span><p>מדינות שיוצגו בפסגת המפלגות ביולי 2021 <span class="ref">עמ' 83</span></p>
           <p class="dctx"><span><b>מי נבדק:</b> יותר מ-500 מנהיגי מפלגות וארגונים ויותר מ-10,000 נציגים</span><span><b>לעומת:</b> 120 מדינות במפגש של דצמבר 2017</span><span><b>תומך בטענה:</b> הדיפלומטיה המפלגתית התרחבה ונעשתה גלויה</span> <span class="ref">עמ' 83</span></p></div>
         </div>
       </div>
     </details>
+    <details class="brief-fold" data-kind="turns">
+      <summary><b>רצף וצמתים</b><small>· 8</small></summary>
+      <div class="in"><ol class="turns">
+        <li><span class="yr">1958</span><p>מאו מקים את הקבוצה הקטנה לענייני חוץ כדי לרכז את ההחלטות ולעקוף עיוותים של הבירוקרטיה. <span class="ref">עמ' 75</span></p><p class="why"><b>משרת את הטענה:</b> ריכוז דרך גופי תיאום אינו חדש, אבל אצל מאו הוא היה כלי של מנהיג יחיד</p></li>
+        <li><span class="yr">1981</span><p>אחרי הפתיחה של דנג הקבוצה משוקמת כפורום להסכמה בין בעלי עניין. <span class="ref">עמ' 75</span></p><p class="why"><b>משרת את הטענה:</b> עידן ההנהגה הקולקטיבית וההסכמה</p></li>
+        <li><span class="yr">2012</span><p>שי נעשה מזכיר כללי; הוועדה המתמדת מצטמצמת מתשעה לשבעה. <span class="ref">עמ' 76</span></p><p class="why"><b>משרת את הטענה:</b> תחילת הריכוז</p></li>
+        <li><span class="yr">2013</span><p>הוועדה לביטחון המדינה, שמקבלת החלטות ומאחדת ביטחון פנים וחוץ. <span class="ref">עמ' 78</span></p><p class="why"><b>משרת את הטענה:</b> התכנון מלמעלה, והמיקוד בביטחון המשטר</p></li>
+        <li><span class="yr">2016</span><p>משרד החוץ של משרד ההגנה עובר לפיקוח ישיר של הוועדה הצבאית. <span class="ref">עמ' 85</span></p><p class="why"><b>משרת את הטענה:</b> שליטה אישית בדיפלומטיה הצבאית</p></li>
+        <li><span class="yr">2017</span><p>הקונגרס ה-19 מרכז את הסמכות במרכז <span class="mq">"עם שי כגרעין"</span>; שי מציב נאמנות לפני מקצועיות בנאום לשגרירים. <span class="ref">עמ' 76</span> <span class="ref">עמ' 81</span></p><p class="why"><b>משרת את הטענה:</b> נאמנות כעיקרון המנחה</p></li>
+        <li><span class="yr">2018</span><p>ביטול מגבלת הכהונה; הוועדה המרכזית לענייני חוץ; דוחות אישיים בכתב לשי. <span class="ref">עמ' <bdi dir="ltr">76–77</bdi></span> <span class="ref">עמ' 79</span></p><p class="why"><b>משרת את הטענה:</b> פירוק ההנהגה הקולקטיבית</p></li>
+        <li><span class="yr">2021</span><p>ההחלטה על ההיסטוריה, שמציבה את שי לצד מאו ודנג; פסגת המפלגות. <span class="ref">עמ' 77</span> <span class="ref">עמ' 83</span></p><p class="why"><b>משרת את הטענה:</b> פולחן אישיות, ודיפלומטיה מפלגתית גלויה</p></li>
+      </ol></div>
+    </details>
     <details class="brief-fold" data-kind="figs">
       <summary><b>גרפים ותרשימים</b></summary>
-      <div class="in"><p>אין גרפים או טבלאות בטקסט. ציר הזמן של גופי התיאום, בנושא 4, נבנה מהפרטים שבטקסט. <span class="ref">עמ' 75</span> <span class="ref">עמ' <bdi dir="ltr">78–79</bdi></span></p></div>
+      <div class="in"><p>אין גרפים או טבלאות בטקסט. בחלק "תוכן הטקסט" יש ארבע גרפיקות שנבנו מתוך הטקסט: שלוש השכבות (נושא 2), ציר הזמן של גופי התיאום (נושא 4), טבלת <span class="mq">"לפני שי ותחת שי"</span> ומעגל הקסמים (נושא 7). <span class="ref">עמ' 74</span> <span class="ref">עמ' <bdi dir="ltr">75–86</bdi></span></p></div>
     </details>
   </div>
 
@@ -1338,10 +1404,12 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
 
 <details class="topic" id="t1" open><summary><span class="n">1</span><span class="head"><h3>הוויכוח התיאורטי</h3><span class="tgist">מי קובע מדיניות: המוסדות או המנהיג?</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary><div class="body"><p>במשך עשורים הייתה קביעת מדיניות החוץ הסינית קופסה שחורה. מאז הפתיחה של שנות ה-80 נוספו שחקנים, וחוקרים ניסו להסביר את התהליך בעזרת תיאוריית <a class="term" href="#c-bureaucratic-politics" data-def="c-bureaucratic-politics">הפוליטיקה הבירוקרטית</a> (<bdi lang="en" class="long">Bureaucratic politics</bdi>). <span class="ref">עמ' 73</span></p>
 <p>התיאוריה נבנתה בעיקר על דמוקרטיות: המנהיגים מתחלפים, הבירוקרטיה נשארת, ולכן המנהיג תלוי בה. ג'או טוען שבמשטר סמכותני זה לא מספיק. שם המנהיג יכול להפעיל סמכות שרירותית על מנגנון החוץ, ואישיותו חשובה יותר מאופי המוסדות. <span class="ref">עמ' <bdi dir="ltr">73–74</bdi></span></p>
+<p>כבר במבוא ג'או מציג את המחיר. הפקידים מצהירים נאמנות לשי ומופיעים <bdi lang="en" class="long">"only for the audience of the supreme leader"</bdi>. מי שמבקר מתויג <a class="term" href="#c-arbitrarily-against" data-def="c-arbitrarily-against"><span class="mq">"פוגע במרכז באופן שרירותי"</span></a> (妄议中央) ונענש. לכן עמיתים לא מזהירים מפני טעויות. ג'או קורא לזה <bdi lang="en">"a vicious cycle"</bdi>, שעלול להגדיל את הסיכוי לתוצאות של הרפתקה בחוץ (<bdi lang="en">foreign adventure</bdi>). <span class="ref">עמ' 74</span></p>
 <button class="learned" type="button" data-topic="t1" aria-pressed="false">✓ סימנתי כנלמד</button></div></details>
 
-<details class="topic" id="t2"><summary><span class="n">2</span><span class="head"><h3>לפני שי: ממאו עד חו</h3><span class="tgist">ריכוז אצל מאו, ואחריו ביזור, מקצועיות והסכמה.</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary><div class="body"><p>ההיררכיה שלפני שי בנויה משלוש שכבות, מלמעלה למטה. מאז שנות ה-80 הצטרפו לתהליך גם מכוני מחקר, ממשלות מקומיות ותאגידים. <span class="ref">עמ' <bdi dir="ltr">74–75</bdi></span></p>
-<figure class="fig"><figcaption>שלוש השכבות של קביעת מדיניות החוץ <span class="redrawn">נבנה מתוך עמ' 74</span></figcaption>
+<details class="topic" id="t2"><summary><span class="n">2</span><span class="head"><h3>לפני שי: ממאו עד חו</h3><span class="tgist">ריכוז אצל מאו, ואחריו ביזור, מקצועיות והסכמה.</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary><div class="body"><p>העיקרון הבסיסי הוא ש<a class="term" href="#c-party-diplomacy-rule" data-def="c-party-diplomacy-rule">המפלגה מנהלת את הדיפלומטיה</a> (党管外交), דרך מינויים ומשאבים. כבר ב-1949 אמר ג'ואו אן-לאי לדיפלומטים שהם <bdi lang="en" class="long">"the PLA with civilian clothes"</bdi>, כלומר כפופים למשמעת ולמדיניות המפלגה באופן מוחלט. <span class="ref">עמ' 74</span></p>
+<p>ההיררכיה שלפני שי בנויה משלוש שכבות, מלמעלה למטה. מאז שנות ה-80 הצטרפו לתהליך גם מכוני מחקר, ממשלות מקומיות ותאגידים. <span class="ref">עמ' <bdi dir="ltr">74–75</bdi></span></p>
+<figure class="fig built"><figcaption>שלוש השכבות של קביעת מדיניות החוץ <span class="redrawn">נבנה מתוך עמ' 74</span></figcaption>
 <div class="arenas"><div class="arena"><h4>1. מחליטים</h4><ol><li>הוועדה המרכזית</li><li>הפוליטבירו</li><li>הוועדה המתמדת</li></ol></div><div class="arena"><h4>2. מתאמים</h4><ol><li>קבוצות קטנות וועדות</li><li>ועידות עבודה מרכזיות</li></ol></div><div class="arena"><h4>3. מבצעים וממליצים</h4><ol><li>הממשלה</li><li>המפלגה</li><li>הצבא</li></ol></div></div></figure>
 <ul>
   <li><b>מאו דזה-דונג:</b> החליט לבדו בעניינים אסטרטגיים, והשאיר את השגרה לג'ואו אן-לאי. ב-1958 הקים את הקבוצה הקטנה לענייני חוץ כדי לרכז את ההחלטות. <span class="ref">עמ' 75</span></li>
@@ -1354,16 +1422,16 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
 <details class="topic" id="t3"><summary><span class="n">3</span><span class="head"><h3>ביסוס הכוח של שי</h3><span class="tgist">טיהורים, כללים חדשים ושפה של נאמנות.</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary><div class="body"><p>לפי ג'או, שי ריכז את הכוח בהסכמת האליטה השלטת. היא ראתה בהנהגת חו הנהגה חלשה ומפולגת מכדי לבלום שחיתות, לשלוט בצבא ולקדם רפורמות. ברקע עמד החשש מקריסה כמו של ברית המועצות. <span class="ref">עמ' 76</span></p>
 <p>הכלים שבהם השתמש: <span class="ref">עמ' <bdi dir="ltr">76–77</bdi></span></p>
 <ul>
-  <li><b>מאבק בשחיתות:</b> הגדיל את הפופולריות שלו, הרחיק יריבים אפשריים כמו בו שי-לאי, והטיל פחד בבירוקרטיה. <span class="ref">עמ' 76</span></li>
+  <li><b>מאבק בשחיתות:</b> הגדיל את הפופולריות שלו, טיהר יריבים אפשריים (בו שי-לאי, לינג ג'י-הואה, ג'ואו יונג-קאנג), והטיל פחד בכל דרגות הבירוקרטיה. שי הבהיר שלא יסבול את הפלורליזם של הפלגים שקודמיו סבלו. <span class="ref">עמ' 76</span></li>
   <li><b>שינוי מבני:</b> הוועדה המתמדת צומצמה מתשעה חברים לשבעה, ומגבלת הכהונה של הנשיא בוטלה ב-2018. <span class="ref">עמ' 76</span></li>
   <li><b>דיווח אישי:</b> מ-2018 כל חבר פוליטבירו מגיש לשי דוח שנתי בכתב. אצל חו הפוליטבירו דיווח כגוף לוועדה המרכזית, כחלק מניסיון לדמוקרטיה פנים-מפלגתית. <span class="ref">עמ' 77</span></li>
-  <li><b>אידיאולוגיה:</b> ארבע התודעות, שתי ההגנות, וההחלטה על ההיסטוריה מ-2021, שמציבה את שי לצד מאו ודנג. <span class="ref">עמ' 77</span></li>
+  <li><b>אידיאולוגיה ופולחן אישיות:</b> <a class="term" href="#c-four-two" data-def="c-four-two">ארבע התודעות ושתי ההגנות</a>, וההחלטה על ההיסטוריה מ-2021, שמציבה את שי לצד מאו ודנג. ג'או כותב ששי <bdi lang="en" class="long">"effectively creating a cult of personality around himself"</bdi>, ושהתקשורת הממלכתית הייתה מוצפת במאמרים שמהללים אותו. <span class="ref">עמ' 77</span></li>
 </ul>
-<p>לכל קודמיו היה משקל נגד בצמרת, למשל דנג מול צ'ן יון וחו מול ג'יאנג. לשי אין. ג'או מוסיף שלציבור רחב יש עדיין תיאבון למנהיג חזק, שמתאים לרוח של לאומיות וביטחון עצמי. <span class="ref">עמ' 77</span></p>
+<p>שי כבר לא <span class="mq">"ראשון בין שווים"</span>: הוא פירק את נורמות ההחלטה בהסכמה. לכל קודמיו היה משקל נגד בצמרת, למשל דנג מול צ'ן יון וחו מול ג'יאנג. לשי אין, ולכן, כותב ג'או, הוא נעשה בלתי ניתן לפגיעה כמו סטלין ומאו אחרי הטיהורים שלהם. ג'או מוסיף שלציבור רחב יש עדיין תיאבון למנהיג חזק, שמתאים לרוח של לאומיות וביטחון עצמי. <span class="ref">עמ' 77</span></p>
 <button class="learned" type="button" data-topic="t3" aria-pressed="false">✓ סימנתי כנלמד</button></div></details>
 
 <details class="topic" id="t4"><summary><span class="n">4</span><span class="head"><h3>תכנון מלמעלה</h3><span class="tgist">ועדות חזקות במקום קבוצות שמגיבות למשברים.</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary><div class="body"><p>לפני שי סבלו גופי התיאום ממחסור בצוות קבוע. הם טיפלו רק בעניינים דחופים, ושאר הנושאים נשארו בידי כל משרד. שי הפך אותם למרכז העצבים של קביעת האסטרטגיה, והעובדה שהוא עומד בראשם העלתה את מעמדם. <span class="ref">עמ' 78</span></p>
-<figure class="fig">
+<figure class="fig built">
   <figcaption>גופי התיאום בחוץ ובביטחון <span class="redrawn">נבנה מתוך עמ' 75, 78, 79</span></figcaption>
   <p class="gist">הקבוצות שנוספו עם השנים מוזגו תחת שי לשתי ועדות. <span class="ref">עמ' <bdi dir="ltr">78–79</bdi></span></p>
   <ol class="timeline">
@@ -1374,34 +1442,65 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
     <li><span class="when">2018</span><p>הקבוצה לענייני חוץ נעשית ועדה מרכזית, ובולעת את הקבוצה הימית. <span class="ref">עמ' 79</span></p></li>
   </ol>
 </figure>
-<p><a class="term" href="#c-state-security-commission" data-def="c-state-security-commission">הוועדה לביטחון המדינה</a> מטפלת יחד בפנים ובחוץ, שקודם טופלו בנפרד. הדגש שלה הוא ביטחון המשטר, ובעיקר איומים פנימיים עם קשרי חוץ. בשל המיקוד הפנימי הזה שודרג בנפרד הגוף לענייני חוץ. <span class="ref">עמ' <bdi dir="ltr">78–79</bdi></span></p>
+<p><a class="term" href="#c-state-security-commission" data-def="c-state-security-commission">הוועדה לביטחון המדינה</a> מטפלת יחד בפנים ובחוץ, שקודם טופלו בנפרד. הדגש שלה הוא <a class="term" href="#c-state-security" data-def="c-state-security">ביטחון המדינה</a> (国家安全): בסינית זה אותו מונח כמו ביטחון לאומי, אבל הכוונה להגנה על המפלגה-מדינה, ובעיקר מאיומים פנימיים עם קשרי חוץ, ולא על סין או על העם. בשל המיקוד הפנימי הזה שודרג בנפרד הגוף לענייני חוץ. <span class="ref">עמ' <bdi dir="ltr">78–79</bdi></span></p>
 <p>לצד הוועדות, שי מכנס ועידות בתדירות גבוהה מקודמיו. ועידת 2013 הייתה הראשונה בדרג גבוה שעסקה ביחסים עם השכנות. שי הציב בה קו אדום: יחסי שכנות טובים, אבל בלי ויתור על אינטרסי ליבה. בוועידת 2018 הודגשה שליטת המפלגה המוחלטת במדיניות החוץ. <span class="ref">עמ' <bdi dir="ltr">79–80</bdi></span></p>
-<p>שי פועל גם כדיפלומט הראשי. הוא יוזם מושגים ותוכניות, מרבה לנסוע, ובקורונה עבר לדיפלומטיית ענן: יותר מ-80 שיחות ופגישות וירטואליות עם מנהיגים ב-2021. <span class="ref">עמ' 80</span></p>
+<p>ג'או מתאר את שי כמי שמאמין שפקידים רבים לא מסוגלים לטפל בעניינים מסובכים, ושבלי הוראות רבות ממנו דבר לא ייעשה. הוא מכנה אותו <bdi lang="en" class="long">"Chinaman of everything"</bdi> (כך במקור. <span class="xs">ככל הנראה טעות דפוס של הכינוי <bdi lang="en">Chairman of everything</bdi> <span class="xref">⊕ ניסוח שלי</span></span>). <span class="ref">עמ' 80</span> שי פועל גם כדיפלומט הראשי. הוא יוזם מושגים ותוכניות, מרבה לנסוע, ובקורונה עבר לדיפלומטיית ענן: יותר מ-80 שיחות ופגישות וירטואליות עם מנהיגים ב-2021. <span class="ref">עמ' 80</span></p>
 <button class="learned" type="button" data-topic="t4" aria-pressed="false">✓ סימנתי כנלמד</button></div></details>
 
 <details class="topic" id="t5"><summary><span class="n">5</span><span class="head"><h3>נאמנות מול מקצועיות</h3><span class="tgist">יותר מעמד ותקציב, ופחות עצמאות מקצועית.</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary><div class="body"><p>בשנות ה-50 היה למשרד החוץ מעמד גבוה, ורבים מהדיפלומטים היו קצינים: 12 מתוך 15 השגרירים הראשונים היו גנרלים. אחרי הפתיחה החליפו אותם בוגרי אוניברסיטאות. כאן נוצר פרדוקס: ככל שהדיפלומטים נעשו מקצועיים יותר, המעמד הפוליטי שלהם ירד. <span class="ref">עמ' 81</span></p>
 <p>שי הפך את המגמה. יאנג ג'יה-צ'י קודם לפוליטבירו ב-2017, וואנג אי נעשה חבר מועצת המדינה ב-2018. גם התקציב גדל, והמשרד קיבל שליטה מרכזית בכספים ובכוח האדם בנציגויות. <span class="ref">עמ' <bdi dir="ltr">81–82</bdi></span></p>
-<p>בתמורה השתנתה הדרישה. ב-2017 הציב שי את הנאמנות למפלגה, למדינה ולעם לפני היכולת המקצועית. התוצאה היא דיפלומטיית <a class="term" href="#c-wolf-warrior" data-def="c-wolf-warrior">לוחמי הזאב</a>: דיפלומטים שמתחרים ביניהם בטון תוקפני, מתוך הבנה של מה ששי רוצה לראות. <span class="ref">עמ' <bdi dir="ltr">81–82</bdi></span></p>
+<p>ג'או מוסיף פרט צבעוני: לפני כן אזרחים שלחו למשרד החוץ טבליות סידן, בתקווה ש<span class="mq">"יצמח לו עמוד שדרה"</span>. <span class="ref">עמ' 82</span></p>
+<p>בתמורה השתנתה הדרישה. ב-2017 הציב שי את הנאמנות למפלגה, למדינה ולעם לפני היכולת המקצועית. התוצאה היא דיפלומטיית <a class="term" href="#c-wolf-warrior" data-def="c-wolf-warrior">לוחמי הזאב</a>: דיפלומטים שמתחרים ביניהם בהפגנת רוח קרב, ב<bdi lang="en" class="long">"offensive tone, and confrontational cruelness"</bdi>, מתוך הבנה של מה ששי רוצה לראות. <span class="ref">עמ' <bdi dir="ltr">81–82</bdi></span></p>
 <button class="learned" type="button" data-topic="t5" aria-pressed="false">✓ סימנתי כנלמד</button></div></details>
 
-<details class="topic" id="t6"><summary><span class="n">6</span><span class="head"><h3>דיפלומטיה מורחבת</h3><span class="tgist">המפלגה והצבא נעשים זרועות גלויות של מדיניות החוץ.</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary><div class="body"><p><b>הערוץ המפלגתי.</b> מחלקת הקישור של הוועדה המרכזית (<bdi lang="en" class="long">Central Liaison Department, CLD</bdi>) טיפלה בעבר בעיקר במפלגות קומוניסטיות ופעלה בשקט. היום היא בקשר עם יותר מ-600 מפלגות וארגונים בכ-160 מדינות, ומציגה לאליטות זרות את המודל הסיני. ב-2021 הציג שי בפני מפלגות העולם את המודרניזציה הסינית כחלופה למודל המערבי. <span class="ref">עמ' <bdi dir="ltr">82–83</bdi></span></p>
+<details class="topic" id="t6"><summary><span class="n">6</span><span class="head"><h3>דיפלומטיה מורחבת</h3><span class="tgist">המפלגה והצבא נעשים זרועות גלויות של מדיניות החוץ.</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary><div class="body"><p><b>הערוץ המפלגתי.</b> מחלקת הקישור של הוועדה המרכזית (<bdi lang="en" class="long">Central Liaison Department, CLD</bdi>) טיפלה בעבר בעיקר במפלגות קומוניסטיות ופעלה בשקט. היום היא בקשר עם יותר מ-600 מפלגות וארגונים בכ-160 מדינות, ומציגה לאליטות זרות את המודל הסיני. בפסגת המפלגות ביולי 2021 אמר סגן ראש המחלקה שמטרתה <bdi lang="en" class="long">"help the international community adjust more quickly to the rise of China"</bdi>, ושי הציג את המודרניזציה הסינית כחלופה למודל המערבי. <span class="ref">עמ' <bdi dir="ltr">82–83</bdi></span></p>
 <p><b>הערוץ הצבאי.</b> הוא כולל דיאלוגים ביטחוניים, תרגילים משותפים ונוכחות קבועה. הדוגמאות במאמר: תרגיל ווסטוק 2018 עם רוסיה, סיורי מפציצים משותפים ב-2019 וב-2020, ומתקן לוגי בג'יבוטי מ-2017 עם כ-2,000 אנשי צבא. <span class="ref">עמ' <bdi dir="ltr">83–84</bdi></span></p>
 <div class="box example"><span class="lbl">דוגמה מהטקסט</span><p>לפני שי פעל הצבא לעיתים בלי לעדכן את הדרג האזרחי. אחרי ניסוי הטיל נגד לוויינים בינואר 2007 לא הצליח משרד החוץ להגיב במשך יותר משבוע. בינואר 2011 נחשף מטוס הקרב <bdi lang="en">J-20</bdi> בזמן ביקור שר ההגנה האמריקני גייטס, והנשיא חו לא עודכן מראש. <span class="ref">עמ' 84</span></p></div>
 <p>שי סגר את הפער בכך שהכפיף את הצבא אליו: טיהורי גנרלים, בחירה אישית של חברי הוועדה הצבאית המרכזית, ומערכת אחריות שנותנת ליושב הראש את ההכרעה הסופית. ב-2016 הועבר המשרד לענייני חוץ של משרד ההגנה לפיקוח ישיר של הוועדה הצבאית. <span class="ref">עמ' 85</span></p>
 <button class="learned" type="button" data-topic="t6" aria-pressed="false">✓ סימנתי כנלמד</button></div></details>
 
-<details class="topic" id="t7"><summary><span class="n">7</span><span class="head"><h3>המחיר של הריכוז</h3><span class="tgist">מדיניות נחרצת יותר, ומנגנון תיקון חלש יותר.</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary><div class="body"><p>מדיניות החוץ עברה שינוי יסודי. פעם היא נועדה להבטיח סביבה שקטה לפיתוח מבית. היום היא נועדה להרחיב את ההשפעה העולמית של סין, כחלק מההתחדשות הלאומית. הפיתוח בדרכי שלום מותנה עכשיו בכך שמדינות אחרות יכבדו את אינטרסי הליבה של סין. <span class="ref">עמ' 85</span></p>
-<p>ג'או מצביע על שלוש חולשות: <span class="ref">עמ' 86</span></p>
+<details class="topic" id="t7"><summary><span class="n">7</span><span class="head"><h3>המחיר של הריכוז</h3><span class="tgist">מדיניות נחרצת יותר, ומנגנון תיקון חלש יותר.</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary><div class="body"><p>לפי ג'או, מדיניות החוץ של סין עברה <bdi lang="en">"fundamental transformation"</bdi>. פעם היא נועדה להבטיח סביבה שקטה לפיתוח מבית. היום היא נועדה להרחיב את ההשפעה העולמית של סין, כחלק מההתחדשות הלאומית. הפיתוח בדרכי שלום מותנה עכשיו בכך שמדינות אחרות יכבדו את אינטרסי הליבה של סין. <span class="ref">עמ' 85</span></p>
+<p>שי מעצב את הסביבה במקום להגיב לה, ומוכן שסין תנצח גם במחיר של להיראות הנבל. סין מתנהגת כ<bdi lang="en">"muscle-flexing big power"</bdi>: היא לא מתכופפת עוד ללחץ אמריקני ופועלת בעקשנות לשלוט בסביבתה. <span class="ref">עמ' <bdi dir="ltr">85–86</bdi></span></p>
+<figure class="fig built">
+  <figcaption>סין לפני שי ותחת שי <span class="redrawn">נבנה מתוך עמ' <bdi dir="ltr">75–86</bdi></span></figcaption>
+  <div class="tablewrap"><table class="sumtab">
+    <thead><tr><th>ממד</th><th>לפני שי (דנג, ג'יאנג, חו)</th><th>תחת שי</th></tr></thead>
+    <tbody>
+      <tr><th>דרך ההחלטה</th><td>הנהגה קולקטיבית; המזכיר הכללי ראשון בין שווים, וההחלטות פחות אישיות ושרירותיות <span class="ref">עמ' <bdi dir="ltr">75–76</bdi></span></td><td>נורמות ההסכמה פורקו; שי מחזיק בכל עמדות המפתח ובכל נושא שחשוב לו <span class="ref">עמ' 74</span> <span class="ref">עמ' 77</span></td></tr>
+      <tr><th>גופי התיאום</th><td>קבוצות קטנות בלי צוות קבוע, שמגיבות למשברים <span class="ref">עמ' 78</span></td><td>ועדות שמקבלות החלטות, ושי בראשן <span class="ref">עמ' <bdi dir="ltr">78–79</bdi></span></td></tr>
+      <tr><th>דיווח</th><td>הפוליטבירו מדווח כגוף לוועדה המרכזית (חו, 2003) <span class="ref">עמ' 77</span></td><td>כל בכיר מגיש לשי דוח אישי בכתב (מ-2018) <span class="ref">עמ' 77</span></td></tr>
+      <tr><th>משקל נגד</th><td>לכל מנהיג היה משקל נגד בצמרת <span class="ref">עמ' 77</span></td><td>אין; שי <bdi lang="en">"untouchable"</bdi> כמו סטלין ומאו <span class="ref">עמ' 77</span></td></tr>
+      <tr><th>הדיפלומטים</th><td>אנשי מקצוע וטכנוקרטים, ומעמדם יורד <span class="ref">עמ' 81</span></td><td>נאמנות קודמת למקצועיות; מעמד ותקציב עולים; <span class="mq">"לוחמי זאב"</span> <span class="ref">עמ' <bdi dir="ltr">81–82</bdi></span></td></tr>
+      <tr><th>הצבא</th><td>שלטון בלי שליטה גלויה; הצבא פועל בלי תיאום (2007, 2011) <span class="ref">עמ' 84</span></td><td>טיהורים, ויו"ר הוועדה הצבאית מכריע בכל עניין משמעותי <span class="ref">עמ' 85</span></td></tr>
+      <tr><th>משימת הדיפלומטיה</th><td>סביבה שקטה לפיתוח מבית <span class="ref">עמ' 85</span></td><td>הרחבת ההשפעה העולמית, למען ההתחדשות הגדולה <span class="ref">עמ' 85</span></td></tr>
+    </tbody>
+  </table></div>
+</figure>
+<p>המאמר מביא גם עמדה חיובית: לפי חוקר סיני שהוא מצטט, ריכוז הכוח יצר את הבסיס הפנימי לסמכות ולאמינות של סין כמעצמה. <span class="ref">עמ' 86</span> אבל ג'או עצמו מצביע על שלוש חולשות: <span class="ref">עמ' 86</span></p>
 <ol>
-  <li><b>מידע:</b> גופים רבים מתחרים על תשומת הלב המוגבלת של שי, ומסוכן יותר לספק לו מידע אובייקטיבי. <span class="ref">עמ' 86</span></li>
-  <li><b>תיקון:</b> מי שחלק על המדיניות נענש, ולכן פחות אנשים יתריעו על טעות. <span class="ref">עמ' 74</span> <span class="ref">עמ' 86</span></li>
-  <li><b>ירושה:</b> אם יקרה לשי משהו, המוסדות יתקשו לנהל את המאבק בין הפלגים, והלחץ עלול לצאת החוצה כתוקפנות. <span class="ref">עמ' 86</span></li>
+  <li><b>מידע:</b> גופים רבים מתחרים על תשומת הלב המוגבלת של שי, וכל אחד רואה את עצמו כנציג החשוב ביותר של התמונה כולה. התכנון מלמעלה הפך את מסירת מידע אובייקטיבי לשי למסוכנת יותר. <span class="ref">עמ' 86</span></li>
+  <li><b>תיקון:</b> הפרסונליזציה <bdi lang="en" class="long">"has minimized the opportunities for his wrong decisions to be corrected"</bdi>. זה ההמשך של מעגל הקסמים מהמבוא. <span class="ref">עמ' 74</span> <span class="ref">עמ' 86</span></li>
+  <li><b>ירושה:</b> אם יקרה לשי משהו, המוסדות יתקשו לנהל את המאבק בין הפלגים. במשבר ירושה ובאווירה לאומנית מנהיגים נוטים להתחרות בקו נוקשה, והלחץ עלול לצאת החוצה כתוקפנות בינלאומית. <span class="ref">עמ' 86</span></li>
 </ol>
+<figure class="fig built">
+  <figcaption>מעגל הקסמים של הפרסונליזציה <span class="redrawn">נבנה מתוך עמ' 74</span></figcaption>
+  <p class="gist"><b>מה רואים כאן:</b> השרשרת שג'או מתאר במבוא: מי שמבקר נענש, ולכן איש לא מזהיר מפני טעויות, וזה עלול להגדיל את הסיכוי להרפתקה בחוץ. החצים הם המילים שלו. <span class="ref">עמ' 74</span></p>
+  <div class="panel"><svg viewBox="0 0 760 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="שרשרת לפי ג׳או, עמוד 74: מי שמבקר את שי נענש; לכן עמיתים לא מזהירים מפני טעויות; מעגל קסמים שעלול להגדיל את הסיכוי לתוצאות של הרפתקה בחוץ" class="bi" style="font-family:var(--body,Rubik,sans-serif);direction:rtl;max-width:760px">
+<defs><filter id="zvc-sh" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#1E1638" flood-opacity=".13"/></filter><marker id="zvc-ar-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--c-rose,#C8325A)"/></marker></defs>
+<path d="M380,116 L380,186" style="fill:none;stroke:var(--c-rose,#C8325A);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round" marker-end="url(#zvc-ar-warn)"/>
+<path d="M380,262 L380,334" style="fill:none;stroke:var(--c-rose,#C8325A);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round" marker-end="url(#zvc-ar-warn)"/>
+<g class="qbox"><rect x="100.0" y="20" width="560" height="96" rx="14" style="fill:var(--c-violet-soft,#EFEAFD);stroke:none" filter="url(#zvc-sh)"/><text class="l-src" data-tr="שי לא רוצה לשמוע שום דבר" x="380" y="54" text-anchor="middle" style="fill:var(--ink,#262338);font-size:15px;font-weight:700;direction:ltr;unicode-bidi:isolate">Xi does not want to hear anything</text><text class="l-he" x="380" y="54" text-anchor="middle" style="fill:var(--ink,#262338);font-size:15px;font-weight:700">שי לא רוצה לשמוע שום דבר</text><text class="l-src" data-tr="שסותר את דעותיו" x="380" y="74" text-anchor="middle" style="fill:var(--ink,#262338);font-size:15px;font-weight:700;direction:ltr;unicode-bidi:isolate">that contradicts his views</text><text class="l-he" x="380" y="74" text-anchor="middle" style="fill:var(--ink,#262338);font-size:15px;font-weight:700">שסותר את דעותיו</text><text class="l-src" data-tr="מבקרים: &quot;פוגעים במרכז באופן שרירותי&quot; ← נענשים" x="380" y="92" text-anchor="middle" style="fill:var(--ink,#262338);font-size:13px;font-weight:400;direction:ltr;unicode-bidi:isolate">critics: ‘arbitrarily against the center’ → punished</text><text class="l-he" x="380" y="92" text-anchor="middle" style="fill:var(--ink,#262338);font-size:13px;font-weight:400">מבקרים: &quot;פוגעים במרכז באופן שרירותי&quot; ← נענשים</text></g>
+<g class="qbox"><rect x="100.0" y="186" width="560" height="76" rx="14" style="fill:var(--c-rose-soft,#FCE6EC);stroke:none" filter="url(#zvc-sh)"/><text class="l-src" data-tr="עמיתים לא מזהירים עוד" x="380" y="218" text-anchor="middle" style="fill:var(--ink,#262338);font-size:15px;font-weight:700;direction:ltr;unicode-bidi:isolate">colleagues prevented from counseling</text><text class="l-he" x="380" y="218" text-anchor="middle" style="fill:var(--ink,#262338);font-size:15px;font-weight:700">עמיתים לא מזהירים עוד</text><text class="l-src" data-tr="מפני טעויות אפשריות" x="380" y="238" text-anchor="middle" style="fill:var(--ink,#262338);font-size:15px;font-weight:700;direction:ltr;unicode-bidi:isolate">against possible mistakes</text><text class="l-he" x="380" y="238" text-anchor="middle" style="fill:var(--ink,#262338);font-size:15px;font-weight:700">מפני טעויות אפשריות</text></g>
+<g class="qbox"><rect x="100.0" y="334" width="560" height="96" rx="14" style="fill:var(--c-rose-soft,#FCE6EC);stroke:var(--c-rose,#C8325A);stroke-width:2.2" filter="url(#zvc-sh)"/><text class="l-src" data-tr="סיכוי גדל לתוצאות, מכוונות ולא מכוונות," x="380" y="367" text-anchor="middle" style="fill:var(--ink,#262338);font-size:15px;font-weight:700;direction:ltr;unicode-bidi:isolate">the possibility of intended or unintended</text><text class="l-he" x="380" y="367" text-anchor="middle" style="fill:var(--ink,#262338);font-size:15px;font-weight:700">סיכוי גדל לתוצאות, מכוונות ולא מכוונות,</text><text class="l-src" data-tr="של &quot;הרפתקה בחוץ&quot;" x="380" y="386" text-anchor="middle" style="fill:var(--ink,#262338);font-size:15px;font-weight:700;direction:ltr;unicode-bidi:isolate">consequences of foreign adventure</text><text class="l-he" x="380" y="386" text-anchor="middle" style="fill:var(--ink,#262338);font-size:15px;font-weight:700">של &quot;הרפתקה בחוץ&quot;</text><text class="l-src" data-tr="ופעולות" x="380" y="406" text-anchor="middle" style="fill:var(--ink,#262338);font-size:15px;font-weight:400;direction:ltr;unicode-bidi:isolate">and actions</text><text class="l-he" x="380" y="406" text-anchor="middle" style="fill:var(--ink,#262338);font-size:15px;font-weight:400">ופעולות</text></g>
+<text class="l-src" data-tr="&quot;ההתפתחות הזו מנעה...&quot;" x="396.0" y="156" text-anchor="start" style="fill:var(--muted,#625D78);font-size:13px;font-weight:500;direction:ltr;unicode-bidi:isolate">“This development has prevented…”</text><text class="l-he" x="396.0" y="156" text-anchor="end" style="fill:var(--muted,#625D78);font-size:13px;font-weight:500">&quot;ההתפתחות הזו מנעה...&quot;</text>
+<text class="l-src" data-tr="&quot;מעגל קסמים שעלול להגדיל...&quot;" x="396.0" y="304" text-anchor="start" style="fill:var(--muted,#625D78);font-size:13px;font-weight:500;direction:ltr;unicode-bidi:isolate">“a vicious cycle that may increase…”</text><text class="l-he" x="396.0" y="304" text-anchor="end" style="fill:var(--muted,#625D78);font-size:13px;font-weight:500">&quot;מעגל קסמים שעלול להגדיל...&quot;</text>
+</svg></div>
+</figure>
 <button class="learned" type="button" data-topic="t7" aria-pressed="false">✓ סימנתי כנלמד</button></div></details>
 
   <div class="card">
     <h3>ביקורת ומחלוקות שהטקסט עצמו מציג</h3>
-    <p>המאמר מביא גם עמדה חיובית: לפי חוקר סיני שהוא מצטט, ריכוז הכוח יצר את הבסיס הפנימי לסמכות ולאמינות של סין כמעצמה. <span class="ref">עמ' 86</span> הוא גם מכיר בכך שהשיטה הקודמת סבלה מפיצול ומחוסר תיאום. <span class="ref">עמ' 78</span> <span class="ref">עמ' 84</span></p>
+    <p>ג'או מכיר בכך שהשיטה הקודמת סבלה מפיצול ומחוסר תיאום, ומביא את העמדה החיובית של חוקר סיני על ריכוז הכוח (נושא 7). <span class="ref">עמ' 78</span> <span class="ref">עמ' 84</span> <span class="ref">עמ' 86</span></p>
     <details class="box expand"><summary>⊕ הרחבה — לא מהחומר הנלמד: איך להשתמש במאמר בעבודה</summary><div class="in">
       <p><b>למה הוא מתאים.</b> הוא חזק כמקור למבנה: מי מחליט, דרך אילו גופים, ומה השתנה ומתי. הוא חלש יותר כהוכחה לכך שהריכוז כבר גרם לטעויות.</p>
       <p><b>שלוש נקודות לביקורת:</b></p>
