@@ -1172,6 +1172,49 @@ ol.turns p{margin:0;font-size:14px}
 ol.turns p.why{font-size:12.5px;color:var(--muted)}
 ol.turns p.why b{font-weight:600}
 
+/* ---------- 2.0.3 · נתונים בבריף: פס מבט-על, והפירוט לפי סוג הנתון (יועד, 18.12) ----------
+   בלי JS ובהדפסה: רשימת השורות של 2.0.1 (מספר, יחידה, טקסט, הקשר), הכול גלוי.
+   עם JS (.dx): כל המספרים בפס אחד; לחיצה פותחת מתחת את הנתון, שמתחיל ב"מראה ש...". */
+.brief-fold .box.data .num .from,.brief-fold .box.data .num .unit{display:block;font:500 12.5px/1.3 var(--body);color:var(--muted);white-space:normal;margin-top:3px}
+.brief-fold .box.data .num .from{margin-top:2px}
+.brief-fold .box.data .num{flex-direction:column}
+.dg-h{margin:10px 0 0;font-size:13px;font-weight:600;color:var(--muted)}
+.dg-h:first-child{margin-top:0}
+/* פסי השוואה: רק ממספרים שכתובים במקור; הנתון עצמו (li.me) בצבע */
+ol.dbars{list-style:none;margin:7px 0 4px;padding:0;display:grid;gap:4px;max-width:440px;grid-column:2}
+ol.dbars li{display:grid;grid-template-columns:74px minmax(0,1fr) 52px;gap:8px;align-items:center;font-size:12.5px}
+ol.dbars li b{font-weight:400}
+ol.dbars li.me b{font-weight:700}
+ol.dbars li i{display:block;height:9px;border-radius:5px;background:var(--c-gray-soft,#F1F0F5);position:relative;overflow:hidden}
+ol.dbars li i::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:var(--w,0);border-radius:5px;background:color-mix(in srgb,var(--muted) 45%,transparent)}
+ol.dbars li.me i::before{background:var(--accent)}
+ol.dbars li span{font-variant-numeric:tabular-nums;unicode-bidi:isolate;direction:ltr;text-align:right}
+ol.dbars li.me span{font-weight:700}
+/* תג שינוי: כיוון וגודל; מספר שחישבנו נושא span.mine "חישוב שלי" */
+.dtag{display:inline-block;grid-column:2;justify-self:start;font:600 12.5px/1.3 var(--body);border-radius:12px;padding:4px 10px;margin:4px 0 2px;background:var(--accent-soft);color:var(--accent)}
+.dtag.up{background:var(--c-green-soft,#E2F4EA);color:var(--c-green,#2D8A57)}
+.dtag.down{background:var(--c-rose-soft,#FCE6EC);color:var(--c-rose,#C8325A)}
+.dtag.est{background:var(--c-amber-soft,#FDF1DC);color:var(--c-amber,#B7720B)}
+.dtag.up::before{content:"▲ "}.dtag.down::before{content:"▼ "}
+.dtag .mine{font-weight:400;font-size:11.5px;color:var(--muted);border:1px dashed var(--rule);border-radius:6px;padding:0 5px;margin-inline-start:6px}
+/* מצב פס (JS) */
+.dx .dstrip{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));margin:2px 0 4px}
+.dx .dstrip button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;padding:12px 6px;border-inline-start:1px solid var(--rule);border-radius:12px;min-height:44px;transition:background .15s}
+.dx .dstrip button:first-child{border-inline-start:0}
+.dx .dstrip button:hover,.dx .dstrip button[aria-pressed="true"]{background:var(--accent-soft)}
+.dx .dstrip button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.dx .dstrip .big{display:block;font:700 26px/1.1 var(--body);color:var(--accent);white-space:nowrap;unicode-bidi:isolate}
+.dx .dstrip .cap{display:block;font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.3}
+.dx .box.data{display:none;border-top:1px solid var(--rule);border-bottom:0;padding:12px 4px 4px;grid-template-columns:1fr}
+.dx .box.data.on{display:grid}
+.dx .box.data > .num{display:none}
+.dx .box.data > p,.dx .box.data > ol.dbars,.dx .box.data > .dtag{grid-column:1}
+.dx .box.data p.dclaim{font-weight:600}
+.dx .box.data p.dclaim .lbl2{font-weight:400;color:var(--muted)}
+.dx .box.data .dctx .dhide{display:none}
+@media (max-width:560px){.dx .dstrip{grid-template-columns:repeat(2,minmax(0,1fr))}.dx .dstrip button:nth-child(odd){border-inline-start:0}ol.dbars li{grid-template-columns:60px minmax(0,1fr) 44px}}
+@media print{.dx .dstrip{display:none}.dx .box.data{display:grid!important;grid-template-columns:170px 1fr;border-top:0;border-bottom:1px solid var(--rule)}.dx .box.data > .num{display:flex}.dx .box.data p.dclaim{display:none}.dx .box.data .dctx .dhide{display:inline}.dx .box.data > p,.dx .box.data > ol.dbars,.dx .box.data > .dtag{grid-column:2}}
+
 </style>
 <script>
 document.documentElement.classList.add('js');
@@ -1330,13 +1373,17 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
       <summary><b>נתונים</b><small>· 4</small></summary>
       <div class="in">
         <div class="data-row">
-        <div class="box data"><span class="num"><bdi dir="ltr">$5.2B → $8B</bdi></span><p>ההוצאה על ענייני חוץ <span class="ref">עמ' 82</span></p>
+        <div class="box data" data-type="change"><span class="num"><bdi dir="ltr">$8B</bdi><span class="from">מ-<bdi dir="ltr">$5.2B</bdi></span><span class="unit">הוצאה על ענייני חוץ</span></span><p>ההוצאה על ענייני חוץ <span class="ref">עמ' 82</span></p>
+          <ol class="dbars"><li data-v="5.2"><b>2012</b><i></i><span>5.2</span></li><li class="me" data-v="8"><b>2017</b><i></i><span>8</span></li></ol>
+          <span class="dtag up"><bdi dir="ltr">+54%</bdi> בחמש שנים<span class="mine">חישוב שלי</span></span>
           <p class="dctx"><span><b>יחידה:</b> מיליארדי דולרים</span><span><b>תקופה:</b> סוף 2012 עד סוף 2017</span><span><b>לעומת:</b> צמיחת התוצר, שהייתה נמוכה במידה ניכרת</span><span><b>תומך בטענה:</b> שי חיזק את משרד החוץ במשאבים</span> <span class="ref">עמ' 82</span></p></div>
-        <div class="box data"><span class="num">14.3</span><p>ביקורי חוץ של שי בשנה, בממוצע <span class="ref">עמ' 80</span></p>
+        <div class="box data" data-type="cmp"><span class="num">14.3<span class="unit">ביקורים בשנה</span></span><p>ביקורי חוץ של שי בשנה, בממוצע <span class="ref">עמ' 80</span></p>
+          <ol class="dbars"><li class="me" data-v="14.3"><b>שי</b><i></i><span>14.3</span></li><li data-v="13.9"><b>אובמה</b><i></i><span>13.9</span></li><li data-v="12.3"><b>טראמפ</b><i></i><span>12.3</span></li></ol>
           <p class="dctx"><span><b>יחידה:</b> ביקורים בשנה, וכ-34 ימים בחו"ל</span><span><b>תקופה:</b> לפני הקורונה</span><span><b>לעומת:</b> אובמה 13.9 מדינות ו-25 ימים, טראמפ 12.3 ו-23</span><span><b>תומך בטענה:</b> שי מנהל את הדיפלומטיה באופן אישי</span> <span class="ref">עמ' 80</span></p></div>
-        <div class="box data"><span class="num">52</span><p>בכירים שהגישו לשי דוח עבודה אישי בכתב <span class="ref">עמ' 77</span></p>
+        <div class="box data" data-type="single"><span class="num">52<span class="unit">בכירים</span></span><p>בכירים שהגישו לשי דוח עבודה אישי בכתב <span class="ref">עמ' 77</span></p>
           <p class="dctx"><span><b>מי נבדק:</b> בכירי המפלגה והמדינה, לפי ההודעה הרשמית</span><span><b>לעומת:</b> תקופת חו, שבה הפוליטבירו דיווח כגוף לוועדה המרכזית</span><span><b>תומך בטענה:</b> האחריות עברה מהמוסד למנהיג</span> <span class="ref">עמ' 77</span></p></div>
-        <div class="box data"><span class="num">160+</span><p>מדינות שיוצגו בפסגת המפלגות ביולי 2021 <span class="ref">עמ' 83</span></p>
+        <div class="box data" data-type="change"><span class="num"><bdi dir="ltr">160+</bdi><span class="from">מ-120</span><span class="unit">מדינות בפסגה</span></span><p>מדינות שיוצגו בפסגת המפלגות ביולי 2021 <span class="ref">עמ' 83</span></p>
+          <ol class="dbars"><li data-v="120"><b>2017</b><i></i><span>120</span></li><li class="me" data-v="160"><b>2021</b><i></i><span><bdi dir="ltr">160+</bdi></span></li></ol>
           <p class="dctx"><span><b>מי נבדק:</b> יותר מ-500 מנהיגי מפלגות וארגונים ויותר מ-10,000 נציגים</span><span><b>לעומת:</b> 120 מדינות במפגש של דצמבר 2017</span><span><b>תומך בטענה:</b> הדיפלומטיה המפלגתית התרחבה ונעשתה גלויה</span> <span class="ref">עמ' 83</span></p></div>
         </div>
       </div>
@@ -2461,6 +2508,68 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
     });
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(run, 60); }); else setTimeout(run, 60);
+})();
+
+/* ---------- 2.0.3 · נתונים בבריף: פס מבט-על ופירוט לפי סוג ----------
+   כל קבוצת נתונים (div.data-row, או div.data-group כשמחלקים לפי טענה) הופכת לפס של מספרים.
+   לחיצה על מספר מציגה מתחת את הקופסה שלו. הקופסאות עצמן לא משוכפלות: הן רק מוסתרות ומוצגות,
+   כך שבלי JS, בייצוא ובהדפסה כל הנתונים גלויים כרשימה. */
+(function(){
+  'use strict';
+  function txt(n){ return (n.textContent || '').replace(/\s+/g, ' ').trim(); }
+  function run(){
+    Array.prototype.forEach.call(document.querySelectorAll('.brief-fold[data-kind="data"]'), function(fold){
+      var groups = fold.querySelectorAll('.data-group, .data-row');
+      Array.prototype.forEach.call(groups, function(g){
+        if(g.classList.contains('data-row') && g.closest('.data-group')) return;
+        var boxes = Array.prototype.filter.call(g.querySelectorAll('.box.data'), function(b){ return b.querySelector('.num'); });
+        if(boxes.length < 2) return;
+        boxes.forEach(function(b){
+          /* "מראה ש..." בראש הפירוט, מתוך "תומך בטענה" שב-dctx */
+          var claim = Array.prototype.find.call(b.querySelectorAll('.dctx > span'), function(s){ var k = s.querySelector('b'); return k && /^תומך בטענה/.test(txt(k)); });
+          if(claim && !b.querySelector('.dclaim')){
+            var p = document.createElement('p'); p.className = 'dclaim';
+            var l = document.createElement('span'); l.className = 'lbl2'; l.textContent = 'מראה ש';
+            p.appendChild(l); p.appendChild(document.createTextNode(txt(claim).replace(/^תומך בטענה:\s*/, '')));
+            b.insertBefore(p, b.querySelector('.num').nextSibling); claim.classList.add('dhide');
+          }
+          /* כשיש פסי השוואה, "לעומת" כבר מוצג בפסים */
+          var bars = b.querySelector('ol.dbars');
+          if(bars){
+            /* "לעומת" מוסתר רק אם כל המספרים שבו כבר מופיעים בפסים; אחרת הוא נשאר (לא מאבדים מידע) */
+            var have = []; Array.prototype.forEach.call(bars.querySelectorAll('li > *'), function(c){ have = have.concat(txt(c).match(/\d+(?:[.,]\d+)?/g) || []); });
+            Array.prototype.forEach.call(b.querySelectorAll('.dctx > span'), function(s){ var k = s.querySelector('b'); if(!k || !/^לעומת/.test(txt(k))) return;
+              var ns = txt(s).replace(txt(k), '').match(/\d+(?:[.,]\d+)?/g);
+              if(ns && ns.every(function(n){ return have.indexOf(n) >= 0; })) s.classList.add('dhide'); });
+            var lis = bars.querySelectorAll('li[data-v]'), max = 0;
+            Array.prototype.forEach.call(lis, function(li){ max = Math.max(max, parseFloat(li.dataset.v) || 0); });
+            Array.prototype.forEach.call(lis, function(li){ if(max) li.querySelector('i') && li.querySelector('i').style.setProperty('--w', ((parseFloat(li.dataset.v) || 0) / max * 100).toFixed(1) + '%'); });
+          }
+        });
+        var strip = document.createElement('div'); strip.className = 'dstrip'; strip.setAttribute('role', 'group'); strip.setAttribute('aria-label', 'הנתונים');
+        boxes.forEach(function(b, i){
+          var num = b.querySelector('.num'), big = '', cap = [];
+          Array.prototype.forEach.call(num.childNodes, function(c){
+            if(c.nodeType === 1 && (c.classList.contains('from') || c.classList.contains('unit'))) cap.push(txt(c));
+            else big += c.textContent;
+          });
+          var bt = document.createElement('button'); bt.type = 'button'; bt.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+          var s1 = document.createElement('span'); s1.className = 'big'; s1.textContent = big.trim(); s1.dir = 'ltr';
+          var s2 = document.createElement('span'); s2.className = 'cap'; s2.textContent = cap.join(' · ');
+          bt.appendChild(s1); if(cap.length) bt.appendChild(s2);
+          bt.addEventListener('click', function(){
+            boxes.forEach(function(x, j){ x.classList.toggle('on', j === i); });
+            Array.prototype.forEach.call(strip.children, function(x, j){ x.setAttribute('aria-pressed', j === i ? 'true' : 'false'); });
+          });
+          strip.appendChild(bt);
+        });
+        boxes[0].classList.add('on');
+        var h = g.querySelector(':scope > .dg-h'); g.insertBefore(strip, h ? h.nextSibling : g.firstChild);
+        g.classList.add('dx');
+      });
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
 })();
 
 </script>
