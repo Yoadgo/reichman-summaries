@@ -1229,6 +1229,12 @@ def course_items(c):
 
 
 # ---------------------------------------------------------------- build
+def sibling_semester(courses, key):
+    """The semester label of the other courses in the same folder, for a course with no summaries and no profile."""
+    labels = [x["meta"]["semester"] for k, c in courses.items() if k[0] == key[0] for x in c["items"] if x["meta"].get("semester")]
+    return max(sorted(set(labels)), key=labels.count) if labels else ""
+
+
 def build():
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -1256,21 +1262,27 @@ def build():
         key = (s["rel"].parts[0], s["rel"].parts[1])
         c = courses.setdefault(key, {"dir": key, "items": []})
         c["items"].append(s)
-    for i, (key, c) in enumerate(sorted(courses.items(), key=lambda kv: (semester_key(kv[0][0]), kv[0][1]))):
+    # a course with assignments only (סיכומים/מטלות/*.md, no summaries yet) is a course too (יועד 21.12)
+    for d in sorted(SRC.glob("*/*/סיכומים/מטלות")):
+        key = d.relative_to(SRC).parts[:2]
+        if key not in courses and not key[0].startswith((".", "_")) and parse_tasks(key):
+            courses[key] = {"dir": key, "items": []}
+    # courses without summaries take their colour last, so the other courses keep theirs
+    for i, (key, c) in enumerate(sorted(courses.items(), key=lambda kv: (not kv[1]["items"], semester_key(kv[0][0]), kv[0][1]))):
         c["hue"] = HUES[i % len(HUES)]
     for key, c in courses.items():
         prof = parse_profile(SRC / key[0] / key[1] / PROFILE)
-        first = max(c["items"], key=lambda x: x["updated"])
+        first = max(c["items"], key=lambda x: x["updated"]) if c["items"] else {"meta": {}}
         c["name"] = first["meta"].get("course") or key[1].strip()
         c["type"] = first["meta"].get("course-type") or prof.get("type", "")
         c["lecturer"] = first["meta"].get("lecturer") or prof.get("lecturer", "")
-        c["semester"] = first["meta"].get("semester") or prof.get("semester") or key[0].strip()
+        c["semester"] = first["meta"].get("semester") or prof.get("semester") or sibling_semester(courses, key) or key[0].strip()
         c["assessment"] = prof.get("assessment", "")
         c["icon"] = prof.get("icon", "")
         c["short"], c["glyph"] = prof.get("short", ""), prof.get("glyph", "")
         c["dates"] = prof["dates"]
         c["planned"] = prof["lessons"]
-        c["updated"] = max(x["updated"] for x in c["items"])
+        c["updated"] = max([x["updated"] for x in c["items"]] or [t_["fm"].get("fetched") or git_date(t_["rel"].with_suffix(".md")) for t_ in parse_tasks(key)])
         c["url"] = url(key[0], key[1], "index.html")
         lessons = sorted([x for x in c["items"] if x["kind"] == "lesson"], key=lambda x: x["range"] or (99, 99))
         readings = [x for x in c["items"] if x["kind"] == "reading"]
@@ -1423,6 +1435,8 @@ def count_line(c):
         parts.append(f"{len(c['readings'])} קריאות")
     if c.get("practices"):
         parts.append(f"{len(c['practices'])} תרגולים")
+    if not c["items"]:
+        parts.append("מטלה אחת" if len(c["tasks"]) == 1 else f"{len(c['tasks'])} מטלות")
     return " · ".join(parts)
 
 
@@ -1586,9 +1600,10 @@ def write_course(c):
 def course_tile(c, latest=False):
     badge = f'<span class="x-pill">עודכן לאחרונה · {short_date(c["updated"])}</span>' if latest else f'<span>עודכן {short_date(c["updated"])}</span>'
     meta = " · ".join(x for x in (c["lecturer"], c["assessment"] and c["type"] and "קורס " + c["type"]) if x)
+    wrap = "" if re.search("[א-ת]", c["name"]) else ' style="white-space:normal"'   # in RTL the ellipsis would eat the start of an English name
     return (f'<a class="x-tile x-hue" style="--h:{c["hue"]}" href="{c["url"]}" data-x-items="{course_items(c)}">'
             f'<span class="x-kick"><span><i class="x-dot"></i>{esc(c["type"] and "קורס " + c["type"])}</span>{badge}</span>'
-            f'<span class="x-name"><i class="x-ico">{course_icon(c)}</i>{esc(c["name"])}</span><span class="tgist">{esc(c["lecturer"])}</span>'
+            f'<span class="x-name"{wrap}><i class="x-ico">{course_icon(c)}</i>{esc(c["name"])}</span><span class="tgist">{esc(c["lecturer"])}</span>'
             f'<span class="x-new x-news" hidden style="align-self:flex-start"></span>'
             f'<span class="x-bar"></span><span class="x-bar-t"></span>'
             f'<span class="x-foot"><span>{count_line(c)}</span><b>לעמוד הקורס ←</b></span></a>')
@@ -1633,7 +1648,7 @@ def write_home(courses, summaries):
         by_sem.setdefault(c["semester"], []).append(c)
     sems = sorted(by_sem, key=semester_key, reverse=True)
     current = sems[0]
-    now = sorted(by_sem[current], key=lambda c: c["updated"], reverse=True)
+    now = sorted(by_sem[current], key=lambda c: (bool(c["items"]), c["updated"]), reverse=True)   # assignments-only courses last
     newest = max(summaries, key=lambda s: (s["updated"], str(s["rel"])))
     last = newest["updated"]
     hero = ('<section class="hero x-home-hero"><div><p class="course">סיכומי לימודים · אוניברסיטת רייכמן</p>'
