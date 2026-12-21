@@ -549,6 +549,7 @@ html.x2.x2-hm main.wrap{max-width:none!important;padding-inline:clamp(20px,3vw,4
 .x-lp-t{color:var(--muted);margin:2px 0 0;font-size:14px}
 .x-lp-b{max-width:85ch}.x-lp-b h4{margin:14px 0 4px;font-size:14px}.x-lp-b p{margin:0}.x-lp-b ul{margin:0;padding-inline-start:20px}.x-lp-b li{margin:4px 0}
 .x-lp-l{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px!important}
+.x-rd{border-top:1px solid var(--rule);padding:10px 0}.x-rd p{margin:4px 0!important}.x-rd small{color:var(--muted);font-weight:400}.x-rd summary{cursor:pointer;color:var(--accent);padding:8px 0}.x-rd ol{margin:4px 0;padding-inline-start:20px}.x-rd .x-btn{display:inline-block;margin-top:6px}
 .x-lpd{border:0;padding:0;background:none;color:var(--ink);width:min(680px,calc(100vw - 24px));max-height:88dvh;overflow:auto;border-radius:18px}
 .x-lpd::backdrop{background:rgba(0,0,0,.45)}
 .x-lpd .x-lp{margin:0;padding:20px 22px;border-radius:18px}.x-lpd h2{padding-inline-end:40px}

@@ -22,23 +22,36 @@
   const name = d => (gap(d) === 0 ? 'היום' : gap(d) === 1 ? 'מחר' : 'יום ' + DAYS[d.getDay()]) + ', ' + d.getDate() + '.' + (d.getMonth() + 1);
   rows = rows.filter(r => new Date(r.end) > now).sort((a, b) => a.start < b.start ? -1 : 1);
   const ul = (h, xs) => xs && xs.length ? '<h4>' + h + '</h4><ul>' + xs.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '';
-  const ST = {have: 'בתיקייה', downloaded: 'ירדה לתיקייה', link: 'קישור במודל', missing: 'לא נמצאה'};
+  const ST = {have: 'בתיקייה', downloaded: 'ירדה לתיקייה', link: 'קישור', missing: 'לא נמצאה', listed: 'בסילבוס'};
   const hue = r => ' x-hue" style="--h:' + (HUES[r.course] || 235) + '"';
   const topic = r => r.extra ? 'מפגש נוסף באותו יום' : r.topic ? esc(r.topic) : r.ai && r.ai.topic ? (r.ai.sure ? '' : 'כנראה: ') + esc(r.ai.topic) : 'הנושא עוד לא ידוע';
   function content(r) {
     const a = r.ai;
     const links = (r.own ? '<a class="x-btn" href="' + path(r.own) + '">הסיכום של השיעור כבר מוכן ←</a>' : '') +
       (r.prev ? '<a class="x-btn" href="' + path(r.prev.u) + '">לחזור על סיכום שיעור ' + esc(r.prev.n) + ' ←</a>' : '');
-    const reads = (r.readings || []).map(x => '<li>' + (/^https:\/\//.test(x.url || '') ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.cite) + '</a>' : '<bdi>' + esc(x.cite) + '</bdi>') +
-      (x.pages ? ' (עמ\' <bdi>' + esc(x.pages) + '</bdi>)' : '') + ' <small>' + (ST[x.state] || '') + '</small></li>').join('');
+    /* קריאה עם סיכום: הבריף שלו מוצג, "להרחיב" פותח את ההסברים, ומשם לסיכום המלא (אם הוא כבר באתר) */
+    const cite = x => (/^https:\/\//.test(x.url || '') ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.cite) + '</a>' : '<bdi>' + esc(x.cite) + '</bdi>') +
+      (x.pages ? ' (עמ\' <bdi>' + esc(x.pages) + '</bdi>)' : '') + ' <small>' + (x.brief ? '' : ST[x.state] || '') + '</small>';
+    const read = x => {
+      const b = x.brief;
+      if (!b) return '<div class="x-rd"><b>' + cite(x) + '</b></div>';
+      return '<div class="x-rd"><b>' + cite(x) + '</b><p dir="auto">' + esc(b.gist) + '</p>' +
+        '<ul>' + b.ideas.filter(i => i[0]).map(i => '<li>' + esc(i[0]) + '</li>').join('') + '</ul>' +
+        '<details><summary>להרחיב</summary>' + (b.claim ? '<p><b>הטענה המרכזית:</b> ' + esc(b.claim) + '</p>' : '') +
+        '<ol>' + b.ideas.map(i => '<li>' + (i[0] ? '<b>' + esc(i[0]) + '</b> ' : '') + esc(i[1]) + '</li>').join('') + '</ol></details>' +
+        (x.full ? '<a class="x-btn" href="' + path(x.full) + '">הסיכום המלא ←</a>' : '<small>הסיכום המלא מוכן ומחכה ל"תעלה"</small>') + '</div>';
+    };
+    const all = r.readings || [], must = all.filter(x => !x.unmarked), other = all.filter(x => x.unmarked);
+    const reads = (must.length ? '<h4>קריאות חובה</h4>' + must.map(read).join('') : '') +
+      (other.length ? '<h4>קריאות מהסילבוס (לא מסומן אם חובה)</h4>' + other.map(read).join('') : '');
     return (a ? ul('מה לזכור מהשיעור הקודם', a.recap) + '<h4>מה צפוי</h4><p>' + esc(a.expect) + '</p>' + ul('שאלות להקשיב להן', a.questions)
       : '<p>ההכנה נכתבת יום לפני השיעור, אחרי 15:00.</p>') +
-      (reads ? '<h4>קריאות חובה</h4><ul>' + reads + '</ul>' : '') + (links ? '<p class="x-lp-l">' + links + '</p>' : '');
+      reads + (links ? '<p class="x-lp-l">' + links + '</p>' : '');
   }
   /* דף הקורס: ההכנה לשיעור הבא, פתוחה */
   if (COURSE) {
     const r = rows.find(x => x.course === COURSE && !x.extra);
-    if (!r || !r.ai) return;
+    if (!r || (!r.ai && !(r.readings || []).length)) return;
     box.innerHTML = '<div class="x-lp' + hue(r) + '><h2>הכנה לשיעור הבא · ' + name(new Date(r.start)) + ', <bdi>' + r.start.slice(11, 16) + '</bdi><small>רק אתה רואה</small></h2>' +
       '<p class="x-lp-t">' + topic(r) + '</p><div class="x-lp-b">' + content(r) + '</div></div>';
     box.hidden = false;
