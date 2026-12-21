@@ -93,6 +93,31 @@ function dueLbl(iso){if(!iso)return '';var d=new Date(iso+'T23:59:00'),n=Math.ce
 function taskHTML(u){var on=u.u===CU,isCur=u===curUnit,kids=u.kids||[];
   return '<div class="x2-unit x2-task'+(isCur?' cur':'')+'"><a class="x2-tn x2-l1'+(on?' on':'')+'" href="'+href(u.u)+'"'+(on?' aria-current="page"':'')+'><i>'+I.task+'</i><span class="x2-t">'+esc(u.t)+'</span><span class="x2-e">'+dueLbl(u.due)+'</span></a>'+
     (kids.length?'<div class="x2-kid">'+kids.map(kidRow).join('')+'</div>':'')+'</div>';}
+/* lessons that were, the next one, and future ones (22.12). A lesson with no summary comes from D.sched (number + date).
+   A summary whose lesson is still ahead (written early from the slides) stays with the future ones, as a link. */
+var NOW=today();
+function dm(iso){var p=iso.split('-');return (+p[2])+'.'+(+p[1]);}
+function dayGap(iso){return Math.round((new Date(iso+'T12:00:00')-new Date(NOW+'T12:00:00'))/864e5);}
+function dayLbl(iso){var g=dayGap(iso);return g===0?'היום':g===1?'מחר':dm(iso);}
+function lessonNo(x){return +String(x.n).split('–')[0]||0;}
+var LS=(function(){var sc=D.sched||[],past=[],ahead=[],rest=[],has=sc.length||D.units.some(function(u){return u.d;});
+  D.units.forEach(function(u){if(u.k!=='lesson')rest.push(u);else(u.d&&u.d>NOW?ahead:past).push(u);});
+  var any=D.units.some(function(u){return u.k==='lesson';});
+  sc.forEach(function(s){if(s.d>=NOW)ahead.push(s);else if(any)past.push(s);});
+  past.sort(function(a,b){return lessonNo(a)-lessonNo(b);});ahead.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0;});
+  return {has:has,rest:rest,past:past,next:ahead[0]||null,later:ahead.slice(1)};})();
+function schedRow(a,b,cls,e){var n=b.n>a.n?a.n+'–'+b.n:a.n;
+  return '<div class="x2-unit x2-sc '+cls+'"><div class="x2-tn x2-l1"><i><bdi dir="ltr">'+esc(n)+'</bdi></i><span class="x2-t">'+esc(b!==a||!a.t?(b!==a?'שיעורים ':'שיעור ')+n:a.t)+'</span><span class="x2-e x2-sd">'+esc(e)+'</span></div></div>';}
+function aheadRow(x,cls){if(x.u)return unitHTML(x).replace('x2-unit','x2-unit '+cls).replace('<span class="x2-e">','<span class="x2-e x2-sd">'+dayLbl(x.d)+' ');return schedRow(x,x,cls,dayLbl(x.d));}
+function lessonsHTML(){
+  if(!LS.has)return D.units.length?'<div class="x2-tg">שיעורים</div>'+D.units.map(unitHTML).join(''):'';
+  var h=LS.rest.map(unitHTML).join(''),i=0,P=LS.past;
+  if(P.length)h+='<div class="x2-tg">שיעורים שהיו</div>';
+  while(i<P.length){if(P[i].u){h+=unitHTML(P[i]);i++;continue;}
+    var j=i;while(j+1<P.length&&!P[j+1].u&&P[j+1].n===P[j].n+1)j++;h+=schedRow(P[i],P[j],'was','אין סיכום');i=j+1;}
+  if(LS.next)h+='<div class="x2-tg x2-tgn">השיעור הבא</div>'+aheadRow(LS.next,'nx');
+  if(LS.later.length)h+='<div class="x2-tg">שיעורים עתידיים</div>'+LS.later.map(function(x){return aheadRow(x,'fut');}).join('');
+  return h;}
 function courseProgress(){var n=0,t=0;all.forEach(function(x){t+=x.tot||0;n+=Math.min(nLearned(x.u)+(x.u===CU?0:0),x.tot||0);});return {n:n,t:t};}
 function tile(r,on){return '<a class="x2-cr'+(on?' on':'')+'" href="'+href(r.u)+'" title="'+esc(r.name)+'" style="--h:'+r.h+'"'+(on?' aria-current="true"':'')+'><span class="x2-tile">'+glyph(r.g)+'</span><small>'+esc(r.s)+'</small></a>';}
 function treeHTML(){
@@ -103,7 +128,7 @@ function treeHTML(){
   h+=D.pages.map(function(k){var on=k.u===CU;
     return '<a class="x2-tn x2-lk'+(on?' on':'')+'" href="'+href(k.u)+'"'+(on?' aria-current="page"':'')+'>'+I.list+'<span class="x2-t">'+esc(k.t)+'</span></a>'+(on&&k.parts.length?'<div class="x2-unit cur"><div class="x2-kid">'+partsBlock(k,true)+'</div></div>':'');}).join('');
   if(D.tasks.length)h+='<div class="x2-tg">מטלות ועבודות</div>'+D.tasks.map(taskHTML).join('');
-  if(D.units.length)h+='<div class="x2-tg">שיעורים</div>'+D.units.map(unitHTML).join('');
+  h+=lessonsHTML();
   if(D.loose.length)h+='<div class="x2-tg">כללי לקורס</div><div class="x2-unit'+(curUnit&&!curUnit.par&&D.loose.indexOf(curUnit)>=0?' cur':'')+'"><div class="x2-kid x2-loose">'+D.loose.map(kidRow).join('')+'</div></div>';
   return h;}
 var aside=document.createElement('aside');aside.className='x2-pane';aside.id='x2';aside.setAttribute('aria-label','ניווט בקורס');
@@ -360,6 +385,9 @@ if(PAGE==='summary'){
 
 /* ---------- course page: continue, what's new ---------- */
 if(PAGE==='course'){
+  var nl0=$('#x2-nextl'),nx1=LS.next;
+  if(nl0&&nx1){var g1=dayGap(nx1.d);
+    nl0.innerHTML='<i><bdi dir="ltr">'+esc(nx1.n)+'</bdi></i><span><small>השיעור הבא</small><b>'+esc(nx1.t||'שיעור '+nx1.n)+'</b></span><em>'+(g1<2?dayLbl(nx1.d)+' · ':'')+dm(nx1.d)+(g1>1?' · בעוד '+g1+' ימים':'')+'</em>';nl0.hidden=false;}
   var mine=Object.keys(visits).filter(function(u){return all.some(function(x){return dec(x.u)===u;});}).sort(function(a,b){return visits[b].t-visits[a].t;});
   var cont=$('#x2-cont');
   if(cont){var target=mine[0]?byU(all.filter(function(x){return dec(x.u)===mine[0];})[0].u):all[0];

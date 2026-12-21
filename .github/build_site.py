@@ -26,6 +26,7 @@ Your own files are never changed; only the output folder is written.
 Usage: python3 .github/build_site.py [source_dir] [output_dir]
 """
 import datetime
+import unicodedata
 import base64
 import hashlib
 import html
@@ -1282,6 +1283,7 @@ def build():
         c["short"], c["glyph"] = prof.get("short", ""), prof.get("glyph", "")
         c["dates"] = prof["dates"]
         c["planned"] = prof["lessons"]
+        c["ldates"] = lesson_dates().get(unicodedata.normalize("NFC", key[1]).strip(), {})
         c["updated"] = max([x["updated"] for x in c["items"]] or [t_["fm"].get("fetched") or git_date(t_["rel"].with_suffix(".md")) for t_ in parse_tasks(key)])
         c["url"] = url(key[0], key[1], "index.html")
         lessons = sorted([x for x in c["items"] if x["kind"] == "lesson"], key=lambda x: x["range"] or (99, 99))
@@ -1680,7 +1682,7 @@ def write_home(courses, summaries):
             f'<span class="x-head"><b>{esc(c["name"])}</b><small style="-webkit-line-clamp:3">{esc(c["assessment"])}</small></span></a>' for c in now if c["assessment"]) + "</div>"
     if dl or any(c["assessment"] for c in now):
         me.append(f'<div class="x-me-c x-list"><span class="x-kick"><span>מטלות ומבחנים</span></span>{dl_html}</div>')
-    body = [hero, sec("איפה אני עומד", sub="נשמר בדפדפן הזה בלבד", extra=agent_pill()), f'<div class="x-me n{len(me)}">' + "".join(me) + "</div>"]
+    body = [hero, '<section id="x-prep" hidden></section>', sec("איפה אני עומד", sub="נשמר בדפדפן הזה בלבד", extra=agent_pill()), f'<div class="x-me n{len(me)}">' + "".join(me) + "</div>"]
 
     # 2. courses of the current semester: equal cards, newest-updated first
     body.append(sec(f"הקורסים שלי · {current}", len(now)))
@@ -1704,7 +1706,7 @@ def write_home(courses, summaries):
         data = json.dumps(d, ensure_ascii=False).replace("</", "<\\/")
         html_ = html_.replace("</head>", NAV2_HEAD.format(root="", crs=json.dumps("home"), course="false") + "</head>", 1)
         html_ = html_.replace("</body>", f'<script id="x2-data" type="application/json">{data}</script>'
-                                         '<script src="nav2.js" data-root="" data-page="home" data-u="index.html"></script>\n</body>', 1)
+                                         '<script src="nav2.js" data-root="" data-page="home" data-u="index.html"></script>' + prep_tag("", courses=courses.values()) + '\n</body>', 1)
     (OUT / "index.html").write_text(html_, encoding="utf-8")
 
 
@@ -2072,6 +2074,48 @@ def nav2_commands(text):
     return out
 
 
+def lesson_dates():
+    """{course folder: {lesson number: ISO date}}. The study agent writes the file from the calendar: numbers and dates only, no hours."""
+    try:
+        return json.loads((ASSETS / "lesson-dates.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def iso_date(text):
+    """'2026-12-21' / '21.12.2026' -> ISO; anything else -> ''."""
+    m = re.match(r"\s*(\d{4})-(\d\d)-(\d\d)", text or "")
+    if m:
+        return "-".join(m.groups())
+    m = re.match(r"\s*(\d{1,2})\.(\d{1,2})\.(\d{4})\s*$", text or "")
+    return f"{m.group(3)}-{int(m.group(2)):02d}-{int(m.group(1)):02d}" if m else ""
+
+
+def nav2_schedule(c):
+    """Lessons of the course that have no summary: [{n, d, t}]. The browser splits them into past and future by today's date."""
+    done = [l["range"] for l in c["lessons"] if l["range"]]
+    topic = {}
+    for rng, _, title in c["planned"]:
+        for k in range(rng[0], rng[1] + 1) if rng else ():
+            topic[k] = title
+    dates = {int(k): v for k, v in c["ldates"].items()}
+    return [{"n": k, "d": dates[k], "t": topic.get(k, "")} for k in sorted(dates) if not any(a <= k <= b for a, b in done)]
+
+
+def lesson_day(c, l):
+    """The day a summarized lesson took (or will take) place: from the summary itself, otherwise from the calendar."""
+    return iso_date(l["meta"].get("date")) or (c["ldates"].get(str(l["range"][1]), "") if l["range"] else "")
+
+
+def prep_tag(root, c=None, courses=()):
+    """The private preparation box. The content comes from Firestore and only the owner may read it (site-assets/prep.js)."""
+    if not FIREBASE_CONFIG:
+        return ""
+    nfc = lambda x: unicodedata.normalize("NFC", x).strip()
+    hues = json.dumps({nfc(x["dir"][1]): x["hue"] for x in ([c] if c else courses)}, ensure_ascii=False)
+    return f'<script src="{root}prep.js" defer data-prep data-root="{root}" data-course="{esc(nfc(c["dir"][1]) if c else "")}" data-hues="{esc(hues)}"></script>'
+
+
 def nav2_unit(s):
     tag = kind_label(s) if s["kind"] in ("practice", "reading", "combined", "page") else ""
     n = num(s["range"]).replace("<bdi dir=\"ltr\">", "").replace("</bdi>", "") if s["kind"] == "lesson" and s["range"] else ""
@@ -2107,7 +2151,7 @@ def nav2_prepare(courses):
             order.append(su(x))
         for l in c["lessons"]:
             kids = [nav2_unit(r) for r in l["practs"] + l["reads"]]
-            units.append(dict(nav2_unit(l), kids=kids))
+            units.append(dict(nav2_unit(l), kids=kids, d=lesson_day(c, l)))
             order += [su(l)] + [k["u"] for k in kids]
         loose = [nav2_unit(r) for r in c["practices"] + c["readings"] if not r.get("home") and not r.get("task")]
         tasks = [nav2_task(t_) for t_ in c["tasks"]]
@@ -2124,9 +2168,9 @@ def nav2_prepare(courses):
         short, glyph = c["mark"]
         c["nav2"] = {"c": {"name": c["name"], "s": short, "g": glyph, "h": c["hue"], "lect": c["lecturer"], "u": c["url"],
                            "links": links},
-                     "rail": rail, "units": units, "loose": loose, "order": order, "pages": [nav2_unit(x) for x in c["pages"]], "tasks": tasks,
+                     "rail": rail, "units": units, "sched": nav2_schedule(c), "loose": loose, "order": order, "pages": [nav2_unit(x) for x in c["pages"]], "tasks": tasks,
                      "glyphs": {r["g"]: GLYPHS.get(r["g"], GLYPHS["book"]) for r in rail}}
-    for f in ("nav2.js", "nav2.css"):
+    for f in ("nav2.js", "nav2.css", "prep.js"):
         shutil.copy2(ASSETS / f, OUT / f)
 
 
@@ -2164,7 +2208,8 @@ def nav2_course(c):
             f'<h1 class="title">{esc(c["name"])}</h1><div class="meta"><span>{count_line(c)}</span>'
             f'<span class="x2-cprog" data-x2-prog></span></div></section>')
     dl = deadline_rows(c)
-    ov = ('<a class="x2-cont" id="x2-cont" href="#" hidden><span class="x2-cont-t"><small>להמשיך מאיפה שעצרת</small><b></b><em></em></span>'
+    ov = ('<div class="x2-nextl" id="x2-nextl" hidden></div><section id="x-prep" hidden></section>'
+          '<a class="x2-cont" id="x2-cont" href="#" hidden><span class="x2-cont-t"><small>להמשיך מאיפה שעצרת</small><b></b><em></em></span>'
           '<span class="x2-go">המשך</span></a>'
           '<h2 class="x2-gl" id="x2-new-h" hidden>חדש מאז הביקור הקודם</h2><div class="x2-list" id="x2-new" hidden></div>'
           '<h2 class="x2-gl">מועדים קרובים</h2>'
@@ -2200,7 +2245,7 @@ def nav2_course(c):
     body = hero + f'<div class="tabs" hidden><nav role="tablist">{tabs}</nav></div>' + "".join(
         f'<section class="pane" id="{pid}">{h}</section>' for pid, _, h in panes)
     tail = (f'<script id="x2-data" type="application/json">{nav2_data(c)}</script>'
-            f'<script src="{root}nav2.js" data-root="{root}" data-page="course" data-u="{c["url"]}"></script>')
+            f'<script src="{root}nav2.js" data-root="{root}" data-page="course" data-u="{c["url"]}"></script>' + prep_tag(root, c))
     html_ = page(f'{c["name"]} · סיכומי לימודים', root, body, crumbs(root, (c["name"], None)), kind="course",
                  hue=c["hue"], concepts_href="#p-concepts", course=c["name"], tail=tail,
                  og_desc=strip_tags(" · ".join(x for x in (c["lecturer"], count_line(c)) if x)))
