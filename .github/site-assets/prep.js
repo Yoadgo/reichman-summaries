@@ -39,7 +39,7 @@
         '<ul>' + b.ideas.filter(i => i[0]).map(i => '<li>' + esc(i[0]) + '</li>').join('') + '</ul>' +
         '<details><summary>להרחיב</summary>' + (b.claim ? '<p><b>הטענה המרכזית:</b> ' + esc(b.claim) + '</p>' : '') +
         '<ol>' + b.ideas.map(i => '<li>' + (i[0] ? '<b>' + esc(i[0]) + '</b> ' : '') + esc(i[1]) + '</li>').join('') + '</ol></details>' +
-        (x.full ? '<a class="x-btn" href="' + path(x.full) + '">הסיכום המלא ←</a>' : '<small>הסיכום המלא מוכן ומחכה ל"תעלה"</small>') + '</div>';
+        (x.full ? '<a class="x-btn" href="' + path(x.full) + '">הסיכום המלא ←</a>' : '<small>הסיכום המלא עוד לא באתר</small>') + '</div>';
     };
     const all = r.readings || [], must = all.filter(x => !x.unmarked), other = all.filter(x => x.unmarked);
     const reads = (must.length ? '<h4>קריאות חובה</h4>' + must.map(read).join('') : '') +
