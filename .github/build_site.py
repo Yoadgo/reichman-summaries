@@ -1655,7 +1655,7 @@ def write_home(courses, summaries):
     last = newest["updated"]
     hero = ('<section class="hero x-home-hero"><div><p class="course">סיכומי לימודים · אוניברסיטת רייכמן</p>'
             f'<h1 class="title">{esc(current)}</h1>'
-            f'<div class="meta"><span>{len(courses)} קורסים</span><span>{len(summaries)} סיכומים</span><span>עודכן {short_date(last)}</span></div></div>'
+            f'<div class="meta"><span>{len(courses)} קורסים</span><span>{len(summaries)} סיכומים</span><span>עודכן {short_date(last)}</span>{agent_pill()}</div></div>'
             f'<button class="x-search" type="button" id="search" data-x-search>{ICON_SEARCH}<span class="x-ph">חיפוש: קורס, נושא, מושג, טקסט</span><kbd>/</kbd></button></section>')
 
     def sec(title, count="", sub="", extra=""):
@@ -1663,16 +1663,8 @@ def write_home(courses, summaries):
         sb = f'<small>{esc(sub)}</small>' if sub else ""
         return f'<h2 class="x-sec">{esc(title)}{c}{extra}{sb}</h2>'
 
-    # 1. personal status: where I stopped, what's new, deadlines (one panel, not course cards)
+    # 1. today + tomorrow (private, prep.js fills it) and the deadlines, side by side. One screen on a computer (יועד 22.12)
     me = []
-    me.append(f'<a class="x-me-c x-cont x-hue" id="x-cont" style="--h:{newest["course"]["hue"]}" href="{su(newest)}">'
-              f'<span class="x-kick"><span>מומלץ להתחיל כאן</span></span>'
-              f'<b>{esc(full_title(newest))}</b><span class="x-where">{esc(newest["course"]["name"])} · הסיכום האחרון שנוסף</span>'
-              f'<span class="x-where x-cont-at"></span><span class="x-foot"><span class="x-btn">להמשיך לקרוא ←</span></span></a>')
-    all_ = esc(json.dumps([[su(s), s["learned"], s["updated"], full_title(s), s["course"]["name"]] for s in summaries], ensure_ascii=False))
-    me.append(f'<div class="x-me-c" id="x-newsbox" data-all="{all_}"><span class="x-kick"><span>מה חדש מאז הביקור</span></span>'
-              f'<span class="x-big-n">·</span><span class="tgist x-nb-t"></span><div class="x-rows x-nb-l" style="border:0"></div>'
-              f'<span class="x-bar" style="margin-top:auto"></span><span class="x-bar-t"></span></div>')
     dl = sorted(r for c in now for r in deadline_rows(c, True))
     if dl:
         dl_html = f'<div class="x-rows x-dl">{"".join(r for _, r in dl)}</div>'
@@ -1682,14 +1674,14 @@ def write_home(courses, summaries):
             f'<span class="x-head"><b>{esc(c["name"])}</b><small style="-webkit-line-clamp:3">{esc(c["assessment"])}</small></span></a>' for c in now if c["assessment"]) + "</div>"
     if dl or any(c["assessment"] for c in now):
         me.append(f'<div class="x-me-c x-list"><span class="x-kick"><span>מטלות ומבחנים</span></span>{dl_html}</div>')
-    body = [hero, '<section id="x-prep" hidden></section>', sec("איפה אני עומד", sub="נשמר בדפדפן הזה בלבד", extra=agent_pill()), f'<div class="x-me n{len(me)}">' + "".join(me) + "</div>"]
+    body = [hero, '<div class="x-now"><section id="x-prep" hidden></section>' + (f'<div class="x-me n1">{me[0]}</div>' if me else "") + "</div>"]
 
     # 2. courses of the current semester: equal cards, newest-updated first
     body.append(sec(f"הקורסים שלי · {current}", len(now)))
     body.append('<div class="x-courses">' + "".join(course_tile(c, i == 0) for i, c in enumerate(now)) + "</div>")
 
     # 3. recently added summaries
-    recent = sorted(summaries, key=lambda s: (s["updated"], str(s["rel"])), reverse=True)[:3]
+    recent = sorted(summaries, key=lambda s: (s["updated"], str(s["rel"])), reverse=True)[:5]
     body.append(sec("נוסף לאחרונה", len(recent)))
     body.append('<div class="x-rows x-recent">' + "".join(row_for(s) for s in recent) + "</div>")
 
