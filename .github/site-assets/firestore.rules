@@ -16,6 +16,10 @@ service cloud.firestore {
         allow read: if isOwner();
       }
     }
+    // מצגות השיעורים: כל מי שמחובר קורא. הכתיבה רק מהמק עם מפתח שירות, שעוקף את הכללים.
+    match /decks/{document=**} {
+      allow read: if request.auth != null;
+    }
     // אזור פרטי של בעל האתר (לוח הסוכן). הכתיבה מהמק נעשית עם מפתח שירות, שעוקף את הכללים.
     match /admin/{document=**} {
       allow read: if isOwner();

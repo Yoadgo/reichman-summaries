@@ -73,7 +73,8 @@ def auth_script(root, open_page=False):
         return ""
     flag = ' data-open="1"' if open_page else ""
     return (f'<script type="module" src="{root}auth.js" data-x-auth data-root="{root}" data-sdk="{FIREBASE_SDK}" '
-            f'data-cfg="{html.escape(json.dumps(FIREBASE_CONFIG), quote=True)}"{flag}></script>')
+            f'data-cfg="{html.escape(json.dumps(FIREBASE_CONFIG), quote=True)}"{flag}></script>'
+            + ("" if open_page else f'<script src="{root}slides.js" defer data-root="{root}"></script>'))
 
 
 ICONS = [("גרעינ", "⚛️"), ("סין", "🐉"), ("משחקים", "♟️"), ("נתונים", "📊"), ("SQL", "📊"), ("בינה מלאכותית", "🤖"),
@@ -1767,7 +1768,7 @@ def write_account_pages(summaries):
     """Login assets, the owner's back dashboard and the 'what is stored' page (only with Firebase configured)."""
     if not FIREBASE_CONFIG:
         return
-    for f in ("auth.js", "admin.js"):
+    for f in ("auth.js", "admin.js", "slides.js", "slides.css"):
         shutil.copy2(ASSETS / f, OUT / f)
     for f in ASSETS.glob("admin-*.js"):          # לשוניות נוספות בדשבורד (למשל admin-agent.js)
         shutil.copy2(f, OUT / f.name)
@@ -1808,7 +1809,7 @@ def write_pwa(summaries, courses):
     sw = f"""const CACHE='sum-{digest}';
 const FILES={json.dumps(files, ensure_ascii=False)};
 self.addEventListener('install',e=>{{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(FILES.map(u=>fetch(u,{{cache:'reload'}}).then(r=>r.ok?c.put(u,r):null).catch(()=>null)))).then(()=>self.skipWaiting()));}});
-self.addEventListener('activate',e=>{{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));}});
+self.addEventListener('activate',e=>{{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&k!=='x-decks').map(k=>caches.delete(k)))).then(()=>self.clients.claim()));}});
 self.addEventListener('fetch',e=>{{if(e.request.method!=='GET')return;
   e.respondWith(fetch(e.request,{{cache:'no-cache'}}).then(r=>{{const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));return r;}})
     .catch(()=>caches.match(e.request,{{ignoreSearch:true}}).then(r=>r||caches.match('index.html'))));}});
