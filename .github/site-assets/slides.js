@@ -99,25 +99,34 @@ var links=[];(function(){var seen={};
   links.forEach(function(l){l.n.sort(function(a,b){return a-b;});});})();
 
 /* ---------- state ---------- */
-var on=false,strip=null,inner=null,lines=null,grip=null,btn=null,raf=0,cols=1,cur=null,rest=null,rlines=null,run=false,W=200,LEFT=0;
+var on=false,strip=null,inner=null,lines=null,grip=null,raf=0,cols=1,cur=null,rest=null,rlines=null,run=false,W=200,LEFT=0;
 var WANT=+get('sl-w')||0;                       /* the width he dragged to, 0 = automatic */
 function visible(){return on&&WIDE.matches&&pane&&pane.classList.contains('on');}
 function clear(){[strip,lines,grip,rest,rlines].forEach(function(x){if(x)x.remove();});strip=inner=lines=grip=rest=rlines=null;run=false;H.classList.remove('sl-run');cur=null;hidePop();mark(null);}
-var GAP=52,ROW=16;
+var GAP=52,ROW=16,MINW=120,BASE=0,fit=true,SAMPLE='הידע כמערכת חוקים: לומדים את היריב לעומק, מפענחים דפוסים, ומחנכים את הקברניט. עובדת ברוב הימים';
+/* הכלל: בשורת טקסט נשארים לפחות 85 תווים (ואם יש מקום, אותו רוחב כמו בלי שקפים). השקפים מקבלים רק את מה שנשאר, ואם לא נשאר מספיק הם לא מוצגים.
+   הבלוק כולו (שקפים, רווח, טקסט) ממורכז בשטח שליד העץ. */
 function sizes(){
-  var tree=parseFloat(getComputedStyle(document.body).paddingInlineStart)||0,room=H.clientWidth-tree,z=H.classList.contains('x2-fs-s')?.9:1;
-  var m=$('main.wrap'),probe=el('span');probe.style.cssText='position:absolute;visibility:hidden;width:85ch;font:'+getComputedStyle(m).font;document.body.appendChild(probe);var ideal=probe.offsetWidth+32;probe.remove();
-  var side=Math.max(12,Math.min(28,room*.02)),pad=Math.max(12,Math.min(22,room*.016));GAP=Math.round(Math.max(56,Math.min(76,room*.055)));   /* air: screen edge, tree edge, between slides and text */
-  var free=room-pad-GAP-side,most=Math.max(210,room*.28),spare=free-ideal,w=Math.round(Math.max(148,Math.min(WANT||16+.8*(Math.max(Math.min(210,free*.26),Math.min(spare,most))-16),free-420))),main=Math.min(ideal,free-w);
-  var rest0=Math.max(0,free-w-main);pad+=rest0*.2;GAP+=Math.round(rest0*.4);W=w;LEFT=side+rest0*.4;cols=1;   /* what is left over on a very wide screen is shared by the three gaps */
+  var tree=parseFloat(getComputedStyle(document.body).paddingInlineStart)||0,room=H.clientWidth-tree,small=H.classList.contains('x2-fs-s');
+  var m=$('main.wrap'),z=parseFloat(getComputedStyle(m).zoom)||1,probe=el('span');probe.style.cssText='position:absolute;visibility:hidden;width:85ch;font:'+getComputedStyle(m).font;document.body.appendChild(probe);var base=Math.round((probe.offsetWidth+32)*(small?1:z));   /* רוחב העמודה בלי שקפים */
+  probe.style.width='auto';probe.style.whiteSpace='nowrap';probe.textContent=SAMPLE.slice(0,85);var floor=Math.min(base,Math.ceil((probe.offsetWidth+100)*z));probe.remove();   /* 85 תווים בפועל בשורה, כולל השוליים של הכרטיס */
+  GAP=Math.round(Math.max(40,Math.min(64,room*.045)));
+  fit=room-floor-GAP-20>=MINW;if(!fit)return false;
+  var main=base,side=Math.max(12,Math.min(28,room*.02)),pad=Math.max(12,Math.min(22,room*.016)),free=room-pad-side-Math.round(Math.max(56,Math.min(76,room*.055)));
+  var most=Math.max(210,room*.28),auto=Math.max(148,Math.min(16+.8*(Math.max(Math.min(210,free*.26),Math.min(free-main,most))-16),free-420));
+  var want=Math.max(MINW,WANT||auto);main=Math.round(Math.max(floor,Math.min(base,room-GAP-20-want)));   /* כשצפוף: הטקסט מוותר על האוויר, לא על 85 התווים */
+  var w=Math.round(Math.max(MINW,Math.min(want,room-main-GAP-20))),edge=Math.floor((room-w-GAP-main)/2);
+  W=w;LEFT=edge;BASE=room-main-GAP;cols=1;
+  var nz=function(q){var e=$(q);return e&&parseFloat(getComputedStyle(e).zoom)||1;};
   var set=function(k,v){H.style.setProperty(k,v+'px');};
-  set('--sl-pad',pad/z);set('--sl-main',main/z);set('--sl-w',w);set('--sl-left',LEFT);set('--sl-mainpx',main);set('--sl-tree',tree);H.style.setProperty('--sl-cols',cols);}
+  set('--sl-pad',edge/z);set('--sl-main',main/z);set('--sl-next',main/nz('.x2-next'));set('--sl-nextpad',edge/nz('.x2-next'));
+  set('--sl-w',w);set('--sl-left',LEFT);set('--sl-mainpx',main/nz('body>footer'));set('--sl-footpad',edge/nz('body>footer'));set('--sl-gap',GAP);H.style.setProperty('--sl-cols',cols);return true;}
 function paint(){cancelAnimationFrame(raf);raf=requestAnimationFrame(draw);}
 function draw(){
-  var v=visible();H.classList.toggle('sl-on',v);if(btn)btn.setAttribute('aria-pressed',v);
+  var v=visible()&&sizes();H.classList.toggle('sl-on',v);
   if(!v){clear();return;}
   if(!deck){load(paint);return;}
-  sizes();if(!strip)build();drawRest();if(run)wires();here();}
+  if(!strip)build();drawRest();if(run)wires();here();}
 function thumb(n){var t=el('button','sl-t','<img alt="" loading="lazy" src="'+deck.s[n-1]+'"><b>'+label(n)+'</b>');t.type='button';t.dataset.n=n;t.style.aspectRatio=deck.w+'/'+deck.h;t.setAttribute('aria-label',longName(n)+': '+chapter(n));return t;}
 function build(){
   strip=el('section','sl-strip','<header class="sl-head"><b>מצגת</b><small></small>'+'<span class="x2-deck sl-pdf" role="button" tabindex="0" data-deck="'+MAIN.id+'" title="פתיחת המצגת (PDF)" aria-label="פתיחת המצגת (PDF)">'+sv('<path d="M14 4h6v6M20 4l-8 8M10 5H5v14h14v-5"/>')+'</span>'+'<button type="button" data-s="x" title="חזרה לשקפים שליד הטקסט" aria-label="חזרה לשקפים שליד הטקסט">'+sv('<path d="M6 6l12 12M18 6 6 18"/>')+'</button></header><div class="sl-in"></div><button type="button" class="sl-back">'+sv('<path d="M12 19V5M6 11l6-6 6 6"/>')+'<span></span></button>');
@@ -129,11 +138,11 @@ function build(){
   $('[data-s=x]',strip).addEventListener('click',function(){runOff();});
   inner.addEventListener('scroll',function(){hidePop();requestAnimationFrame(wires);},{passive:true});
   grip.addEventListener('pointerdown',function(e){e.preventDefault();grip.setPointerCapture(e.pointerId);H.classList.add('sl-drag');});
-  grip.addEventListener('pointermove',function(e){if(grip.hasPointerCapture(e.pointerId))width(e.clientX-GAP/2-LEFT);});
+  grip.addEventListener('pointermove',function(e){if(grip.hasPointerCapture(e.pointerId))width(2*(e.clientX-GAP/2)-BASE);   /* the block stays centred, so the edge moves at half speed */});
   ['pointerup','pointercancel'].forEach(function(k){grip.addEventListener(k,function(){H.classList.remove('sl-drag');});});
   grip.addEventListener('dblclick',function(){width(0);});
   grip.addEventListener('keydown',function(e){var d=e.key==='ArrowRight'?20:e.key==='ArrowLeft'?-20:0;if(d){e.preventDefault();e.stopPropagation();width(strip.offsetWidth+d);}});}
-function width(w){WANT=w?Math.max(148,Math.round(w)):0;put('sl-w',WANT);paint();}
+function width(w){WANT=w?Math.max(MINW,Math.round(w)):0;put('sl-w',WANT);paint();}
 
 /* ---------- at rest: every slide beside its paragraph ---------- */
 var SVG='http://www.w3.org/2000/svg',GX=10,GY=10,X0=10;
@@ -152,9 +161,9 @@ function drawRest(){
     var ls=links.filter(function(l){return l.t===t&&!!l.shut===!t.open;});if(!ls.length)return;
     var tr=t.getBoundingClientRect(),top=tr.top+sy,bot=tr.bottom+sy;
     if(!t.open){                                     /* a closed chapter: one row of its slides, as many as fit */
-      var mh=Math.min(tr.height-12,52),mw=mh/ar,l=ls[0],yy=top+(tr.height-mh)/2;
+      var mh=Math.min(tr.height-12,52),l=ls[0],mw=Math.min(mh/ar,w,Math.max(64,LEFT+X0+w-86)),yy;mh=mw*ar;yy=top+(tr.height-mh)/2;
       cards.push({n:l.n[0],l:l,x:X+w-mw,y:yy,w:mw,h:mh,mini:l.n.length});
-      if(l.n.length>1){var m=el('button','sl-more',l.n.length+' שקפים');m.type='button';m.title='פתיחת הפרק';m.style.cssText='left:'+(X+w-mw-82)+'px;top:'+(yy+mh/2-13)+'px';m.addEventListener('click',function(){t.open=true;});rest.appendChild(m);}
+      if(l.n.length>1&&LEFT+X0+w-mw-82>=2){var m=el('button','sl-more',l.n.length+' שקפים');m.type='button';m.title='פתיחת הפרק';m.style.cssText='left:'+(X+w-mw-82)+'px;top:'+(yy+mh/2-13)+'px';m.addEventListener('click',function(){t.open=true;});rest.appendChild(m);}
       out+=P('M'+(tr.left-2)+' '+(yy+mh/2)+' H'+(X+w+(l.n.length>1?8:4)),l.n[0]);return;}
     var gs=ls.map(function(l){var r=l.b.getBoundingClientRect();return {l:l,n:l.n.slice(),y:r.top+sy,x:r.left-7,mid:r.top+sy+Math.min(r.height/2,14),bot:bot-6};}).sort(function(a,b){return a.y-b.y;});
     /* a slide that already stands close by is not shown twice: the second paragraph gets its own line to it */
@@ -188,7 +197,7 @@ function runOn(y){if(run||!strip)return;hidePop();mark(null);clearTimeout(offT);
   if(best){var t=inner.children[best-1];inner.scrollTop=t.offsetTop+t.offsetHeight/2-(y-inner.getBoundingClientRect().top);}
   fly(inner,from);wires();}
 function runOff(){if(!run)return;hidePop();var from=rects(inner);run=false;H.classList.remove('sl-run');here();fly(rest,from);}
-function over(x){return on&&rest&&x>=0&&x<LEFT+W+8;}
+function over(x){return on&&rest&&x>=LEFT-12&&x<LEFT+W+8;}
 document.addEventListener('wheel',function(e){if(box){if(e.ctrlKey){e.preventDefault();if(e.deltaY>4)shut();}return;}
   if(!over(e.clientX))return;e.preventDefault();clearTimeout(offT);
   if(e.ctrlKey){var t=e.target.closest&&e.target.closest('.sl-t');if(t&&e.deltaY<-2)open(+t.dataset.n);return;}     /* pinch = full screen */
@@ -257,9 +266,8 @@ document.addEventListener('click',function(e){var c=e.target.closest&&e.target.c
 function set(v){on=v;put('sl-on',on?'1':'0');
   if(on&&pane&&!pane.classList.contains('on')){var a=$('#x2 a[data-pane="p-content"]');if(a)a.click();}paint();}
 if(pane&&Object.keys(map).length){
-  var hero=$('main .hero'),nav=$('.x2-hnav',hero);if(!nav){nav=el('nav','x2-hnav');hero.appendChild(nav);}
-  btn=el('button','sl-btn',ICO+'<span>שקפים</span>');btn.type='button';btn.title='הצגת שקפי המצגת לצד הסיכום';nav.insertBefore(btn,nav.firstChild);
-  btn.addEventListener('click',function(){set(!visible());});
+  /* הכיבוי וההדלקה: בחלון "תצוגה" שליד העץ (nav2.js קורא את window.xSlides) */
+  window.xSlides={on:function(){return on;},fits:function(){sizes();return fit;},toggle:function(){set(!on);}};
   var ro=new ResizeObserver(function(){if(visible())paint();});ro.observe(pane);
   addEventListener('resize',paint);addEventListener('load',paint);
   addEventListener('scroll',function(){hidePop();if(rest)requestAnimationFrame(function(){if(!on)return;here();if(run&&Date.now()-lastRun>400)wires();});},{passive:true});
@@ -267,7 +275,7 @@ if(pane&&Object.keys(map).length){
   new MutationObserver(function(){if(on)paint();}).observe(pane,{attributes:true,attributeFilter:['class']});
   var seen=H.className;new MutationObserver(function(){var c=H.className.replace(/\s*\b(sl-on|sl-drag|sl-run|x2-hide-top|x2-vw)\b/g,'');if(c!==seen){seen=c;if(on)paint();}}).observe(H,{attributes:true,attributeFilter:['class']});
   document.body.addEventListener('transitionend',function(e){if(e.target===document.body&&on)paint();});
-  on=get('sl-on')==='1';paint();}
+  on=get('sl-on')!=='0';paint();}
 }
 
 /* ---------- start: after sign-in ---------- */

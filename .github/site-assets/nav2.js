@@ -196,6 +196,7 @@ function viewHTML(){var b=[];
   b.push('<h5>תצוגה</h5>');
   b.push('<div class="x2-vr"><span>גודל טקסט</span>'+(MOB.matches?seg(MSZ.map(function(v){return ['ms-'+v,v];}),'ms-'+MS()):seg([['fs-s','קטן'],['fs-m','רגיל']],H.classList.contains('x2-fs-s')?'fs-s':'fs-m'))+'</div>');
   if(document.querySelector('.modesw'))b.push(tog('brief','קריאה מהירה','רק שורת העיקר של כל פרק',document.body.classList.contains('brief')));
+  if(window.xSlides&&!MOB.matches&&matchMedia('(min-width:900px)').matches)b.push(tog('slides','שקפים ליד הטקסט',window.xSlides.fits()?'שקפי המצגת לצד הסיכום':'המסך צר מדי להצגה כרגע',window.xSlides.on()));
   if(document.querySelector('.refsw')){var rs=$('.refsw');b.push(tog('src','מספרי מקור','שקף 4, כיתה 5 ליד כל טענה',rs.getAttribute('aria-pressed')==='true'||rs.classList.contains('on')));}
   b.push('<div class="x2-vr"><span>מצב</span>'+seg([['th-auto','אוטו'],['th-day','יום'],['th-night','לילה']],themeMode())+'</div>');
   b.push('<button type="button" class="x2-vp" data-a="print">'+I.print+'<span>הדפסה או PDF</span></button>');
@@ -232,6 +233,7 @@ function act(a){
   if(a==='fold'){if(TAB.matches){H.classList.toggle('x2-drawer');return;}var on1=!H.classList.contains('x2-fold');H.classList.toggle('x2-fold',on1);try{localStorage.setItem('x2-fold',on1?'1':'0');}catch(e){}return;}
   if(a==='print'){sheet('');H.classList.remove('x2-vw');setTimeout(function(){window.print();},50);return;}
   if(a==='brief'){var on2=!document.body.classList.contains('brief'),b=$('.modesw button[data-mode="'+(on2?'brief':'full')+'"]');if(b)b.click();setTimeout(paintView,30);return;}
+  if(a==='slides'){if(window.xSlides)window.xSlides.toggle();setTimeout(paintView,30);return;}
   if(a==='src'){var r=$('.refsw');if(r)r.click();setTimeout(paintView,30);return;}
   }
 addEventListener('click',function(e){
