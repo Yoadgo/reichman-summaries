@@ -13,7 +13,7 @@
 <meta name="summary:lesson-title" content="תרגול 4: בניית טבלאות ו-ON DELETE">
 <meta name="summary:lecturer" content="תרגול">
 <meta name="summary:date" content="1.12">
-<meta name="summary:sources" content="מצגת התרגול Recitation 7 (שקפים 1–8); סיכום כיתה של טל נתן (תרגול 4)">
+<meta name="summary:sources" content="מצגת התרגול Recitation 7 (שקפים 1–8); סיכום כיתה (תרגול 4)">
 <meta name="summary:readings" content="">
 <meta name="summary:updated" content="2026-12-16">
 <title>מסדי נתונים ו-SQL · תרגול 4 · בניית טבלאות ו-ON DELETE</title>
@@ -1049,7 +1049,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
 <section class="hero">
   <p class="course">מסדי נתונים ו-SQL · תרגול 4</p>
   <h1 class="title">בניית טבלאות ו-<bdi lang="en">ON DELETE</bdi></h1>
-  <div class="meta"><span>תרגול · <bdi lang="en">Recitation 7</bdi></span><span>שייך ל<a href="../שיעורים/שיעור-07_מפתח-זר-ושינוי-טבלאות.html">שיעור 7</a>, ומיישם את <a href="תרגול-03_אכיפת-קרדינליות-ומפתח-סינתטי.html">תרגול 3</a> בקוד</span><span class="unclear">אין תמלול: הסיכום מבוסס על מצגת התרגול ועל סיכום כיתה של טל נתן</span></div>
+  <div class="meta"><span>תרגול · <bdi lang="en">Recitation 7</bdi></span><span>שייך ל<a href="../שיעורים/שיעור-07_מפתח-זר-ושינוי-טבלאות.html">שיעור 7</a>, ומיישם את <a href="תרגול-03_אכיפת-קרדינליות-ומפתח-סינתטי.html">תרגול 3</a> בקוד</span><span class="unclear">אין תמלול: הסיכום מבוסס על מצגת התרגול ועל סיכום כיתה</span></div>
 
   <ul class="chips" id="chips">
     <li><a href="#t1" data-topic="t1"><span class="n">1</span>ארבעת כללי הזהב</a></li>
@@ -1073,7 +1073,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
   <p class="gist"><span class="lbl">בשורה אחת</span>מתרגמים את הקשרים לקוד <bdi lang="en">CREATE TABLE</bdi>: הורים לפני ילדים, טיפוס זהה במפתח הזר, מפתח סינתטי עם AUTO_INCREMENT, והחלטה מפורשת מה קורה לילד כשמוחקים את ההורה. <span class="ref">שקף 2</span> <span class="ref">שקף 3</span></p>
 
   <div class="box flag"><span class="lbl">⚠ על המקורות של הסיכום הזה</span>
-    <p>הסיכום נשען על מצגת התרגול מהמודל ("שקף" מפנה אליה) ועל הרשימות של טל נתן מהתרגול הרביעי (ההפניות אליהן: רשימות התרגול, מפגש 4). הרשימות קצרות מאוד, ולכן כמעט הכול מהמצגת. אין הקלטה או תמלול. <span class="ref">שקף 1</span> <span class="ref">רשימות התרגול, מפגש 4</span></p>
+    <p>הסיכום נשען על מצגת התרגול מהמודל ("שקף" מפנה אליה) ועל רשימות הכיתה מהתרגול הרביעי (ההפניות אליהן: רשימות התרגול, מפגש 4). הרשימות קצרות מאוד, ולכן כמעט הכול מהמצגת. אין הקלטה או תמלול. <span class="ref">שקף 1</span> <span class="ref">רשימות התרגול, מפגש 4</span></p>
     <p><b>מספור.</b> בשקף הפתיחה כתוב <bdi lang="en">Tutorial 7</bdi>, וברשימות זה תרגול 4. כאן נשמר המספור של הרשימות, לפי סדר המפגשים. <span class="ref">שקף 1</span> <span class="ref">רשימות התרגול, מפגש 4</span></p>
     <p><b>מה התרגול מוסיף על ההרצאות.</b> את <bdi lang="en">ON DELETE</bdi>, שלא מופיע בשיעורים: שלוש אפשרויות למה שקורה לשורות הילד כשמוחקים שורה בטבלת ההורה. <span class="ref">שקף 3</span></p>
     <p><b>שתי טעויות בשקפים, שנבדקו בהרצה ב-MySQL.</b> בקוד של שקף 6 יש מפתח זר לטבלה <bdi lang="en">Students</bdi>, שלא נוצרת בשום מקום, והפקודה נכשלת. ושקף 3 אומר ש-RESTRICT הוא ברירת המחדל; בפועל MySQL רושם <bdi lang="en">NO ACTION</bdi>, שמתנהג אותו דבר. הפרטים בנושאים 2 ו-3. <span class="ref">שקף 3</span> <span class="ref">שקף 6</span></p></div>
@@ -1356,7 +1356,7 @@ ON DELETE RESTRICT );</pre><span class="ref">שקף 8</span></div>
   </details>
 </section>
 </main>
-<footer>סיכום תרגול · מסדי נתונים ו-SQL · תרגול 4 (Recitation 7) · מקורות: מצגת התרגול (8 שקפים), סיכום כיתה של טל נתן</footer>
+<footer>סיכום תרגול · מסדי נתונים ו-SQL · תרגול 4 (Recitation 7) · מקורות: מצגת התרגול (8 שקפים), סיכום כיתה</footer>
 <div class="pop" id="pop" role="dialog" hidden></div>
 <script>
 /* =====================================================================

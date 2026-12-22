@@ -13,7 +13,7 @@
 <meta name="summary:lesson-title" content="טבלאות מקשרות, נרמול ותחביר SQL">
 <meta name="summary:lecturer" content="אורי גולדשטיין">
 <meta name="summary:date" content="">
-<meta name="summary:sources" content="מצגת 5 (60 שקפים, נלמדו 1–41); מצגת 4 (שקפים 24–31); סיכום כיתה של טל נתן (הרצאה 5)">
+<meta name="summary:sources" content="מצגת 5 (60 שקפים, נלמדו 1–41); מצגת 4 (שקפים 24–31); סיכום כיתה (הרצאה 5)">
 <meta name="summary:readings" content="">
 <meta name="summary:updated" content="2026-12-16">
 <title>מסדי נתונים ו-SQL · שיעור 5 · טבלאות מקשרות, נרמול ותחביר SQL</title>
@@ -1049,7 +1049,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
 <section class="hero">
   <p class="course">מסדי נתונים ו-SQL · שיעור 5</p>
   <h1 class="title">טבלאות מקשרות, נרמול ותחביר SQL</h1>
-  <div class="meta"><span>אורי גולדשטיין</span><span>מקורות: מצגת 5 (שקפים <bdi dir="ltr">1–41</bdi>), מצגת 4 (שקפים <bdi dir="ltr">24–31</bdi>), סיכום כיתה של טל נתן (הרצאה 5)</span><span class="unclear">אין תמלול: הסיכום מבוסס על המצגות ועל סיכום כיתה של טל נתן</span></div>
+  <div class="meta"><span>אורי גולדשטיין</span><span>מקורות: מצגת 5 (שקפים <bdi dir="ltr">1–41</bdi>), מצגת 4 (שקפים <bdi dir="ltr">24–31</bdi>), סיכום כיתה (הרצאה 5)</span><span class="unclear">אין תמלול: הסיכום מבוסס על המצגות ועל סיכום כיתה</span></div>
 
   <ul class="chips" id="chips">
     <li><a href="#t1" data-topic="t1"><span class="n">1</span>מפתח ראשי לטבלה מקשרת</a></li>
@@ -1078,8 +1078,8 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
   <p class="gist"><span class="lbl">בשורה אחת</span>טבלה מקשרת עדיף לבנות עם מפתח ראשי סינתטי; נרמול מסדר את הטבלאות כדי למנוע כפילויות ואנומליות; ופקודת SQL בנויה מפסקאות, מילות מפתח, מזהים וערכים. <span class="ref">מצגת 4, שקף 26</span> <span class="ref">שקף 4</span> <span class="ref">שקף 30</span></p>
 
   <div class="box flag"><span class="lbl">⚠ על המקורות של הסיכום הזה</span>
-    <p>הסיכום נשען על המצגת החמישית ("שקף" מפנה אליה), על סוף המצגת הרביעית ("מצגת 4, שקף") ועל הרשימות של טל נתן מהמפגש החמישי (סיכום כיתה, הרצאה 5). אין הקלטה או תמלול. <span class="ref">שקף 1</span> <span class="ref">סיכום כיתה, הרצאה 5</span></p>
-    <p><b>מה נלמד במפגש.</b> הרשימות של טל מתחילות בטבלה המקשרת ובנישואים של כוכבי הוליווד, כלומר בשקפים <bdi dir="ltr">24–31</bdi> של מצגת 4, ומסתיימות במוסכמת הכתיבה של הקורס, שהיא שקף 41 של מצגת 5. שקפים <bdi dir="ltr">42–59</bdi> של מצגת 5 (DDL ו-<bdi lang="en">CREATE DATABASE</bdi>) חוזרים בתחילת מצגת 6, ולכן יסוכמו בשיעור 6. <span class="ref">סיכום כיתה, הרצאה 5</span> <span class="ref">מצגת 4, שקף 25</span> <span class="ref">שקף 41</span></p>
+    <p>הסיכום נשען על המצגת החמישית ("שקף" מפנה אליה), על סוף המצגת הרביעית ("מצגת 4, שקף") ועל רשימות הכיתה מהמפגש החמישי (סיכום כיתה, הרצאה 5). אין הקלטה או תמלול. <span class="ref">שקף 1</span> <span class="ref">סיכום כיתה, הרצאה 5</span></p>
+    <p><b>מה נלמד במפגש.</b> רשימות הכיתה מתחילות בטבלה המקשרת ובנישואים של כוכבי הוליווד, כלומר בשקפים <bdi dir="ltr">24–31</bdi> של מצגת 4, ומסתיימות במוסכמת הכתיבה של הקורס, שהיא שקף 41 של מצגת 5. שקפים <bdi dir="ltr">42–59</bdi> של מצגת 5 (DDL ו-<bdi lang="en">CREATE DATABASE</bdi>) חוזרים בתחילת מצגת 6, ולכן יסוכמו בשיעור 6. <span class="ref">סיכום כיתה, הרצאה 5</span> <span class="ref">מצגת 4, שקף 25</span> <span class="ref">שקף 41</span></p>
     <p>שקף "<bdi lang="en">Previously</bdi>" במצגת 5 מסכם את שיעור 4: מודל לוגי, מפתחות זרים, <bdi lang="en">NOT NULL</bdi> ו-UNIQUE, טבלה מקשרת ו-sakila ב-<bdi lang="en">Workbench</bdi>. <span class="ref">שקף 2</span></p>
     <p>שקף 32 של מצגת 4 ריק, ושקף 31 שם (נרמול) הוא פתיח לנושא שמצגת 5 פותחת מחדש. <span class="ref">מצגת 4, שקף 31</span> <span class="ref">שקף 4</span></p></div>
 
@@ -1203,7 +1203,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
       </details>
 
       <h4 id="t1-marriage">כשאותו צירוף חוזר: נישואים</h4>
-      <p>שני אנשים יכולים להתחתן זה עם זה פעמיים, ולכן הקשר כאן לא ייחודי. במקרה כזה צריך לטבלה המקשרת עמודת מפתח ראשי נפרדת. <span class="ref">מצגת 4, שקף 25</span> בדוגמה של טל: אם בני זוג התחתנו, התגרשו והתחתנו שוב, ובטבלה המקשרת המפתח הראשי הוא צירוף שני המפתחות הזרים, הזוג השני יפר את המפתח הראשי. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
+      <p>שני אנשים יכולים להתחתן זה עם זה פעמיים, ולכן הקשר כאן לא ייחודי. במקרה כזה צריך לטבלה המקשרת עמודת מפתח ראשי נפרדת. <span class="ref">מצגת 4, שקף 25</span> בדוגמה מסיכום הכיתה: אם בני זוג התחתנו, התגרשו והתחתנו שוב, ובטבלה המקשרת המפתח הראשי הוא צירוף שני המפתחות הזרים, הזוג השני יפר את המפתח הראשי. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
       <figure class="fig flip">
         <figcaption>טבלת נישואים <span class="redrawn">שורטט מחדש מתוך מצגת 4, שקף 25</span></figcaption>
         <p class="gist"><b>מה רואים כאן:</b> לטבלה יש מפתח ראשי משלה, <bdi lang="en">MARRIAGE_ID</bdi>, ובני הזוג 1 ו-2 מופיעים בשתי שורות. <span class="ref">מצגת 4, שקף 25</span></p>
@@ -1245,7 +1245,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
           <tr><th>חיסרון או פתרון</th><td>לא מאפשר אותו צירוף יותר מפעם אחת. <span class="ref">מצגת 4, שקף 26</span></td><td>ייחודיות, כשצריך, דרך UNIQUE על המפתחות הזרים. <span class="ref">מצגת 4, שקף 26</span></td></tr>
         </tbody>
       </table>
-      <p>לפי הרשימות של טל: אם יש דרישה עסקית שכל זוג יופיע רק פעם אחת, מגדירים UNIQUE על שתי העמודות, ומי שינסה להכניס את אותו זוג שוב יקבל שגיאה. מפתח ראשי על שתי עמודות קשה לשנות אחר כך, ולכן ההמלצה היא להתחיל במפתח ראשי סינתטי של מספרים, לבנות את המפתחות הזרים, ולחשוב אם צריך UNIQUE. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
+      <p>לפי רשימות הכיתה: אם יש דרישה עסקית שכל זוג יופיע רק פעם אחת, מגדירים UNIQUE על שתי העמודות, ומי שינסה להכניס את אותו זוג שוב יקבל שגיאה. מפתח ראשי על שתי עמודות קשה לשנות אחר כך, ולכן ההמלצה היא להתחיל במפתח ראשי סינתטי של מספרים, לבנות את המפתחות הזרים, ולחשוב אם צריך UNIQUE. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
       <p>ארבעת החוקים שיש ברמה הלוגית: PK, FK, UNIQUE ו-<bdi lang="en">NOT NULL</bdi>. <span class="ref">סיכום כיתה, הרצאה 5</span> עוד כלל מהרשימות: בטבלה מקשרת של רבים לרבים לא מקובל NULL במפתח זר. קורס 1 עם סטודנט לא ידוע הוא מצב לא הגיוני, בשונה ממכונית שאף אחד לא שכר, שבה NULL במפתח הזר כן אפשרי. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
       <details class="box selfq">
         <summary>✎ שאלה לתרגול · לא מהחומר הנלמד</summary>
@@ -2013,7 +2013,7 @@ WHERE first_name = 'Tom';</pre><span class="ref">שקף 29</span></div>
 
       <h4 class="cmd" id="cmd-backtick" data-cmd="`…` (גרש אלכסוני)">מילים שמורות וגרש אלכסוני</h4>
       <p class="brief">מילה שמורה אפשר להשתמש בה כשם של טבלה או עמודה רק בתוך גרש אלכסוני. <span class="ref">שקף 34</span></p>
-      <p>חלק ממילות המפתח, כמו SELECT ו-DISTINCT, הן מילים שמורות, ושימוש בהן כמזהים, כמו שמות של טבלאות ועמודות, דורש טיפול מיוחד. <span class="ref">שקף 34</span> טל רשמה את השאלה "מה ההבדל בין מילים שמורות למילות מפתח?", בלי תשובה. <span class="ref">סיכום כיתה, הרצאה 5</span> <span class="xs">לפי השקף, ההבדל הוא שמילה שמורה אי אפשר לשים כמזהה בלי גרש, ומילת מפתח שאינה שמורה כן. <span class="xref">⊕ ניסוח שלי</span></span></p>
+      <p>חלק ממילות המפתח, כמו SELECT ו-DISTINCT, הן מילים שמורות, ושימוש בהן כמזהים, כמו שמות של טבלאות ועמודות, דורש טיפול מיוחד. <span class="ref">שקף 34</span> בסיכום הכיתה נרשמה השאלה "מה ההבדל בין מילים שמורות למילות מפתח?", בלי תשובה. <span class="ref">סיכום כיתה, הרצאה 5</span> <span class="xs">לפי השקף, ההבדל הוא שמילה שמורה אי אפשר לשים כמזהה בלי גרש, ומילת מפתח שאינה שמורה כן. <span class="xref">⊕ ניסוח שלי</span></span></p>
       <div class="codebox"><pre class="code" lang="sql" dir="ltr">CREATE TABLE `distinct` (first INT, last INT);</pre><span class="ref">שקף 34</span></div>
       <p>הגרש כאן הוא הגרש ה"אלכסוני", במקש שליד הספרה 1 במקלדת. <span class="ref">שקף 34</span> בשקף הבא, תרגיל: ליצור טבלה בשם SELECT ולמחוק אותה. <span class="ref">שקף 36</span></p>
       <details class="box practice">
@@ -2117,7 +2117,7 @@ WHERE
   </table>
 </section>
 </main>
-<footer>סיכום שיעור · מסדי נתונים ו-SQL · שיעור 5 · מקורות: מצגת 5 (60 שקפים, נלמדו 1–41), מצגת 4 (שקפים 24–31), סיכום כיתה של טל נתן</footer>
+<footer>סיכום שיעור · מסדי נתונים ו-SQL · שיעור 5 · מקורות: מצגת 5 (60 שקפים, נלמדו 1–41), מצגת 4 (שקפים 24–31), סיכום כיתה</footer>
 <div class="pop" id="pop" role="dialog" hidden></div>
 <script>
 /* =====================================================================
