@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="summary:type" content="lesson">
-<meta name="summary:system-version" content="1.2">
+<meta name="summary:system-version" content="1.6">
+<meta name="summary:skill-version" content="2.4.0">
 <meta name="summary:course" content="מסדי נתונים ו-SQL">
 <meta name="summary:course-type" content="ריאלי">
 <meta name="summary:method" content="מודל; תרגול מעשי (נושא 7)">
@@ -15,7 +16,7 @@
 <meta name="summary:date" content="">
 <meta name="summary:sources" content="מצגת 5 (60 שקפים, נלמדו 1–41); מצגת 4 (שקפים 24–31); סיכום כיתה (הרצאה 5)">
 <meta name="summary:readings" content="">
-<meta name="summary:updated" content="2026-12-16">
+<meta name="summary:updated" content="2026-12-22">
 <title>מסדי נתונים ו-SQL · שיעור 5 · טבלאות מקשרות, נרמול ותחביר SQL</title>
 <style>
 @font-face{font-family:"Rubik";font-weight:400;font-display:swap;src:url(data:font/woff2;base64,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) format("woff2");unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
@@ -247,6 +248,35 @@ details.expand .in{padding:0 16px 14px}
 .flash ul.sub{margin:8px 0 0;padding-inline-start:18px;font-size:14px}
 .flash ul.sub li{margin:3px 0}
 .flash ul.sub .en{display:inline;font-size:12px;margin:0}
+
+/* ---------- 6א. עיקרי השיעור (1.21): בריף קצר. בשורה אחת, רעיונות, מושגים כרשימה קומפקטית, והערות על המקורות מקופלות בסוף ---------- */
+[data-brief] .brief-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+@media (min-width:1360px){[data-brief] .brief-cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+[data-brief] .brief-cols > .card{margin:0}
+[data-brief] .brief-main > .gist{border:0;box-shadow:none;background:transparent;padding:0 14px 0 0;margin:0 0 14px;border-inline-start:4px solid var(--marker-solid);padding-inline-start:14px;border-radius:0}
+[data-brief] .brief-main .qt{margin:0 0 14px}
+[data-brief] .gist .lbl,[data-brief] .card > h3,[data-brief] .deck-head h3{font-size:12.5px;font-weight:600;color:var(--muted);margin:0 0 8px;letter-spacing:0}
+[data-brief] .card{padding-block:18px}
+[data-brief] .deck-head{margin-bottom:4px}
+[data-brief] .ideas li{padding-block:4px;margin:0;font-size:15.5px;line-height:1.55}
+[data-brief] .deck{display:block}
+[data-brief] .flash{display:grid;grid-template-columns:minmax(0,12.5em) minmax(0,1fr);gap:0 18px;padding:10px 2px;margin:0;border:0;border-top:1px solid var(--rule);border-radius:0;background:transparent}
+[data-brief] .flash:first-child{border-top:0}
+[data-brief] .flash .t{grid-column:1;margin:0;font:600 15px/1.35 var(--body)}
+[data-brief] .flash .en{grid-column:1;margin:0;font-size:12.5px}
+[data-brief] .flash .def{grid-column:2;grid-row:1 / span 3;margin:0;font-size:15px;line-height:1.55}
+[data-brief] .flash ul.sub{grid-column:2;margin:0;font-size:14px;color:var(--muted)}
+[data-brief] .flash .hint{display:none}
+[data-brief] .deck.quiz .flash:not(.shown) .def,[data-brief] .deck.quiz .flash:not(.shown) ul.sub{visibility:hidden}
+[data-brief] .deck.quiz .flash{cursor:pointer}
+details.srcnote,details.foldbox{margin:14px 0}
+details.srcnote > summary{cursor:pointer;display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--muted);padding:4px 2px;list-style:none}
+details.srcnote > summary::-webkit-details-marker{display:none}
+details.srcnote > summary span{color:var(--warn)}
+details.srcnote .box.flag{margin-top:8px;font-size:14px}
+details.foldbox > summary{cursor:pointer;padding:14px 18px;border:1px solid var(--rule);border-radius:var(--r-lg);background:var(--surface);font-weight:600}
+details.foldbox[open] > summary{margin-bottom:10px}
+@media (max-width:699.98px){[data-brief] .flash{grid-template-columns:minmax(0,1fr)}[data-brief] .flash .def,[data-brief] .flash ul.sub{grid-column:1;grid-row:auto;margin-top:4px}}
 .quiz .flash{cursor:pointer}
 .quiz .flash:not(.shown) .def,.quiz .flash:not(.shown) ul.sub{display:none}
 .quiz .flash:not(.shown) .hint{display:block}
@@ -1030,6 +1060,225 @@ table.res th{background:var(--c-gray-soft)}
 .trap > .lbl{font-weight:700;color:var(--c-rose);font-size:13px;display:block}
 @media print{pre.code{white-space:pre-wrap;border:1px solid var(--rule)}}
 
+/* ===== 1.20: רכיבים לקורס כמותי ===== */
+/* מחשבון (figure.calc): calc.js ממלא את .calcbox לפי data-calc */
+.calcbox{display:grid;gap:10px;padding:14px 16px;font-size:15px}
+.calcbox label{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.calcbox input[type=range]{flex:1;min-width:160px;accent-color:var(--c-violet)}
+.calcbox input[type=number],.calcbox select,.calcbox input[type=text]{width:7em;padding:4px 8px;border:1px solid var(--rule);border-radius:8px;font:inherit;background:var(--surface);color:inherit}
+.calcbox input.wide{flex:1;min-width:240px;width:auto;direction:ltr}
+.calcbox .calcres{margin:0;font-size:16px}
+.calcbox .calcres bdi{direction:ltr;unicode-bidi:isolate}
+.calcbox .calcsvg{width:100%;height:auto;color:var(--ink)}
+.calcbox .calctab{width:100%;border-collapse:collapse;font-size:14px;margin:0 0 6px}.calcbox .calctab th,.calcbox .calctab td{padding:4px 6px;border-bottom:1px solid var(--rule);text-align:center}.calcbox .calctab input{width:88px}
+.calcbox .cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 16px}
+.calcbox .cgrid.stat b{display:block;font-size:13px;color:var(--muted)}
+.calcbox .cgrid.stat span{font-size:18px;font-weight:700;direction:ltr;unicode-bidi:isolate}
+/* דוגמה פתורה צעד אחר צעד (.solved) */
+.solved{border:1px solid var(--rule);border-inline-start:4px solid var(--marker-solid);border-radius:12px;padding:10px 14px;margin:12px 0;background:var(--surface)}
+.solved > .lbl{display:block;font-weight:700;font-size:13px;margin-bottom:6px}
+.solved .given{margin:0 0 8px;color:var(--muted)}
+.solved ol.ss{list-style:none;margin:0;padding:0;counter-reset:ss;display:grid;gap:6px}
+.solved ol.ss > li{counter-increment:ss;display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:start}
+.solved ol.ss > li::before{content:counter(ss);width:24px;height:24px;border-radius:50%;background:var(--c-violet-soft);color:var(--c-violet);font-weight:700;font-size:13px;display:grid;place-items:center}
+.solved ol.ss .f{display:inline-block;direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Menlo,monospace;font-size:14px;background:var(--c-violet-soft);border-radius:6px;padding:1px 8px;margin-inline-start:4px}
+.solved ol.ss .r{font-weight:700}
+.solved .answer{margin:10px 0 0;padding:6px 10px;border-radius:8px;background:var(--marker);font-weight:600}
+/* שלבי תוכנה עם תפריטים: JMP, SPSS, Excel (.swsteps) */
+.swsteps{border:1px solid var(--rule);border-radius:12px;padding:10px 14px;margin:12px 0;background:var(--surface)}
+.swsteps > .lbl{display:block;font-weight:700;font-size:13px;color:var(--c-blue);margin-bottom:6px}
+.swsteps .swpath{direction:ltr;text-align:left;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.swsteps .swpath .mi{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--c-blue-soft);color:var(--c-blue);font-size:14px;font-weight:600}
+.swsteps .swpath .mi + .mi::before{content:"›";margin-inline-end:8px;color:var(--muted)}
+.swsteps ol{margin:0;padding-inline-start:22px;display:grid;gap:4px}
+.swsteps .read{margin:8px 0 0;font-size:14px}
+.swsteps .read dt{font-weight:700;direction:ltr;unicode-bidi:isolate;display:inline}
+.swsteps .read dd{display:inline;margin:0}
+.swsteps .read div{margin:2px 0}
+@media print{.calcbox input,.calcbox select{border:0}}
+table.dt caption{caption-side:top;text-align:start;font-size:12.5px;font-weight:700;color:var(--muted);padding:0 2px 8px}
+
+/* ---------- 1.21.1 · רוחב קריאה 85 תווים, גופן קטן, ריווח הדוק (יועד 16.12; אותם ערכים כמו באתר, nav2.css) ----------
+   רוחב הטקסט על המסך: 85 תווים בגופן הרגיל (15.5px) ועוד שוליים. ה-zoom מקטין את הגודל, והרוחב מחושב מחדש (חלקי .9), כך שהוא נשאר אותו רוחב על המסך. בנייד הגופן נשאר רגיל. */
+:root{--pw:calc((85ch + 32px)/.9)}
+@media (min-width:700px){main{zoom:.9}}
+@media (min-width:1360px){main.wrap:has(#p-overview.on){max-width:none;padding-inline:clamp(20px,2.4vw,40px)}}
+@media print{main{zoom:1}}
+main .topic{margin-bottom:8px}
+main .topic > summary{padding:12px 18px}
+main .topic > .body{padding:0 20px 14px;line-height:1.62}
+main .topic > .body p{margin-bottom:.65em}
+main .topic > .body h4{margin:14px 0 4px}
+main .topic > .body figure.fig{margin:14px 0}
+
+/* ---------- 1.22.0 · בריף בסיכום קריאה: עמודה ראשית + מושגים, שורת מקופלים, קשר לשיעור ---------- */
+.hero-facts{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0;list-style:none}
+.hero-facts li{font-size:12.5px;border:1px solid var(--rule);border-radius:999px;padding:2px 10px;background:var(--surface);white-space:nowrap}
+.hero-facts li b{font-weight:500;color:var(--muted)}
+.hero-facts li.lk{border-color:var(--accent);background:var(--accent-soft)}
+.hero-facts li.lk a{text-decoration:none;font-weight:600;color:var(--accent)}
+.brief-col{display:grid;gap:12px;align-content:start;min-width:0}
+.brief-col > .card{margin:0}
+[data-brief] .brief-main > h3{font-size:15.5px;font-weight:700;color:var(--ink);margin:0 0 10px}
+[data-brief] .brief-main > .gist{font-size:1.04em;margin:0 0 12px;padding:10px 14px;box-shadow:none}
+[data-brief] .brief-main .qt{margin:0 0 14px}
+[data-brief] .brief-main .ideas{border-top:1px solid var(--rule);padding-top:13px}
+.brief-source .sub{display:block;font-size:.86em;font-weight:700;color:var(--accent);margin:12px 0 3px}
+.brief-source .sub:first-of-type{margin-top:0}
+.brief-source p{margin:0 0 4px}
+.brief-source .cite{font-size:.86em;color:var(--muted)}
+.brief-source .box.external{margin:4px 0 0}
+.brief-folds{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin:12px 0}
+.brief-fold{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-lg);min-width:0}
+.brief-fold[open]{grid-column:1/-1}
+.brief-fold > summary{cursor:pointer;list-style:none;padding:11px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brief-fold > summary::-webkit-details-marker{display:none}
+.brief-fold > summary b{font-size:15.5px}
+.brief-fold > summary small{font-weight:400;color:var(--muted)}
+.brief-fold > summary::after{content:"▾";color:var(--muted);margin-inline-start:auto}
+.brief-fold[open] > summary::after{content:"▴"}
+.brief-fold .in{padding:0 18px 16px;display:grid;gap:10px}
+@media (min-width:1360px){.brief-fold .in{grid-template-columns:1fr 1fr}}
+.brief-lesson{margin-top:12px}
+.brief-lesson > h3{font-size:15.5px;font-weight:700;margin:0 0 10px}
+details.brief-link{border-top:1px solid var(--rule)}
+details.brief-link > summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:9px 0}
+details.brief-link > summary::-webkit-details-marker{display:none}
+details.brief-link > summary b{font-weight:600}
+details.brief-link > summary .to{font-size:.82em;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:1px 9px;white-space:nowrap}
+details.brief-link > summary::after{content:"＋";color:var(--muted)}
+details.brief-link[open] > summary::after{content:"－"}
+details.brief-link > p{margin:0 0 12px}
+
+/* ---------- 2.0.1 · סיכום קריאה: נתונים הדוקים ורצף וצמתים כציר זמן (יועד, 18.12) ---------- */
+/* נתונים בבריף: שורה במקום קובייה. המספר בעמודה קבועה מימין, ממורכז, קו אנכי, ואז הטקסט וההקשר. בלי תווית "נתון". */
+.brief-fold[data-kind="data"] .in{grid-template-columns:1fr}
+.brief-fold .data-row{display:block;margin:0}
+/* 2.3.0: אותו פס גם בתוכן של שיעור (div.data-row.dview או div.data-group.dview) */
+.data-row.dview,.data-group.dview{display:block;margin:16px 0;padding:2px 14px 6px;border:1px solid var(--rule);border-radius:14px;background:var(--surface)}
+.data-group.dview .data-row{display:block;margin:0}
+.dview .box.data .num{text-align:center}
+/* בלי מה לפתוח (אין הקשר, פסים או תג): המספרים זה לצד זה, והטקסט מתחתיהם. בלי כפתורים */
+.dview.flat .data-row,.data-row.dview.flat{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.dview.flat .box.data{display:block;text-align:center;padding:12px 10px;border-bottom:0}
+.dview.flat .box.data + .box.data{border-inline-start:1px solid var(--rule)}
+.dview.flat .box.data .num{display:block;border:0;padding:0 0 4px}
+.dview.flat .box.data p{font-size:.88em;line-height:1.4}
+@media (max-width:560px){.dview.flat .data-row,.data-row.dview.flat{grid-template-columns:1fr}.dview.flat .box.data + .box.data{border-inline-start:0;border-top:1px solid var(--rule)}}
+:is(.brief-fold,.dview) .box.data{display:grid;grid-template-columns:170px 1fr;column-gap:18px;row-gap:3px;align-items:center;border:0;border-bottom:1px solid var(--rule);border-radius:0;background:none;box-shadow:none;padding:12px 0;margin:0}
+:is(.brief-fold,.dview) .box.data:last-child{border-bottom:0}
+:is(.brief-fold,.dview) .box.data .num{grid-row:1/3;align-self:stretch;display:flex;align-items:center;justify-content:center;text-align:center;font:700 27px/1.15 var(--body);color:var(--accent);border-inline-end:2px solid var(--c-violet-soft,#EFEAFD);padding:4px 10px;white-space:nowrap}
+:is(.brief-fold,.dview) .box.data p{margin:0;grid-column:2}
+:is(.brief-fold,.dview) .box.data .dctx{font-size:.8em;gap:0 12px}
+:is(.brief-fold,.dview) .box.data .lbl{display:none}
+@media (max-width:560px){:is(.brief-fold,.dview) .box.data{grid-template-columns:104px 1fr;column-gap:12px}:is(.brief-fold,.dview) .box.data .num{font-size:20px;white-space:normal}}
+/* רצף וצמתים: ציר זמן. השנה בגלולה על קו, מה קרה, ומתחת "משרת את הטענה". */
+.brief-fold[data-kind="turns"] .in{grid-template-columns:1fr}
+ol.turns{list-style:none;margin:4px 0 0;padding:0;position:relative}
+ol.turns::before{content:"";position:absolute;inset-inline-start:27px;top:10px;bottom:10px;width:3px;border-radius:2px;background:var(--c-violet-soft,#EFEAFD)}
+ol.turns li{position:relative;display:grid;grid-template-columns:58px 1fr;column-gap:12px;padding:0 0 12px;break-inside:avoid}
+ol.turns .yr{grid-row:1/3;justify-self:center;align-self:start;position:relative;z-index:1;font:700 13px/1 var(--body);color:#fff;background:var(--c-violet,#6D4BD8);border-radius:999px;padding:5px 9px;font-variant-numeric:tabular-nums;unicode-bidi:isolate}
+ol.turns p{margin:0;font-size:14px}
+ol.turns p.why{font-size:12.5px;color:var(--muted)}
+ol.turns p.why b{font-weight:600}
+
+/* ---------- 2.0.3 · נתונים בבריף: פס מבט-על, והפירוט לפי סוג הנתון (יועד, 18.12) ----------
+   בלי JS ובהדפסה: רשימת השורות של 2.0.1 (מספר, יחידה, טקסט, הקשר), הכול גלוי.
+   עם JS (.dx): כל המספרים בפס אחד; לחיצה פותחת מתחת את הנתון, שמתחיל ב"מראה ש...". */
+:is(.brief-fold,.dview) .box.data .num .from,:is(.brief-fold,.dview) .box.data .num .unit{display:block;font:500 12.5px/1.3 var(--body);color:var(--muted);white-space:normal;margin-top:3px}
+:is(.brief-fold,.dview) .box.data .num .from{margin-top:2px}
+:is(.brief-fold,.dview) .box.data .num{flex-direction:column}
+.dg-h{margin:10px 0 0;font-size:13px;font-weight:600;color:var(--muted)}
+.dg-h:first-child{margin-top:0}
+/* פסי השוואה: רק ממספרים שכתובים במקור; הנתון עצמו (li.me) בצבע */
+ol.dbars{list-style:none;margin:7px 0 4px;padding:0;display:grid;gap:4px;max-width:440px;grid-column:2}
+ol.dbars li{display:grid;grid-template-columns:74px minmax(0,1fr) 52px;gap:8px;align-items:center;font-size:12.5px}
+ol.dbars li b{font-weight:400}
+ol.dbars li.me b{font-weight:700}
+ol.dbars li i{display:block;height:9px;border-radius:5px;background:var(--c-gray-soft,#F1F0F5);position:relative;overflow:hidden}
+ol.dbars li i::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:var(--w,0);border-radius:5px;background:color-mix(in srgb,var(--muted) 45%,transparent)}
+ol.dbars li.me i::before{background:var(--accent)}
+ol.dbars li span{font-variant-numeric:tabular-nums;unicode-bidi:isolate;direction:ltr;text-align:right}
+ol.dbars li.me span{font-weight:700}
+/* תג שינוי: כיוון וגודל; מספר שחישבנו נושא span.mine "חישוב שלי" */
+.dtag{display:inline-block;grid-column:2;justify-self:start;font:600 12.5px/1.3 var(--body);border-radius:12px;padding:4px 10px;margin:4px 0 2px;background:var(--accent-soft);color:var(--accent)}
+.dtag.up{background:var(--c-green-soft,#E2F4EA);color:var(--c-green,#2D8A57)}
+.dtag.down{background:var(--c-rose-soft,#FCE6EC);color:var(--c-rose,#C8325A)}
+.dtag.est{background:var(--c-amber-soft,#FDF1DC);color:var(--c-amber,#B7720B)}
+.dtag.up::before{content:"▲ "}.dtag.down::before{content:"▼ "}
+.dtag .mine{font-weight:400;font-size:11.5px;color:var(--muted);border:1px dashed var(--rule);border-radius:6px;padding:0 5px;margin-inline-start:6px}
+/* מצב פס (JS) */
+.dx .dstrip{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));margin:2px 0 4px}
+.dx .dstrip button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;padding:12px 6px;border-inline-start:1px solid var(--rule);border-radius:12px;min-height:44px;transition:background .15s}
+.dx .dstrip button:first-child{border-inline-start:0}
+.dx .dstrip button:hover,.dx .dstrip button[aria-pressed="true"]{background:var(--accent-soft)}
+.dx .dstrip button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.dx .dstrip .big{display:block;font:700 26px/1.1 var(--body);color:var(--accent);white-space:nowrap;unicode-bidi:isolate}
+.dx .dstrip .cap{display:block;font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.3}
+.dx .box.data{display:none;border-top:1px solid var(--rule);border-bottom:0;padding:12px 4px 4px;grid-template-columns:1fr}
+.dx .box.data.on{display:grid}
+.dx .box.data > .num{display:none}
+.dx .box.data > p,.dx .box.data > ol.dbars,.dx .box.data > .dtag{grid-column:1}
+.dx .box.data p.dclaim{font-weight:600}
+.dx .box.data p.dclaim .lbl2{font-weight:400;color:var(--muted)}
+.dx .box.data .dctx .dhide{display:none}
+@media (max-width:560px){.dx .dstrip{grid-template-columns:repeat(2,minmax(0,1fr))}.dx .dstrip button:nth-child(odd){border-inline-start:0}ol.dbars li{grid-template-columns:60px minmax(0,1fr) 44px}}
+@media print{.dx .dstrip{display:none}.dx .box.data{display:grid!important;grid-template-columns:170px 1fr;border-top:0;border-bottom:1px solid var(--rule)}.dx .box.data > .num{display:flex}.dx .box.data p.dclaim{display:none}.dx .box.data .dctx .dhide{display:inline}.dx .box.data > p,.dx .box.data > ol.dbars,.dx .box.data > .dtag{grid-column:2}}
+
+/* ===== 2.2.0 · שאלת פרק (p.q), חוט הקורס (nav.spine), הפניה לשיעור אחר (a.xl), מושגים נוספים (.flash.minor) ===== */
+p.q{margin:0 0 14px;padding:8px 12px;border-radius:10px;background:var(--accent-soft);font-weight:500}
+p.q .lbl{display:inline-block;font-size:11.5px;font-weight:700;color:var(--accent);margin-inline-end:8px}
+.spine{display:block;background:var(--surface);border:1px solid var(--rule);border-inline-start:5px solid var(--accent);border-radius:var(--r-lg);padding:12px 16px;margin:16px 0}
+.spine .lbl{font-size:12px;font-weight:700;color:var(--accent)}
+.spine ol{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;padding:0}
+.spine li a{display:inline-block;font-size:12.5px;padding:3px 10px;border-radius:999px;border:1px solid var(--rule);text-decoration:none;color:var(--muted)}
+.spine li.here a{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.spine .sp-now{margin:10px 0 0;font-size:14.5px}
+p a.xl,li a.xl,td a.xl{font-size:12.5px;white-space:nowrap;color:var(--accent);text-decoration:none;border-bottom:1px dotted var(--accent);margin-inline-start:4px}
+.deck.lessmore .flash.minor{display:none}
+.flash.minor .t::after{content:" · נוסף";font-size:11px;color:var(--muted);font-weight:400}
+.moreconc{display:block;width:100%;margin-top:10px;font:inherit;font-size:13px;background:none;border:1px dashed var(--rule);border-radius:10px;padding:6px 12px;color:var(--accent);cursor:pointer}
+@media print{.moreconc{display:none}.deck.lessmore .flash.minor{display:block}}
+
+/* ===== 2.2.0: סולם (ol.ladder) וציר (ol.spectrum), צורות של "מבחן הצורה" ===== */
+ol.ladder{list-style:none;margin:6px 0 0;padding:0;--max:1}
+ol.ladder li{display:grid;grid-template-columns:26px minmax(150px,230px) 1fr;column-gap:10px;align-items:center;padding:4px 0;break-inside:avoid}
+ol.ladder .rk{width:24px;height:24px;border-radius:50%;background:var(--c-violet-soft,#EFEAFD);color:var(--c-violet,#6D4BD8);font:700 12.5px/24px var(--body);text-align:center;font-variant-numeric:tabular-nums}
+ol.ladder .nm{font-size:14px;line-height:1.3}
+ol.ladder .nm bdi{display:block;text-align:right;font-size:11.5px;color:var(--muted)}
+ol.ladder .lv{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+ol.ladder .lv i{display:block;flex:none;height:16px;min-width:4px;border-radius:3px;background:var(--c-violet,#6D4BD8);width:calc(var(--v) / var(--max) * 42%)}
+ol.ladder .lv b{font-size:15px;font-variant-numeric:tabular-nums}
+ol.ladder .lv span{font-size:12.5px;color:var(--muted)}
+.shape-notes{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.shape-notes p{flex:1 1 240px;margin:0;font-size:13px;background:var(--c-violet-soft,#EFEAFD);border-radius:8px;padding:6px 10px}
+ol.spectrum{list-style:none;position:relative;margin:8px 0 0;padding:0;height:200px;--edge:66px}
+ol.spectrum::before{content:"";position:absolute;inset-inline:var(--edge);top:93px;height:6px;border-radius:3px;background:linear-gradient(to left,var(--c-violet,#6D4BD8),var(--c-violet-soft,#EFEAFD))}
+ol.spectrum .end{position:absolute;top:0;font-size:12.5px;font-weight:700;color:var(--muted)}
+ol.spectrum .end.hi{inset-inline-start:0}ol.spectrum .end.lo{inset-inline-end:0}
+ol.spectrum li.pt{position:absolute;inset-inline-start:calc(var(--edge) + (100 - var(--x)) / 100 * (100% - 2 * var(--edge)));width:0;top:0;bottom:0}
+ol.spectrum li.pt::before{content:"";position:absolute;top:88px;inset-inline-start:-8px;width:10px;height:10px;border-radius:50%;background:var(--surface,#fff);border:3px solid var(--ink,#222)}
+ol.spectrum li.pt.q::before{border-style:dashed}
+ol.spectrum li.pt .lb{position:absolute;width:128px;inset-inline-start:-64px;text-align:center;font-size:13px;line-height:1.3}
+ol.spectrum li.pt .lb small{display:block;font-size:11.5px;color:var(--muted)}
+ol.spectrum li.pt .lb.up{bottom:128px}ol.spectrum li.pt .lb.dn{top:110px}ol.spectrum li.pt .lb.dn.far{top:152px}ol.spectrum li.pt .lb.far::before{content:"";position:absolute;top:-50px;inset-inline-start:50%;height:46px;border-inline-start:1px dashed var(--muted)}
+@media (max-width:640px){
+  ol.ladder li{grid-template-columns:24px 1fr;row-gap:2px}
+  ol.ladder .lv{grid-column:2}
+  ol.ladder .lv i{width:calc(var(--v) / var(--max) * 70%)}
+  ol.spectrum{height:auto;padding-inline-start:22px}
+  ol.spectrum::before{inset-inline:auto;inset-inline-start:6px;top:26px;bottom:26px;width:4px;height:auto;background:linear-gradient(to bottom,var(--c-violet,#6D4BD8),var(--c-violet-soft,#EFEAFD))}
+  ol.spectrum .end{position:static;display:block;margin:0 0 6px}
+  ol.spectrum .end.lo{margin:6px 0 0}
+  ol.spectrum li.pt{position:relative;inset:auto;width:auto;padding:4px 0}
+  ol.spectrum li.pt::before{top:9px;inset-inline-start:-22px}
+  ol.spectrum li.pt .lb,ol.spectrum li.pt .lb.up,ol.spectrum li.pt .lb.dn{position:static;display:block;width:auto;text-align:start}
+  ol.spectrum li.pt .lb + .lb{margin-top:4px}
+  ol.spectrum li.pt .lb.far::before{display:none}
+  ol.spectrum li.pt .lb small{display:inline;margin-inline-start:6px}
+}
+@media print{ol.ladder li,ol.spectrum{break-inside:avoid}}
+
 </style>
 <script>
 document.documentElement.classList.add('js');
@@ -1066,35 +1315,32 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
 
 <div class="tabs">
   <nav role="tablist" aria-label="חלקי הסיכום">
-    <a href="#p-overview" role="tab" data-pane="p-overview">רעיונות, מושגים ומדריך</a>
+    <a href="#p-overview" role="tab" data-pane="p-overview">עיקרי השיעור</a>
     <a href="#p-content" role="tab" data-pane="p-content">תוכן השיעור<span class="count" id="tcount"></span></a>
     <a href="#p-cmds" role="tab" data-pane="p-cmds">דף פקודות</a>
   </nav>
 </div>
 
 <!-- ============ רעיונות ומושגים ============ -->
-<section class="pane" id="p-overview" role="tabpanel">
-  <h2>רעיונות, מושגים ומדריך</h2>
-  <p class="gist"><span class="lbl">בשורה אחת</span>טבלה מקשרת עדיף לבנות עם מפתח ראשי סינתטי; נרמול מסדר את הטבלאות כדי למנוע כפילויות ואנומליות; ופקודת SQL בנויה מפסקאות, מילות מפתח, מזהים וערכים. <span class="ref">מצגת 4, שקף 26</span> <span class="ref">שקף 4</span> <span class="ref">שקף 30</span></p>
+<section class="pane" id="p-overview" role="tabpanel" data-brief="2">
+  <h2>עיקרי השיעור</h2>
 
-  <div class="box flag"><span class="lbl">⚠ על המקורות של הסיכום הזה</span>
-    <p>הסיכום נשען על המצגת החמישית ("שקף" מפנה אליה), על סוף המצגת הרביעית ("מצגת 4, שקף") ועל רשימות הכיתה מהמפגש החמישי (סיכום כיתה, הרצאה 5). אין הקלטה או תמלול. <span class="ref">שקף 1</span> <span class="ref">סיכום כיתה, הרצאה 5</span></p>
-    <p><b>מה נלמד במפגש.</b> רשימות הכיתה מתחילות בטבלה המקשרת ובנישואים של כוכבי הוליווד, כלומר בשקפים <bdi dir="ltr">24–31</bdi> של מצגת 4, ומסתיימות במוסכמת הכתיבה של הקורס, שהיא שקף 41 של מצגת 5. שקפים <bdi dir="ltr">42–59</bdi> של מצגת 5 (DDL ו-<bdi lang="en">CREATE DATABASE</bdi>) חוזרים בתחילת מצגת 6, ולכן יסוכמו בשיעור 6. <span class="ref">סיכום כיתה, הרצאה 5</span> <span class="ref">מצגת 4, שקף 25</span> <span class="ref">שקף 41</span></p>
-    <p>שקף "<bdi lang="en">Previously</bdi>" במצגת 5 מסכם את שיעור 4: מודל לוגי, מפתחות זרים, <bdi lang="en">NOT NULL</bdi> ו-UNIQUE, טבלה מקשרת ו-sakila ב-<bdi lang="en">Workbench</bdi>. <span class="ref">שקף 2</span></p>
-    <p>שקף 32 של מצגת 4 ריק, ושקף 31 שם (נרמול) הוא פתיח לנושא שמצגת 5 פותחת מחדש. <span class="ref">מצגת 4, שקף 31</span> <span class="ref">שקף 4</span></p></div>
+  
 
-  <div class="card">
+  <div class="brief-cols">
+  <div class="card brief-main">
+    <p class="gist"><span class="lbl">בשורה אחת</span>טבלה מקשרת עדיף לבנות עם מפתח ראשי סינתטי; נרמול מסדר את הטבלאות כדי למנוע כפילויות ואנומליות; ופקודת SQL בנויה מפסקאות, מילות מפתח, מזהים וערכים. <span class="ref">מצגת 4, שקף 26</span> <span class="ref">שקף 4</span> <span class="ref">שקף 30</span></p>
     <h3>הרעיונות המרכזיים</h3>
     <ol class="ideas">
-      <li>לטבלה מקשרת יש שתי אפשרויות למפתח ראשי: צירוף של שני המפתחות הזרים, או מפתח סינתטי. המצגת ממליצה על הסינתטי, ואת הייחודיות שולטים בו בעזרת UNIQUE. <span class="ref">מצגת 4, שקף 26</span></li>
-      <li>טבלה מקשרת שמקבלת עמודות נתונים (כמו ציון) הופכת לישות אסוציאטיבית. <span class="ref">מצגת 4, שקף 28</span></li>
-      <li>נרמול הוא תהליך פורמלי לסידור מודל הנתונים, כדי להפחית יתירות ולמנוע אנומליות. <span class="ref">שקף 4</span></li>
-      <li>הכללים מקובצים ברמות, "צורות נורמליות", וכל רמה דורשת את הכללים של הקודמת ועוד כללים. <span class="ref">שקף 15</span></li>
-      <li>בקיצור: ערך אטומי אחד בכל עמודה, בלי כפילות של נתונים, וכל עמודה תלויה במפתח הראשי, בכולו ורק בו. <span class="ref">שקף 25</span></li>
-      <li>פקודת SQL מורכבת מפסקאות. מילות מפתח הן חלק מהשפה, ומזהים הם שמות של דברים במסד. <span class="ref">סיכום כיתה, הרצאה 5</span> <span class="ref">שקף 31</span> <span class="ref">שקף 32</span> <span class="ref">שקף 33</span></li>
+      <li><b>לטבלה מקשרת עדיף מפתח ראשי משלה.</b> צירוף של שני המפתחות הזרים מרשה כל זוג פעם אחת בלבד. מפתח סינתטי גמיש יותר, ואם צריך ייחודיות מוסיפים UNIQUE. <span class="ref">מצגת 4, שקף 26</span></li>
+      <li><b>כשלקשר יש נתונים, הוא הופך לישות.</b> ציון שייך לרישום של סטודנט לקורס, ולא לאחד מהם לבד. לכן הטבלה המקשרת מקבלת עמודה ושם משלה. <span class="ref">מצגת 4, שקף 28</span></li>
+      <li><b>נרמול מונע טעויות בנתונים.</b> הוא מסדר את הטבלאות כך שכל עובדה נשמרת במקום אחד. כשעובדה חוזרת, אפשר לעדכן עותק אחד ולשכוח אחר. <span class="ref">שקף 4</span> <span class="ref">שקף 5</span></li>
+      <li>כל צורה נורמלית מוסיפה דרישות. 1NF: מפתח ראשי וערך אחד בכל תא. 2NF: כל עמודה תלויה בכל המפתח. 3NF: היא תלויה רק במפתח. כל צורה דורשת גם את הקודמות. <span class="ref">שקף 15</span> <span class="ref">שקף 25</span></li>
+      <li><b>פקודת SQL בנויה מפסקאות.</b> מילות מפתח כמו SELECT הן חלק מהשפה. מזהים הם שמות שאנחנו נתנו, כמו שם של טבלה. <span class="ref">שקף 31</span> <span class="ref">שקף 32</span> <span class="ref">שקף 33</span></li>
     </ol>
   </div>
 
+  <details class="foldbox"><summary>המדריך למתחיל: בודקים אם טבלה מנורמלת</summary>
   <div class="guide" id="guide"><div class="guide-head"><h4 id="guide-top">המדריך למתחיל: בודקים אם טבלה מנורמלת</h4><span class="kicker">הסדר והניסוח שלי · כל כלל לקוח מהשקף שמופיע לידו</span></div>
     <p class="goal"><b>מה מבקשים ממך?</b> לקבל טבלה, לומר <mark class="mk">באיזו צורה נורמלית היא</mark> ואיזה כלל היא מפרה, ולפצל אותה לטבלאות שעומדות בכללים. <span class="ref">שקף 14</span> <span class="ref">שקף 15</span></p>
     <div class="step0"><span class="badge">שלב 0</span><div><p><b>קודם מוצאים את המפתח הראשי.</b> כל הבדיקות שאחר כך שואלות "במה תלויה העמודה?", והתשובה הנכונה היא תמיד: במפתח הראשי. <span class="ref">שקף 25</span></p></div></div>
@@ -1122,59 +1368,68 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
     </ul></div>
     <div class="final"><span class="badge">בדיקה אחרונה</span><p><span class="xs">בדיקה שאני מציע, לפי שלוש האנומליות: <span class="xref">⊕ ניסוח שלי</span></span> אפשר להוסיף פריט חדש בלי שדה ריק לא קשור? שינוי שם נעשה במקום אחד? מחיקה של שורה לא מוחקת מידע אחר? <span class="ref">שקף 6</span></p></div>
   </div>
+  </details>
 
-  <div class="card">
+  <div class="card brief-concepts">
     <div class="deck-head"><h3>מושגים מרכזיים</h3><button class="switch" id="quizBtn" type="button" aria-pressed="false"><span class="track"></span>מצב שינון</button></div>
     <div class="deck" id="deck">
-      <div class="flash" id="c-synthetic-pk-assoc" data-concept="association-table-pk" data-src="שיעור 5" tabindex="0">
-        <p class="t">מפתח ראשי לטבלה מקשרת</p><div class="en"><bdi lang="en" class="long">Association Table Primary Key</bdi></div>
-        <p class="def">שתי אפשרויות: צירוף של המפתחות הזרים (טבעי, אבל לא מאפשר אותו צירוף פעמיים), או מפתח סינתטי, שהמצגת ממליצה עליו, עם UNIQUE על המפתחות הזרים כשצריך ייחודיות. <span class="ref">מצגת 4, שקף 26</span></p>
-        <span class="hint">לחצו כדי לראות את ההגדרה</span>
-      </div>
-      <div class="flash" id="c-assoc-entity" data-concept="associative-entity" data-src="שיעור 5" tabindex="0">
-        <p class="t">ישות אסוציאטיבית</p><div class="en"><bdi lang="en">Associative Entity</bdi></div>
-        <p class="def">טבלה מקשרת שיש בה עמודות נתונים על הקשר עצמו, למשל ציון. <span class="ref">מצגת 4, שקף 28</span> <a class="xlink" href="../שיעורים/שיעור-03_קשרים-מיוחדים-ומודל-לוגי.html">ראו גם שיעור 3</a></p>
-        <span class="hint">לחצו כדי לראות את ההגדרה</span>
-      </div>
-      <div class="flash" id="c-self-fk" data-concept="self-referencing-fk" data-src="שיעור 5" tabindex="0">
-        <p class="t">מפתח זר עם הפניה עצמית</p><div class="en"><bdi lang="en" class="long">Self-Referencing Foreign Key</bdi></div>
-        <p class="def">מפתח זר שמצביע אל המפתח הראשי של אותה טבלה. כך טבלת ילד היא גם ההורה של עצמה. <span class="ref">מצגת 4, שקף 30</span></p>
-        <span class="hint">לחצו כדי לראות את ההגדרה</span>
-      </div>
-      <div class="flash" id="c-normalization" data-concept="normalization" data-src="שיעור 5" tabindex="0">
+      <div class="flash core" id="c-normalization" data-concept="normalization" data-src="שיעור 5" tabindex="0">
         <p class="t">נרמול</p><div class="en"><bdi lang="en">Normalization</bdi></div>
         <p class="def">תהליך פורמלי של סידור מודל נתונים כדי להפחית יתירות ולמנוע אנומליות של נתונים. <span class="ref">שקף 4</span></p>
         <span class="hint">לחצו כדי לראות את ההגדרה</span>
       </div>
-      <div class="flash" id="c-redundancy" data-concept="redundancy" data-src="שיעור 5" tabindex="0">
+      <div class="flash core" id="c-redundancy" data-concept="redundancy" data-src="שיעור 5" tabindex="0">
         <p class="t">יתירות</p><div class="en"><bdi lang="en">Redundancy</bdi></div>
         <p class="def">עובדה ששמורה בכמה מקומות במודל. מחיר כפול: בזבוז מקום, וסיכון לחוסר עקביות בין המקומות. <span class="ref">שקף 5</span></p>
         <span class="hint">לחצו כדי לראות את ההגדרה</span>
       </div>
-      <div class="flash" id="c-anomaly" data-concept="data-anomaly" data-src="שיעור 5" tabindex="0">
+      <div class="flash core" id="c-anomaly" data-concept="data-anomaly" data-src="שיעור 5" tabindex="0">
         <p class="t">אנומליות של נתונים</p><div class="en"><bdi lang="en">Data Anomalies</bdi></div>
         <p class="def">תקלות שנגרמות כשתכונה יושבת בישות הלא נכונה. שלושה סוגים: <span class="ref">שקף 6</span></p>
         <ul class="sub"><li><b>הוספה</b> · <bdi lang="en">Insert</bdi> · אי אפשר להוסיף שורה כי שדה לא קשור עוד ריק</li><li><b>עדכון</b> · <bdi lang="en">Update</bdi> · מעדכנים ערך בשורה אחת ושוכחים עותק אחר</li><li><b>מחיקה</b> · <bdi lang="en">Delete</bdi> · מחיקת שורה מוחקת בטעות מידע חשוב</li></ul>
         <span class="hint">לחצו כדי לראות את ההגדרה</span>
       </div>
-      <div class="flash" id="c-normal-form" data-concept="normal-form" data-src="שיעור 5" tabindex="0">
+      <div class="flash core" id="c-normal-form" data-concept="normal-form" data-src="שיעור 5" tabindex="0">
         <p class="t">צורה נורמלית</p><div class="en"><bdi lang="en">Normal Form</bdi></div>
         <p class="def">רמה של כללי נרמול. כל רמה דורשת את הכללים של הקודמת ועוד כללים. <span class="ref">שקף 15</span></p>
         <ul class="sub"><li><b>1NF</b> · <bdi lang="en">First Normal Form</bdi> · מפתח ראשי, ערך אטומי, בלי עמודות חוזרות</li><li><b>2NF</b> · <bdi lang="en">Second Normal Form</bdi> · תלות בכל המפתח</li><li><b>3NF</b> · <bdi lang="en">Third Normal Form</bdi> · בלי תלות בעמודה שאינה מפתח</li></ul>
         <span class="hint">לחצו כדי לראות את ההגדרה</span>
       </div>
-      <div class="flash" id="c-identifier" data-concept="identifier" data-src="שיעור 5" tabindex="0">
+      <div class="flash core" id="c-assoc-entity" data-concept="associative-entity" data-src="שיעור 5" tabindex="0">
+        <p class="t">ישות אסוציאטיבית</p><div class="en"><bdi lang="en">Associative Entity</bdi></div>
+        <p class="def">טבלה מקשרת שיש בה עמודות נתונים על הקשר עצמו, למשל ציון. <span class="ref">מצגת 4, שקף 28</span> <a class="xlink" href="../שיעורים/שיעור-03_קשרים-מיוחדים-ומודל-לוגי.html">ראו גם שיעור 3</a></p>
+        <span class="hint">לחצו כדי לראות את ההגדרה</span>
+      </div>
+      <div class="flash core" id="c-identifier" data-concept="identifier" data-src="שיעור 5" tabindex="0">
         <p class="t">מזהה</p><div class="en"><bdi lang="en">Identifier</bdi></div>
         <p class="def">שם של דבר במסד: מסד נתונים, טבלה, עמודה, פרוצדורה שמורה ועוד. <span class="ref">שקף 33</span></p>
         <span class="hint">לחצו כדי לראות את ההגדרה</span>
       </div>
-      <div class="flash" id="c-reserved" data-concept="reserved-word" data-src="שיעור 5" tabindex="0">
+      <div class="flash minor" id="c-synthetic-pk-assoc" data-concept="association-table-pk" data-src="שיעור 5" tabindex="0">
+        <p class="t">מפתח ראשי לטבלה מקשרת</p><div class="en"><bdi lang="en" class="long">Association Table Primary Key</bdi></div>
+        <p class="def">שתי אפשרויות: צירוף של המפתחות הזרים (טבעי, אבל לא מאפשר אותו צירוף פעמיים), או מפתח סינתטי, שהוא האפשרות המומלצת, עם UNIQUE על המפתחות הזרים כשצריך ייחודיות. <span class="ref">מצגת 4, שקף 26</span></p>
+        <span class="hint">לחצו כדי לראות את ההגדרה</span>
+      </div>
+      <div class="flash minor" id="c-self-fk" data-concept="self-referencing-fk" data-src="שיעור 5" tabindex="0">
+        <p class="t">מפתח זר עם הפניה עצמית</p><div class="en"><bdi lang="en" class="long">Self-Referencing Foreign Key</bdi></div>
+        <p class="def">מפתח זר שמצביע אל המפתח הראשי של אותה טבלה. כך טבלת ילד היא גם ההורה של עצמה. <span class="ref">מצגת 4, שקף 30</span></p>
+        <span class="hint">לחצו כדי לראות את ההגדרה</span>
+      </div>
+      <div class="flash minor" id="c-reserved" data-concept="reserved-word" data-src="שיעור 5" tabindex="0">
         <p class="t">מילה שמורה</p><div class="en"><bdi lang="en">Reserved Word</bdi></div>
         <p class="def">מילת מפתח (כמו SELECT או DISTINCT) שאפשר להשתמש בה כמזהה רק בתוך גרש אלכסוני. <span class="ref">שקף 34</span></p>
         <span class="hint">לחצו כדי לראות את ההגדרה</span>
       </div>
     </div>
   </div>
+  </div>
+  <details class="srcnote">
+    <summary><span aria-hidden="true">⚠</span> הערות על המקורות</summary>
+    <p>הסיכום נשען על המצגת החמישית ("שקף" מפנה אליה), על סוף המצגת הרביעית ("מצגת 4, שקף") ועל רשימות הכיתה מהמפגש החמישי (סיכום כיתה, הרצאה 5). אין הקלטה או תמלול. <span class="ref">שקף 1</span> <span class="ref">סיכום כיתה, הרצאה 5</span></p>
+    <p><b>מה נלמד במפגש.</b> רשימות הכיתה מתחילות בטבלה המקשרת ובנישואים של כוכבי הוליווד, כלומר בשקפים <bdi dir="ltr">24–31</bdi> של מצגת 4, ומסתיימות במוסכמת הכתיבה של הקורס, שהיא שקף 41 של מצגת 5. שקפים <bdi dir="ltr">42–59</bdi> של מצגת 5 (DDL ו-<bdi lang="en">CREATE DATABASE</bdi>) חוזרים בתחילת מצגת 6, ולכן יסוכמו בשיעור 6. <span class="ref">סיכום כיתה, הרצאה 5</span> <span class="ref">מצגת 4, שקף 25</span> <span class="ref">שקף 41</span></p>
+    <p>שקף "<bdi lang="en">Previously</bdi>" במצגת 5 מסכם את שיעור 4: מודל לוגי, מפתחות זרים, <bdi lang="en">NOT NULL</bdi> ו-UNIQUE, טבלה מקשרת ו-sakila ב-<bdi lang="en">Workbench</bdi>. <span class="ref">שקף 2</span></p>
+    <p>שקף 32 של מצגת 4 ריק, ושקף 31 שם (נרמול) הוא פתיח לנושא שמצגת 5 פותחת מחדש. <span class="ref">מצגת 4, שקף 31</span> <span class="ref">שקף 4</span></p>
+  </details>
 </section>
 
 <!-- ============ תוכן השיעור ============ -->
@@ -1182,15 +1437,16 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
   <h2>תוכן השיעור</h2>
 
   <details class="topic" id="t1" open>
-    <summary><span class="n">1</span><span class="head"><h3>מפתח ראשי לטבלה מקשרת</h3><span class="tgist">צירוף של מפתחות זרים, או מפתח סינתטי</span></span>
+    <summary><span class="n">1</span><span class="head"><h3>מפתח ראשי לטבלה מקשרת</h3><span class="tgist">עדיף מספר רץ. אפשר גם צירוף של שני המפתחות הזרים, אבל אז כל זוג יופיע רק פעם אחת.</span></span>
       <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
     <div class="body">
-      <p class="brief">לטבלה מקשרת יש שני מפתחות זרים. השאלה היא מה המפתח הראשי שלה. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
+      <p class="q"><span class="lbl">השאלה</span>מה המפתח הראשי של טבלה מקשרת?</p>
+      <p class="brief">יש שתי אפשרויות: צירוף של שני המפתחות הזרים, או מפתח סינתטי נפרד. המומלצת היא מפתח סינתטי. <span class="ref">מצגת 4, שקף 26</span></p>
       <p>ממשיכים מסוף שיעור 4: קשר רבים לרבים, כמו קורסים וסטודנטים, בונים ברמה הלוגית רק בטבלה מקשרת, עם מפתח זר אחד לכל צד. <span class="ref">סיכום כיתה, הרצאה 5</span> <span class="ref">שיעור 4</span></p>
 
       <h4 class="cmd" id="cmd-show-create-table" data-cmd="SHOW CREATE TABLE"><bdi lang="en">SHOW CREATE TABLE</bdi></h4>
-      <p class="brief">בשקף היא משמשת כדי לראות מאילו עמודות בנוי המפתח הראשי של טבלה מקשרת. <span class="ref">מצגת 4, שקף 24</span> <span class="xs">הפלט הוא פקודת CREATE TABLE של הטבלה, עם המפתחות. <span class="xref">⊕ נבדק בהרצה</span></span></p>
-      <p>בשקף, הפקודה משמשת כדי להסתכל על הטבלה המקשרת <bdi lang="en">film_actor</bdi> במסד sakila ולשאול אילו עמודות מרכיבות את המפתח הראשי. <span class="ref">מצגת 4, שקף 24</span></p>
+      <p class="brief">הפקודה מציגה את פקודת היצירה של הטבלה, וכך רואים ממה בנוי המפתח הראשי שלה. <span class="ref">מצגת 4, שקף 24</span> <span class="xs">הפלט הוא פקודת <bdi lang="en">CREATE TABLE</bdi> של הטבלה, עם המפתחות. <span class="xref">⊕ נבדק בהרצה</span></span></p>
+      <p>כאן מסתכלים על הטבלה המקשרת <bdi lang="en">film_actor</bdi> במסד sakila, ושואלים אילו עמודות מרכיבות את המפתח הראשי. <span class="ref">מצגת 4, שקף 24</span></p>
       <div class="codebox"><pre class="code" lang="sql" dir="ltr">SHOW CREATE TABLE film_actor;</pre><span class="ref">מצגת 4, שקף 24</span></div>
       <details class="box practice">
         <summary>✎ התרגיל מהשקף</summary>
@@ -1203,7 +1459,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
       </details>
 
       <h4 id="t1-marriage">כשאותו צירוף חוזר: נישואים</h4>
-      <p>שני אנשים יכולים להתחתן זה עם זה פעמיים, ולכן הקשר כאן לא ייחודי. במקרה כזה צריך לטבלה המקשרת עמודת מפתח ראשי נפרדת. <span class="ref">מצגת 4, שקף 25</span> בדוגמה מסיכום הכיתה: אם בני זוג התחתנו, התגרשו והתחתנו שוב, ובטבלה המקשרת המפתח הראשי הוא צירוף שני המפתחות הזרים, הזוג השני יפר את המפתח הראשי. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
+      <p>שני אנשים יכולים להתחתן זה עם זה פעמיים, ולכן הקשר כאן לא ייחודי. במקרה כזה צריך לטבלה המקשרת עמודת מפתח ראשי נפרדת. <span class="ref">מצגת 4, שקף 25</span> אם בני זוג התחתנו, התגרשו והתחתנו שוב, ובטבלה המקשרת המפתח הראשי הוא צירוף שני המפתחות הזרים, השורה השנייה של אותו זוג תפר את המפתח הראשי. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
       <figure class="fig flip">
         <figcaption>טבלת נישואים <span class="redrawn">שורטט מחדש מתוך מצגת 4, שקף 25</span></figcaption>
         <p class="gist"><b>מה רואים כאן:</b> לטבלה יש מפתח ראשי משלה, <bdi lang="en">MARRIAGE_ID</bdi>, ובני הזוג 1 ו-2 מופיעים בשתי שורות. <span class="ref">מצגת 4, שקף 25</span></p>
@@ -1237,16 +1493,16 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
       </figure>
 
       <h4 id="t1-options">שתי האפשרויות</h4>
-      <table class="dt">
+      <div class="tablewrap"><table class="dt">
         <thead><tr><th></th><th>אפשרות 1: צירוף של המפתחות הזרים</th><th>אפשרות 2: מפתח סינתטי (BEST)</th></tr></thead>
         <tbody>
           <tr><th>מה זה</th><td>המפתח הראשי הוא שני המפתחות הזרים יחד. <span class="ref">מצגת 4, שקף 26</span></td><td>עמודת מספר משלה, שאינה תלויה בשאר העמודות. <span class="ref">מצגת 4, שקף 26</span> <span class="ref">סיכום כיתה, הרצאה 5</span></td></tr>
           <tr><th>יתרון</th><td>"טבעי". <span class="ref">מצגת 4, שקף 26</span></td><td>פחות סביר שישתנה עם הזמן. <span class="ref">מצגת 4, שקף 26</span></td></tr>
           <tr><th>חיסרון או פתרון</th><td>לא מאפשר אותו צירוף יותר מפעם אחת. <span class="ref">מצגת 4, שקף 26</span></td><td>ייחודיות, כשצריך, דרך UNIQUE על המפתחות הזרים. <span class="ref">מצגת 4, שקף 26</span></td></tr>
         </tbody>
-      </table>
-      <p>לפי רשימות הכיתה: אם יש דרישה עסקית שכל זוג יופיע רק פעם אחת, מגדירים UNIQUE על שתי העמודות, ומי שינסה להכניס את אותו זוג שוב יקבל שגיאה. מפתח ראשי על שתי עמודות קשה לשנות אחר כך, ולכן ההמלצה היא להתחיל במפתח ראשי סינתטי של מספרים, לבנות את המפתחות הזרים, ולחשוב אם צריך UNIQUE. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
-      <p>ארבעת החוקים שיש ברמה הלוגית: PK, FK, UNIQUE ו-<bdi lang="en">NOT NULL</bdi>. <span class="ref">סיכום כיתה, הרצאה 5</span> עוד כלל מהרשימות: בטבלה מקשרת של רבים לרבים לא מקובל NULL במפתח זר. קורס 1 עם סטודנט לא ידוע הוא מצב לא הגיוני, בשונה ממכונית שאף אחד לא שכר, שבה NULL במפתח הזר כן אפשרי. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
+      </table></div>
+      <p>אם יש דרישה עסקית שכל זוג יופיע רק פעם אחת, מגדירים UNIQUE על שתי העמודות, ומי שינסה להכניס את אותו זוג שוב יקבל שגיאה. מפתח ראשי על שתי עמודות קשה לשנות אחר כך, ולכן ההמלצה היא להתחיל במפתח ראשי סינתטי של מספרים, לבנות את המפתחות הזרים, ולחשוב אם צריך UNIQUE. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
+      <p>ברמה הלוגית משתמשים בארבעה אילוצים: PK, FK, UNIQUE ו-<bdi lang="en">NOT NULL</bdi>. שניים נוספים, DEFAULT ו-CHECK, נלמדים בשיעור 8. בטבלה מקשרת של רבים לרבים לא מקובל NULL במפתח זר. קורס 1 עם סטודנט לא ידוע הוא מצב לא הגיוני, בשונה ממכונית שאף אחד לא שכר, שבה NULL במפתח הזר כן אפשרי. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
       <details class="box selfq">
         <summary>✎ שאלה לתרגול · לא מהחומר הנלמד</summary>
         <div class="in">
@@ -1259,12 +1515,13 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
   </details>
 
   <details class="topic" id="t2">
-    <summary><span class="n">2</span><span class="head"><h3>מידע על הקשר: ישות אסוציאטיבית</h3><span class="tgist">טבלה מקשרת עם עמודת נתונים, ורבים לרבים לרבים</span></span>
+    <summary><span class="n">2</span><span class="head"><h3>מידע על הקשר: ישות אסוציאטיבית</h3><span class="tgist">בעמודה בטבלה המקשרת, שהופכת לישות אסוציאטיבית.</span></span>
       <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
     <div class="body">
+      <p class="q"><span class="lbl">השאלה</span>איפה שומרים מידע על הקשר, כמו ציון?</p>
       <p class="brief">טבלה מקשרת שיש בה עמודות נתונים הופכת לישות אסוציאטיבית. <span class="ref">מצגת 4, שקף 28</span></p>
       <p>טבלה מקשרת יכולה להכיל מידע נוסף על הקשר. למשל, טבלת <bdi lang="en">course_student</bdi> הופכת לטבלת ציונים. <span class="ref">מצגת 4, שקף 27</span> כשיש לה עמודות נתונים, היא "מתבגרת" לישות אסוציאטיבית, ולכן כדאי לשנות את שמה מ-<bdi lang="en">course_student</bdi> ל-<bdi lang="en">enrollment</bdi>. <span class="ref">מצגת 4, שקף 28</span></p>
-      <p>לפי הרשימות, השינוי הקטן של הוספת עמודה משנה גם את המודל הקונספטואלי: מה שהיה סתם קשר הופך למלבן עם מעוין, ישות מקשרת. בין הציון לסטודנטים יש קשר 1 לרבים, וכך גם בין הציון לקורסים. ציון לא יכול להתקיים בלי סטודנט ובלי קורס, ולכן הישות באמצע היא לרוב ישות חלשה. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
+      <p>השינוי הקטן של הוספת עמודה משנה גם את המודל הקונספטואלי: מה שהיה סתם קשר הופך למלבן עם מעוין, ישות מקשרת. לסטודנט אחד יכולים להיות הרבה ציונים, וכך גם לקורס אחד. כל ציון שייך לסטודנט אחד ולקורס אחד. ציון לא יכול להתקיים בלי סטודנט ובלי קורס, ולכן הישות באמצע היא לרוב ישות חלשה. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
       <figure class="fig flip">
         <figcaption>מטבלה מקשרת לישות אסוציאטיבית <span class="redrawn">שורטט מחדש מתוך מצגת 4, שקף 28</span></figcaption>
         <p class="gist"><b>מה רואים כאן:</b> טבלת <bdi lang="en">enrollment</bdi> עם מפתח ראשי, שני מפתחות זרים ועמודת GRADE, ולידה דיאגרמה שבה <bdi lang="en">Enrollment</bdi> מחבר בין <bdi lang="en">Student</bdi> ל-<bdi lang="en">Course</bdi> ומחזיק את <bdi lang="en">Grade</bdi>. <span class="ref">מצגת 4, שקף 28</span></p>
@@ -1334,7 +1591,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
       </figure>
 
       <h4 id="t2-mnm">רבים לרבים לרבים</h4>
-      <p>מוסיפים מפתח זר אחד לכל טבלה בצד ה"רבים": קורס, סטודנט וסמסטר. <span class="ref">מצגת 4, שקף 29</span> לפי הרשימות, מה שהתחיל בשני מפתחות זרים עובר לשלושה, וזה יכול להיות הגיוני לפי הדרישות העסקיות. למפתח ראשי סינתטי לא מפריע כמה מפתחות זרים יש. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
+      <p>מוסיפים מפתח זר אחד לכל טבלה בצד ה"רבים": קורס, סטודנט וסמסטר. <span class="ref">מצגת 4, שקף 29</span> מה שהתחיל בשני מפתחות זרים עובר לשלושה, וזה יכול להיות הגיוני לפי הדרישות העסקיות. למפתח ראשי סינתטי לא מפריע כמה מפתחות זרים יש. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
       <figure class="fig flip">
         <figcaption>enrollment עם קורס, סטודנט וסמסטר <span class="redrawn">שורטט מחדש מתוך מצגת 4, שקף 29</span></figcaption>
         <p class="gist"><b>מה רואים כאן:</b> טבלת <bdi lang="en">enrollment</bdi> עם עמודה לכל אחת משלוש הטבלאות, ולידה <bdi lang="en">Course</bdi>, <bdi lang="en">Semester</bdi> ו-<bdi lang="en">Student</bdi> סביב מעוין אחד. <span class="ref">מצגת 4, שקף 29</span></p>
@@ -1389,7 +1646,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
           <li data-k="2" tabindex="0"><span class="kbn">2</span><span><b><bdi lang="en">SEMESTER_ID (PK)</bdi></b> · כך כתוב בשקף, ראו ההערה מתחת. <span class="ref">מצגת 4, שקף 29</span></span></li>
           <li data-k="3" tabindex="0"><span class="kbn">3</span><span><b><bdi lang="en">enrollment</bdi></b> · קשר אחד בין שלוש ישויות. <span class="ref">מצגת 4, שקף 29</span></span></li>
         </ol></div>
-        <p class="note"><span class="unclear">ליד <bdi lang="en">SEMESTER_ID</bdi> כתוב בשקף (PK), אבל השקף אומר <bdi lang="en" class="long">One foreign key per “many” table</bdi>, ושתי העמודות האחרות מסומנות (FK).</span> <span class="ref">מצגת 4, שקף 29</span> <span class="xs">כנראה שצריך להיות (FK). כדאי לברר עם המרצה. <span class="xref">⊕ ניסוח שלי</span></span></p>
+        <p class="note"> ליד <bdi lang="en">SEMESTER_ID</bdi> כתוב בשקף (PK), ושתי העמודות האחרות מסומנות (FK). <span class="ref">מצגת 4, שקף 29</span> <span class="xs">גם היא עמודת מפתח זר, כי לכל טבלה בצד ה"רבים" יש אחת. <span class="xref">⊕ ניסוח שלי</span></span></p>
       </figure>
       <details class="box selfq">
         <summary>✎ שאלה לתרגול · לא מהחומר הנלמד</summary>
@@ -1403,11 +1660,12 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
   </details>
 
   <details class="topic" id="t3">
-    <summary><span class="n">3</span><span class="head"><h3>קשר רקורסיבי בטבלה</h3><span class="tgist">מפתח זר שמצביע אל אותה טבלה</span></span>
+    <summary><span class="n">3</span><span class="head"><h3>קשר רקורסיבי בטבלה</h3><span class="tgist">במפתח זר שמכיל מזהה של שורה אחרת באותה טבלה.</span></span>
       <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
     <div class="body">
-      <p class="brief">טבלת ילד יכולה להיות גם ההורה של עצמה. <span class="ref">מצגת 4, שקף 30</span></p>
-      <p>המפתח הזר במקרה כזה נקרא מפתח זר עם הפניה עצמית. <span class="ref">מצגת 4, שקף 30</span> לפי הרשימות, קשר כזה מאפשר לבנות היררכיות, כמו תיקיות במחשב. כשבונים את המפתח הזר אומרים למסד מאיפה הוא יוצא ולאן הוא מצביע, באותה טבלה. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
+      <p class="q"><span class="lbl">השאלה</span>איך טבלה מצביעה על עצמה?</p>
+      <p class="brief">טבלה יכולה להיות גם הילד וגם ההורה של עצמה. <span class="ref">מצגת 4, שקף 30</span></p>
+      <p>המפתח הזר במקרה כזה נקרא מפתח זר עם הפניה עצמית. <span class="ref">מצגת 4, שקף 30</span> קשר כזה מאפשר לבנות היררכיות, כמו תיקיות במחשב. כשבונים את המפתח הזר אומרים למסד מאיפה הוא יוצא ולאן הוא מצביע, באותה טבלה. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
       <figure class="fig flip">
         <figcaption>משפחת סימפסון בטבלה אחת <span class="redrawn">שורטט מחדש מתוך מצגת 4, שקף 30</span></figcaption>
         <p class="gist"><b>מה רואים כאן:</b> בארט, ליסה ומגי מצביעים ב-<bdi lang="en">FATHER_ID</bdi> אל הומר, שורה 11 באותה טבלה. <span class="ref">מצגת 4, שקף 30</span></p>
@@ -1451,7 +1709,7 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
       <details class="box selfq">
         <summary>✎ שאלה לתרגול · לא מהחומר הנלמד</summary>
         <div class="in">
-          <p>רוצים להוסיף את אייב, אביו של הומר, עם ID 10. מה משתנה בטבלה?</p>
+          <p>רוצים להוסיף את אייב, אביו של הומר, עם <bdi lang="en">ID 10</bdi>. מה משתנה בטבלה?</p>
           <details class="ans"><summary>תשובה</summary><p>מוסיפים שורה 10 עם <bdi lang="en">FATHER_ID</bdi> NULL, ומעדכנים בשורה של הומר את <bdi lang="en">FATHER_ID</bdi> ל-10. ראו נושא 3.</p></details>
         </div>
       </details>
@@ -1460,17 +1718,18 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
   </details>
 
   <details class="topic" id="t4">
-    <summary><span class="n">4</span><span class="head"><h3>נרמול: יתירות ואנומליות</h3><span class="tgist">למה מסדרים את הטבלאות</span></span>
+    <summary><span class="n">4</span><span class="head"><h3>נרמול: יתירות ואנומליות</h3><span class="tgist">שלוש תקלות: בהוספה, בעדכון ובמחיקה. נרמול מונע אותן.</span></span>
       <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
     <div class="body">
-      <p class="brief">נרמול נועד להפחית יתירות ולמנוע אנומליות של נתונים. <span class="ref">שקף 4</span></p>
-      <p>סדר היום של המצגת: נרמול, <bdi lang="en">MySQL</bdi>, ותחביר SQL. <span class="ref">שקף 3</span> נרמול הוא תהליך פורמלי של סידור מודל נתונים, כדי להפחית יתירות ולמנוע אנומליות. <span class="ref">שקף 4</span> במצגת 4 הוא מוגדר כסידור הנתונים בטבלאות קשורות, שמבטיח שלמות נתונים, משפר יעילות ומקטין סיכון לחוסר עקביות. <span class="ref">מצגת 4, שקף 31</span></p>
+      <p class="q"><span class="lbl">השאלה</span>מה משתבש כשאותה עובדה כתובה בכמה מקומות?</p>
+      <p class="brief">מתבזבז מקום, והעותקים עלולים לא להתאים זה לזה. נוצרות גם תקלות בהוספה, בעדכון ובמחיקה. נרמול נועד למנוע את זה. <span class="ref">שקפים <bdi dir="ltr">4–6</bdi></span></p>
+      <p>נרמול הוא תהליך פורמלי של סידור מודל נתונים, כדי להפחית יתירות ולמנוע אנומליות. <span class="ref">שקף 4</span> במילים אחרות, זה סידור הנתונים בטבלאות קשורות, שמבטיח שלמות נתונים, משפר יעילות ומקטין סיכון לחוסר עקביות. <span class="ref">מצגת 4, שקף 31</span></p>
 
       <h4 id="t4-redundancy">יתירות</h4>
       <p>יתירות היא עובדה ששמורה בכמה מקומות במודל, והיא "צרה כפולה": בזבוז מקום, וסיכון לחוסר עקביות בין המקומות. <span class="ref">שקף 5</span> לפי הרשימות, פעם מקום האחסון היה יקר, והיום פחות. הבעיה שנשארת היא חוסר עקביות: בטבלה אחת כתוב משהו אחד ובאחרת משהו אחר, ולא ברור מה נכון. מכאן העיקרון <bdi lang="en" class="long">single source of truth</bdi>: כל עובדה באה מטבלה אחת בלבד. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
 
       <h4 id="t4-anomalies">שלוש האנומליות</h4>
-      <p>אנומליות קורות כשתכונות יושבות במקום הלא נכון, כלומר בישות הלא נכונה. <span class="ref">שקף 6</span> הדוגמה השלילית: טבלה אחת של קורסים ומחלקות, שאינה מנורמלת. <span class="ref">שקף 7</span> לפי הרשימות, הבעיה היא שקורסים ומחלקות שובצו באותה טבלה. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
+      <p>אנומליות קורות כשתכונות יושבות במקום הלא נכון, כלומר בישות הלא נכונה. <span class="ref">שקף 6</span> דוגמה שלילית: טבלה אחת של קורסים ומחלקות, שאינה מנורמלת. <span class="ref">שקף 7</span> הבעיה היא שקורסים ומחלקות שובצו באותה טבלה. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
       <ul>
         <li><b>הוספה:</b> רוצים להוסיף מחלקה חדשה, Gardening, אבל אין עדיין קורס, ולכן אין ערך למפתח הראשי <bdi lang="en">COURSE_ID</bdi>. <span class="ref">שקף 8</span> <span class="ref">שקף 9</span></li>
         <li><b>עדכון:</b> משנים את שם המחלקה <bdi lang="en">Computer Science</bdi> ל-AI, ובשורה של קורס 203 השם נשאר הישן. <span class="ref">שקף 10</span> <span class="ref">שקף 11</span></li>
@@ -1627,11 +1886,12 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
   </details>
 
   <details class="topic" id="t5">
-    <summary><span class="n">5</span><span class="head"><h3>הצורות הנורמליות</h3><span class="tgist">1NF, 2NF ו-3NF, כל אחת על גבי הקודמת</span></span>
+    <summary><span class="n">5</span><span class="head"><h3>הצורות הנורמליות</h3><span class="tgist">עוברים על שלוש צורות נורמליות, לפי הסדר.</span></span>
       <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
     <div class="body">
-      <p class="brief">מנרמלים בהדרגה, בכללים שמקובצים ברמות. כל רמה דורשת את הקודמת. <span class="ref">שקף 14</span> <span class="ref">שקף 15</span></p>
-      <p>נרמול הוא החלה הדרגתית של סדרת כללים על המודל. <span class="ref">שקף 14</span> הכללים מקובצים ברמות שנקראות "צורות נורמליות", וכל צורה דורשת את הכללים של הקודמת ועוד כללים. <span class="ref">שקף 15</span> לפי הרשימות, היום לא משקיעים הרבה מאמץ כדי להגיע לרמה 5. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
+      <p class="q"><span class="lbl">השאלה</span>איך בודקים אם טבלה מסודרת נכון?</p>
+      <p class="brief">מנרמלים בשלבים. כל רמה דורשת את הכללים של הקודמת ועוד כללים. <span class="ref">שקף 14</span> <span class="ref">שקף 15</span></p>
+      <p>נרמול הוא החלה הדרגתית של סדרת כללים על המודל. <span class="ref">שקף 14</span> הכללים מקובצים ברמות שנקראות "צורות נורמליות", וכל צורה דורשת את הכללים של הקודמת ועוד כללים. <span class="ref">שקף 15</span> היום לא משקיעים הרבה מאמץ כדי להגיע לרמה 5. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
       <figure class="fig flip">
         <figcaption>הצורות הנורמליות <span class="redrawn">שורטט מחדש מתוך שקף 15</span></figcaption>
         <p class="gist"><b>מה רואים כאן:</b> שש מסגרות אחת בתוך השנייה, מ-1NF בפנים ועד 5NF בחוץ. <span class="ref">שקף 15</span></p>
@@ -1660,14 +1920,14 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
       </figure>
 
       <h4 id="t5-1nf">1NF</h4>
-      <p class="brief">מפתח ראשי, ערך אטומי בכל עמודה, ובלי כמה עמודות לקשר 1 לרבים. <span class="ref">שקף 16</span></p>
+      <p class="brief">ב-1NF יש מפתח ראשי, ערך אחד בכל תא, ואין כמה עמודות לאותו דבר. <span class="ref">שקף 16</span></p>
       <p>טבלה ב-1NF: <span class="ref">שקף 16</span></p>
       <ol>
-        <li>אין בה שורות כפולות, כלומר יש לה מפתח ראשי. <span class="ref">שקף 16</span></li>
-        <li>בכל עמודה ערך אטומי אחד בלבד. <span class="ref">שקף 16</span></li>
-        <li>אין בה כמה עמודות לקשר 1 לרבים. <span class="ref">שקף 16</span></li>
+        <li><b>יש לה מפתח ראשי.</b> לכן אין בה שורות כפולות.</li>
+        <li><b>בכל תא יש ערך אחד.</b> רשימה בתוך תא קשה לחפש ולעדכן.</li>
+        <li><b>אין כמה עמודות לאותו דבר.</b> קשר 1 לרבים שייך לטבלה נפרדת, ולא ל-PHONE1, PHONE2. <span class="ref">שקף 16</span></li>
       </ol>
-      <p>לפי הרשימות, שלושת הכללים לא תלויים זה בזה. <span class="ref">סיכום כיתה, הרצאה 5</span> בדוגמה השלילית הראשונה, העמודה <bdi lang="en">PHONE_NUMBERS</bdi> מכילה כמה ערכים: קשה להוסיף ולהסיר מספרים, והפסיק שרירותי ומועד לבאגים. <span class="ref">שקף 17</span> בדוגמה השלילית השנייה יש שלוש עמודות לקשר 1 לרבים: קשה לחפש מספר, כי לא ברור באיזו עמודה הוא, ולא ברור מה עושים כשלמישהו יש 4 מספרים. <span class="ref">שקף 18</span> הדוגמה הטובה: קשר 1 לרבים תקין בין שתי טבלאות. <span class="ref">שקף 19</span></p>
+      <p>שלושת הכללים לא תלויים זה בזה. <span class="ref">סיכום כיתה, הרצאה 5</span> בדוגמה השלילית הראשונה, העמודה <bdi lang="en">PHONE_NUMBERS</bdi> מכילה כמה ערכים: קשה להוסיף ולהסיר מספרים, והפסיק שרירותי ומועד לבאגים. <span class="ref">שקף 17</span> בדוגמה השלילית השנייה יש שלוש עמודות לקשר 1 לרבים: קשה לחפש מספר, כי לא ברור באיזו עמודה הוא, ולא ברור מה עושים כשלמישהו יש 4 מספרים. <span class="ref">שקף 18</span> הדוגמה הטובה: קשר 1 לרבים תקין בין שתי טבלאות. <span class="ref">שקף 19</span></p>
       <figure class="fig flip">
         <figcaption>1NF: שתי דוגמאות שליליות ודוגמה טובה <span class="redrawn">שורטט מחדש מתוך שקפים <bdi dir="ltr">17–19</bdi></span></figcaption>
         <p class="gist"><b>מה רואים כאן:</b> אותם טלפונים שלוש פעמים: ברשימה בתא אחד, בשלוש עמודות, ובטבלה נפרדת <bdi lang="en">Phone</bdi> עם מפתח זר אל <bdi lang="en">Character</bdi>. <span class="ref">שקף 17</span> <span class="ref">שקף 18</span> <span class="ref">שקף 19</span></p>
@@ -1776,11 +2036,11 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
       </figure>
 
       <h4 id="t5-2nf">2NF</h4>
-      <p class="brief">כל עמודה שאינה מפתח תלויה בכל המפתח הראשי. <span class="ref">שקף 20</span></p>
+      <p class="brief">ב-2NF כל עמודה שאינה מפתח תלויה בכל המפתח הראשי, ולא בחלק ממנו. <span class="ref">שקף 20</span></p>
       <p>2NF דורשת 1NF, ובנוסף שכל עמודה שאינה מפתח ראשי תהיה תלויה בכל המפתח הראשי. <span class="ref">שקף 20</span> בדוגמה הרעה, המפתח הראשי הוא <bdi lang="en">COURSE_ID</bdi> ו-<bdi lang="en">SEMESTER_ID</bdi> יחד, אבל <bdi lang="en">COURSE_NAME</bdi> תלוי רק ב-<bdi lang="en">COURSE_ID</bdi>. זה גורם ליתירות. <span class="ref">שקף 21</span> בדוגמה הטובה, שם הקורס עובר לטבלה נפרדת שהמפתח שלה הוא <bdi lang="en">COURSE_ID</bdi>. <span class="ref">שקף 22</span></p>
 
       <h4 id="t5-3nf">3NF</h4>
-      <p class="brief">אף עמודה שאינה מפתח לא תלויה בעמודה שאינה המפתח. <span class="ref">שקף 23</span></p>
+      <p class="brief">ב-3NF אין עמודה שתלויה בעמודה אחרת שאינה המפתח. <span class="ref">שקף 23</span></p>
       <p>3NF דורשת 2NF (וגם 1NF), ובנוסף שאף עמודה שאינה מפתח ראשי לא תהיה תלויה בעמודה שאינה המפתח הראשי. <span class="ref">שקף 23</span> בדוגמה הרעה, <bdi lang="en">TEACHER_NAME</bdi> תלוי ב-<bdi lang="en">TEACHER_ID</bdi>, שאינו חלק מהמפתח, ושוב נוצרת יתירות. <span class="ref">שקף 24</span></p>
       <figure class="fig flip">
         <figcaption>2NF ו-3NF <span class="redrawn">שורטט מחדש מתוך שקפים 21, 22 ו-24</span></figcaption>
@@ -1911,12 +2171,13 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
   </details>
 
   <details class="topic" id="t6">
-    <summary><span class="n">6</span><span class="head"><h3><bdi lang="en">MySQL</bdi>: שרת, חיבור ו-<bdi lang="en">Workbench</bdi></h3><span class="tgist">ארבעה פרטים לחיבור, וחלונות התוכנה</span></span>
+    <summary><span class="n">6</span><span class="head"><h3><bdi lang="en">MySQL</bdi>: שרת, חיבור ו-<bdi lang="en">Workbench</bdi></h3><span class="tgist">ארבעה פרטים: שרת, פורט, שם משתמש וסיסמה.</span></span>
       <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
     <div class="body">
-      <p class="brief">כדי להתחבר לשרת <bdi lang="en">MySQL</bdi> צריך תמיד ארבעה פרטים. <span class="ref">שקף 27</span></p>
-      <p>שקף לקוח ושרת חוזר על שיעור 1: שרת אחד, ולקוחות רבים שפונים אליו. <span class="ref">שקף 26</span> <span class="ref">שיעור 1</span> לפי הרשימות, תוכנת השרת רצה על מחשב מרכזי חזק, עם אחסון וזיכרון, והמשתמשים עובדים על מחשבים אחרים עם תוכנת לקוח. התקשורת היא בקשה ותשובה: שולחים שאילתה, השרת מחשב ומחזיר תשובה. כדי לשלוח שאילתות, הלקוחות צריכים לדעת איפה השרת נמצא. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
-      <table class="dt">
+      <p class="q"><span class="lbl">השאלה</span>מה צריך כדי להתחבר לשרת?</p>
+      <p class="brief">כדי להתחבר לשרת <bdi lang="en">MySQL</bdi> צריך תמיד ארבעה פרטים: שם השרת או כתובת IP, מספר פורט, שם משתמש וסיסמה. <span class="ref">שקף 27</span></p>
+      <p>כמו בשיעור 1, יש שרת אחד, ולקוחות רבים שפונים אליו. <span class="ref">שקף 26</span> <span class="ref">שיעור 1</span> תוכנת השרת רצה על מחשב מרכזי חזק, עם אחסון וזיכרון, והמשתמשים עובדים על מחשבים אחרים עם תוכנת לקוח. התקשורת היא בקשה ותשובה: שולחים שאילתה, השרת מחשב ומחזיר תשובה. כדי לשלוח שאילתות, הלקוחות צריכים לדעת איפה השרת נמצא. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
+      <div class="tablewrap"><table class="dt">
         <thead><tr><th><bdi lang="en">Detail</bdi></th><th>לשרת המקומי שלכם</th></tr></thead>
         <tbody>
           <tr><th>שם השרת או כתובת IP</th><td><bdi lang="en">localhost</bdi> (או <bdi dir="ltr">127.0.0.1</bdi>) <span class="ref">שקף 27</span></td></tr>
@@ -1924,8 +2185,8 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
           <tr><th>שם משתמש</th><td><bdi lang="en">root</bdi> <span class="ref">שקף 27</span></td></tr>
           <tr><th>סיסמה</th><td>הסיסמה מההתקנה, ושומרים עליה <span class="ref">שקף 27</span></td></tr>
         </tbody>
-      </table>
-      <p>לפי הרשימות: פורט הוא כמו מספר שלוחה של מספר טלפון, <bdi lang="en">localhost</bdi> היא מוסכמה של "להתקשר לעצמי", ו-<bdi lang="en">root</bdi> הוא "שורש" החיבור. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
+      </table></div>
+      <p>פורט הוא כמו מספר שלוחה של מספר טלפון, <bdi lang="en">localhost</bdi> היא מוסכמה של "להתקשר לעצמי", ו-<bdi lang="en">root</bdi> הוא "שורש" החיבור. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
       <figure class="fig">
         <figcaption>חלונות <bdi lang="en">MySQL Workbench</bdi> <span class="redrawn">תמונה מתוך שקף 28</span></figcaption>
         <p class="gist"><b>מה רואים כאן:</b> צילום מסך של התוכנה, עם שש תוויות: <bdi lang="en">Navigator</bdi>, <bdi lang="en">Query</bdi>, <bdi lang="en">Results</bdi>, <bdi lang="en">Output</bdi>, <bdi lang="en">Info</bdi> ו-<bdi lang="en">Help</bdi>. <span class="ref">שקף 28</span></p>
@@ -1944,27 +2205,28 @@ try{var t=localStorage.getItem('sum-theme');if(t)document.documentElement.datase
   </details>
 
   <details class="topic" id="t7">
-    <summary><span class="n">7</span><span class="head"><h3>תחביר SQL</h3><span class="tgist">חלקי פקודה, USE, ערכים, הערות ומוסכמת הכתיבה</span></span>
+    <summary><span class="n">7</span><span class="head"><h3>תחביר SQL</h3><span class="tgist">מפסקאות, ובתוכן מילות מפתח, מזהים וערכים.</span></span>
       <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
     <div class="body">
+      <p class="q"><span class="lbl">השאלה</span>ממה בנויה פקודת SQL?</p>
       <p class="brief">פקודת SQL בנויה מפסקאות, מילות מפתח, מזהים וערכים מילוליים. <span class="ref">שקף 30</span> <span class="ref">שקף 37</span></p>
 
       <h4 class="cmd" id="cmd-select-basic" data-cmd="SELECT … FROM … WHERE"><bdi lang="en" class="long">SELECT … FROM … WHERE</bdi></h4>
       <p class="brief">קוראת נתונים מטבלה: אילו עמודות, מאיזו טבלה, ובאיזה תנאי. <span class="ref">שקף 29</span> <span class="ref">סיכום כיתה, הרצאה 5</span></p>
-      <p>הפקודה הפשוטה הראשונה בקורס. לפי הרשימות, SELECT קוראת נתונים מטבלה אחת או יותר, והיא פקודה אחת שמורכבת משלוש פסקאות: SELECT, FROM ו-WHERE. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
+      <p>הפקודה הפשוטה הראשונה בקורס. SELECT קוראת נתונים מטבלה אחת או יותר, והיא פקודה אחת שמורכבת משלוש פסקאות: SELECT, FROM ו-WHERE. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
       <div class="codebox"><pre class="code" lang="sql" dir="ltr">SELECT actor_id, first_name, last_name
 FROM sakila.actor
 WHERE first_name = 'Tom';</pre><span class="ref">שקף 29</span></div>
-      <p class="note">התוצאה אינה בשקף. <span class="ref">שקף 29</span> <span class="xs">בהרצה על sakila חוזרות שתי שורות: 38 <bdi lang="en">TOM MCKELLEN</bdi> ו-42 <bdi lang="en">TOM MIRANDA</bdi>. השמות במסד כתובים באותיות גדולות, ובכל זאת 'Tom' מוצא אותם. <span class="xref">⊕ נבדק בהרצה, MySQL 8.0</span></span></p>
+      <p class="note"> <span class="xs">בהרצה על sakila חוזרות שתי שורות: 38 <bdi lang="en">TOM MCKELLEN</bdi> ו-42 <bdi lang="en">TOM MIRANDA</bdi>. השמות במסד כתובים באותיות גדולות, ובכל זאת 'Tom' מוצא אותם. <span class="xref">⊕ נבדק בהרצה, MySQL 8.0</span></span></p>
 
       <h4 id="t7-parts">חלקי הפקודה</h4>
-      <p>המצגת מפרקת את אותה פקודה לחלקים, שקף לכל סוג. <span class="ref">שקף 30</span> <span class="ref">שקף 33</span></p>
+      <p>באותה פקודה יש חמישה סוגי חלקים: <span class="ref">שקף 30</span> <span class="ref">שקף 33</span></p>
       <ul>
         <li><b>פקודה</b> (<bdi lang="en">Statement</bdi>): כל הטקסט, עד הנקודה-פסיק. <span class="ref">שקף 30</span></li>
         <li><b>פסקאות</b> (<bdi lang="en">Clauses</bdi>): SELECT עם העמודות, FROM עם הטבלה, WHERE עם התנאי. <span class="ref">שקף 31</span></li>
-        <li><b>מילות מפתח</b> (<bdi lang="en">Keywords</bdi>): SELECT, FROM, WHERE. <span class="ref">שקף 32</span> לפי הרשימות, הן חלק משפת SQL, ולכל אחת משמעות מיוחדת. <span class="ref">סיכום כיתה, הרצאה 5</span></li>
-        <li><b>מזהים</b> (<bdi lang="en">Identifiers</bdi>): שמות של דברים, כמו מסדי נתונים, טבלאות, עמודות ופרוצדורות שמורות. <span class="ref">שקף 33</span> לפי הרשימות, הם משתנים ממסד למסד, ושם שלא קיים יכשיל את הפעולה. <span class="ref">סיכום כיתה, הרצאה 5</span></li>
-        <li><b>ערך מילולי</b> (<bdi lang="en">Literal Value</bdi>): 'Tom', בגרש "רגיל". <span class="ref">שקף 37</span> לפי הרשימות, זה ערך ממשי, שם של מישהו, ולא מילה שמורה או מזהה, ולכן הוא בגרשיים. <span class="ref">סיכום כיתה, הרצאה 5</span></li>
+        <li><b>מילות מפתח</b> (<bdi lang="en">Keywords</bdi>): SELECT, FROM, WHERE. <span class="ref">שקף 32</span> הן חלק משפת SQL, ולכל אחת משמעות מיוחדת. <span class="ref">סיכום כיתה, הרצאה 5</span></li>
+        <li><b>מזהים</b> (<bdi lang="en">Identifiers</bdi>): שמות של דברים, כמו מסדי נתונים, טבלאות, עמודות ופרוצדורות שמורות. <span class="ref">שקף 33</span> הם משתנים ממסד למסד, ושם שלא קיים יכשיל את הפעולה. <span class="ref">סיכום כיתה, הרצאה 5</span></li>
+        <li><b>ערך מילולי</b> (<bdi lang="en">Literal Value</bdi>): 'Tom', בגרש "רגיל". <span class="ref">שקף 37</span> זה ערך ממשי, שם של מישהו, ולא מילה שמורה או מזהה, ולכן הוא בגרשיים. <span class="ref">סיכום כיתה, הרצאה 5</span></li>
       </ul>
       <figure class="fig flip">
         <figcaption>חלקי פקודה אחת <span class="redrawn">שורטט מחדש מתוך שקפים <bdi dir="ltr">30–33</bdi> ו-37</span></figcaption>
@@ -2013,9 +2275,9 @@ WHERE first_name = 'Tom';</pre><span class="ref">שקף 29</span></div>
 
       <h4 class="cmd" id="cmd-backtick" data-cmd="`…` (גרש אלכסוני)">מילים שמורות וגרש אלכסוני</h4>
       <p class="brief">מילה שמורה אפשר להשתמש בה כשם של טבלה או עמודה רק בתוך גרש אלכסוני. <span class="ref">שקף 34</span></p>
-      <p>חלק ממילות המפתח, כמו SELECT ו-DISTINCT, הן מילים שמורות, ושימוש בהן כמזהים, כמו שמות של טבלאות ועמודות, דורש טיפול מיוחד. <span class="ref">שקף 34</span> בסיכום הכיתה נרשמה השאלה "מה ההבדל בין מילים שמורות למילות מפתח?", בלי תשובה. <span class="ref">סיכום כיתה, הרצאה 5</span> <span class="xs">לפי השקף, ההבדל הוא שמילה שמורה אי אפשר לשים כמזהה בלי גרש, ומילת מפתח שאינה שמורה כן. <span class="xref">⊕ ניסוח שלי</span></span></p>
+      <p>חלק ממילות המפתח, כמו SELECT ו-DISTINCT, הן מילים שמורות, ושימוש בהן כמזהים, כמו שמות של טבלאות ועמודות, דורש טיפול מיוחד. <b>מה ההבדל בין מילה שמורה למילת מפתח?</b> כל מילה שמורה היא מילת מפתח, אבל לא להפך. במילה שמורה אי אפשר להשתמש כשם בלי גרש אלכסוני, ובמילת מפתח אחרת אפשר. <span class="ref">שקף 34</span></p>
       <div class="codebox"><pre class="code" lang="sql" dir="ltr">CREATE TABLE `distinct` (first INT, last INT);</pre><span class="ref">שקף 34</span></div>
-      <p>הגרש כאן הוא הגרש ה"אלכסוני", במקש שליד הספרה 1 במקלדת. <span class="ref">שקף 34</span> בשקף הבא, תרגיל: ליצור טבלה בשם SELECT ולמחוק אותה. <span class="ref">שקף 36</span></p>
+      <p>הגרש כאן הוא הגרש ה"אלכסוני", במקש שליד הספרה 1 במקלדת. <span class="ref">שקף 34</span> תרגיל: ליצור טבלה בשם SELECT ולמחוק אותה. <span class="ref">שקף 36</span></p>
       <details class="box practice">
         <summary>✎ התרגיל מהשקף · <bdi lang="en">Hands on keyboard</bdi></summary>
         <div class="in">
@@ -2030,7 +2292,7 @@ DROP TABLE `SELECT`;</pre>
       <h4 class="cmd" id="cmd-use" data-cmd="USE"><bdi lang="en">USE</bdi></h4>
       <p class="brief">קובעת באיזה מסד נתונים (סכמה) לחפש את הטבלאות מעכשיו, בלי לכתוב את שמו לפני כל טבלה. <span class="ref">שקף 35</span></p>
       <div class="codebox"><pre class="code" lang="sql" dir="ltr">USE sakila;</pre><span class="ref">שקף 35</span></div>
-      <p>לפי הרשימות, בלי USE צריך להוסיף את שם המסד לפני שם הטבלה בכל פעולה. עם USE עושים את זה פעם אחת, והעבודה מכאן היא במסד הזה. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
+      <p>בלי USE צריך להוסיף את שם המסד לפני שם הטבלה בכל פעולה. עם USE עושים את זה פעם אחת, והעבודה מכאן היא במסד הזה. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
       <details class="box selfq">
         <summary>✎ תרגיל · ⊕ תרגיל שלי · לא מהחומר הנלמד</summary>
         <div class="in">
@@ -2044,7 +2306,7 @@ WHERE first_name = 'Tom';</pre><p>אותה תוצאה: 38 ו-42.</p></details>
       </details>
 
       <h4 class="cmd" id="cmd-comments" data-cmd="# · -- · /* */ (הערות)">הערות</h4>
-      <p class="brief">טקסט בקוד שלא רץ: <bdi dir="ltr">#</bdi> או <bdi dir="ltr">--</bdi> עד סוף השורה, ו-<bdi dir="ltr">/* */</bdi> לקטע בתוך שורה או לכמה שורות. <span class="ref">שקף 38</span></p>
+      <p class="brief">הערה היא טקסט שלא רץ: # או -- עד סוף השורה, ו-/* */ לקטע שלם. <span class="ref">שקף 38</span></p>
       <div class="codebox"><pre class="code" lang="sql" dir="ltr">SELECT 1+1; # This comment continues to the end of line
 SELECT 1+1; -- This comment also continues to the end of line
 SELECT 1 /* this is an in-line comment */ + 1;
@@ -2054,8 +2316,8 @@ this is a
 multiple-line comment
 */
 1;</pre><span class="ref">שקף 38</span></div>
-      <p>לפי הרשימות, הערות עוזרות להבין את הקוד, ומתעדות את האיך ולא רק את המה. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
-      <div class="trap"><span class="lbl">מלכודת · ⊕ נבדק בהרצה</span><p>ב-<bdi lang="en">MySQL</bdi>, אחרי <bdi dir="ltr">--</bdi> חייב לבוא רווח. <bdi dir="ltr">SELECT 1+1; --comment</bdi> נכשל בשגיאת תחביר, ו-<bdi dir="ltr">-- comment</bdi> עובד. בשקף יש תמיד רווח. <span class="ref">שקף 38</span></p></div>
+      <p>הערות עוזרות להבין את הקוד, ומתעדות את האיך ולא רק את המה. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
+      <div class="trap"><span class="lbl">מלכודת · ⊕ נבדק בהרצה</span><p>ב-<bdi lang="en">MySQL</bdi>, אחרי <bdi dir="ltr">--</bdi> חייב לבוא רווח. בשורה <bdi lang="en">SELECT 1+1; --comment</bdi> החישוב עצמו תקין, אבל <bdi lang="en">--comment</bdi> לא נחשב הערה וגורם לשגיאת תחביר. עם רווח זה עובד. בשקף יש תמיד רווח. <span class="ref">שקף 38</span></p></div>
       <details class="box selfq">
         <summary>✎ תרגיל · ⊕ תרגיל שלי · לא מהחומר הנלמד</summary>
         <div class="in">
@@ -2065,14 +2327,14 @@ multiple-line comment
       </details>
 
       <h4 id="t7-case">אותיות ורווחים</h4>
-      <p>SQL לא מבחינה בין אותיות גדולות לקטנות: הפקודה באותיות גדולות זהה לפקודה באותיות קטנות. <span class="ref">שקף 39</span> בכותרת השקף יש כוכבית, בלי הסבר. <span class="ref">שקף 39</span> <span class="xs">בהרצה על sakila גם הערך 'Tom' מצא את TOM, אבל זו תכונה של הגדרות המסד. <span class="xref">⊕ נבדק בהרצה, MySQL 8.0</span></span></p>
-      <p>גם רווחים לא משנים: אותה פקודה בשלוש שורות או בשורה אחת. <span class="ref">שקף 40</span> לפי הרשימות, בסוף כל פקודה שמים נקודה-פסיק, ובין מילה למילה צריך לפחות רווח אחד. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
+      <p>SQL לא מבחינה בין אותיות גדולות לקטנות: הפקודה באותיות גדולות זהה לפקודה באותיות קטנות. <span class="ref">שקף 39</span> <span class="xs" title="לא מחומר הקורס · התיעוד של MySQL">הבדל בין אותיות גדולות לקטנות קיים בשמות של טבלאות ומסדי נתונים כשהשרת רץ על Linux. <a class="xref" href="https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/identifier-case-sensitivity.html" target="_blank" rel="noopener">⊕ תיעוד MySQL ↗</a></span>  <span class="xs">בהרצה על sakila גם הערך 'Tom' מצא את TOM, אבל זו תכונה של הגדרות המסד. <span class="xref">⊕ נבדק בהרצה, MySQL 8.0</span></span></p>
+      <p>גם רווחים לא משנים: אותה פקודה בשלוש שורות או בשורה אחת. <span class="ref">שקף 40</span> בסוף כל פקודה שמים נקודה-פסיק, ובין מילה למילה צריך לפחות רווח אחד. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
 
       <h4 id="t7-convention">מוסכמת הכתיבה בקורס</h4>
       <ul>
-        <li>מילות מפתח באותיות גדולות, ומזהים באותיות קטנות. <span class="ref">שקף 41</span></li>
-        <li>קו תחתון מפריד בין מילים. <span class="ref">שקף 41</span></li>
-        <li>כל פסקה בשורה משלה, והזחה יוצרת מבנה. <span class="ref">שקף 41</span></li>
+        <li>מילות מפתח באותיות גדולות, ומזהים באותיות קטנות. כך רואים מיד מה שייך לשפה ומה הוא שם של טבלה או עמודה.</li>
+        <li>קו תחתון מפריד בין מילים, כי שם עם רווח חייב להיכתב בתוך גרש אלכסוני.</li>
+        <li>כל פסקה בשורה משלה, והזחה יוצרת מבנה. כך קל לראות מאיפה שולפים ולפי איזה תנאי. <span class="ref">שקף 41</span> <span class="xs">הסיבות לכל כלל הן שלי. <span class="xref">⊕ ניסוח שלי</span></span></li>
       </ul>
       <div class="codebox"><pre class="code" lang="sql" dir="ltr">SELECT
     title,
@@ -2082,7 +2344,7 @@ FROM
 ORDER BY
     release_year,
     language_id;</pre><span class="ref">שקף 41</span></div>
-      <p>לפי הרשימות, מילה שמורה בתחילת הפסקה, והמשך הפסקה בשורה מתחת עם 4 רווחים. ב-<bdi lang="en">Workbench</bdi>, כפתור המטאטא מסדר את הקוד כך. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
+      <p>מילה שמורה בתחילת הפסקה, והמשך הפסקה בשורה מתחת עם 4 רווחים. ב-<bdi lang="en">Workbench</bdi>, כפתור המטאטא מסדר את הקוד כך. <span class="ref">סיכום כיתה, הרצאה 5</span></p>
       <details class="box selfq">
         <summary>✎ תרגיל · ⊕ תרגיל שלי · לא מהחומר הנלמד</summary>
         <div class="in">
@@ -2105,16 +2367,16 @@ WHERE
 <section class="pane" id="p-cmds" role="tabpanel">
   <h2>דף פקודות עד שיעור 5</h2>
   <p>הפקודות שנלמדו עד עכשיו, לפי סדר הלימוד. <span class="ref">שקף 29</span> <span class="ref">מצגת 4, שקף 24</span></p>
-  <table class="dt">
+  <div class="tablewrap"><table class="dt">
     <thead><tr><th>פקודה</th><th>מה היא עושה</th><th>איפה</th></tr></thead>
     <tbody>
-      <tr><td><bdi lang="en">SHOW CREATE TABLE</bdi></td><td>בשקף: לבדוק ממה בנוי המפתח הראשי של טבלה. <span class="ref">מצגת 4, שקף 24</span></td><td><a class="xlink" href="#cmd-show-create-table" data-topic="t1">נושא 1</a></td></tr>
+      <tr><td><bdi lang="en">SHOW CREATE TABLE</bdi></td><td>מציגה את פקודת היצירה של טבלה, וממנה רואים את המפתח הראשי. <span class="ref">מצגת 4, שקף 24</span></td><td><a class="xlink" href="#cmd-show-create-table" data-topic="t1">נושא 1</a></td></tr>
       <tr><td><bdi lang="en" class="long">SELECT … FROM … WHERE</bdi></td><td>קוראת נתונים: עמודות, טבלה, תנאי. <span class="ref">שקף 29</span></td><td><a class="xlink" href="#cmd-select-basic" data-topic="t7">נושא 7</a></td></tr>
       <tr><td><bdi dir="ltr">`…`</bdi></td><td>מילה שמורה כשם של טבלה או עמודה. <span class="ref">שקף 34</span></td><td><a class="xlink" href="#cmd-backtick" data-topic="t7">נושא 7</a></td></tr>
       <tr><td><bdi lang="en">USE</bdi></td><td>קובעת את מסד הנתונים הפעיל. <span class="ref">שקף 35</span></td><td><a class="xlink" href="#cmd-use" data-topic="t7">נושא 7</a></td></tr>
       <tr><td><bdi dir="ltr"># · -- · /* */</bdi></td><td>הערות. <span class="ref">שקף 38</span></td><td><a class="xlink" href="#cmd-comments" data-topic="t7">נושא 7</a></td></tr>
     </tbody>
-  </table>
+  </table></div>
 </section>
 </main>
 <footer>סיכום שיעור · מסדי נתונים ו-SQL · שיעור 5 · מקורות: מצגת 5 (60 שקפים, נלמדו 1–41), מצגת 4 (שקפים 24–31), סיכום כיתה</footer>
@@ -3062,6 +3324,88 @@ WHERE
     });
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(run, 60); }); else setTimeout(run, 60);
+})();
+
+/* ---------- 2.0.3 · נתונים בבריף: פס מבט-על ופירוט לפי סוג ----------
+   כל קבוצת נתונים (div.data-row, או div.data-group כשמחלקים לפי טענה) הופכת לפס של מספרים.
+   לחיצה על מספר מציגה מתחת את הקופסה שלו. הקופסאות עצמן לא משוכפלות: הן רק מוסתרות ומוצגות,
+   כך שבלי JS, בייצוא ובהדפסה כל הנתונים גלויים כרשימה. */
+(function(){
+  'use strict';
+  function txt(n){ return (n.textContent || '').replace(/\s+/g, ' ').trim(); }
+  function run(){
+    /* 2.3.0: בשיעור הפס חל על קבוצה שסומנה dview (div.data-row.dview או div.data-group.dview) */
+    [document.querySelectorAll('.brief-fold[data-kind="data"] :is(.data-group, .data-row), .data-row.dview, .data-group.dview')].forEach(function(groups){
+      Array.prototype.forEach.call(groups, function(g){
+        if(g.classList.contains('dx') || (g.classList.contains('data-row') && g.closest('.data-group'))) return;
+        var boxes = Array.prototype.filter.call(g.querySelectorAll('.box.data'), function(b){ return b.querySelector('.num'); });
+        if(boxes.length < 2) return;
+        /* שיעור: אם אין בשום קופסה מה לפתוח, המספרים מוצגים זה לצד זה בלי כפתורים */
+        if(g.classList.contains('dview') && !g.querySelector('.dctx, ol.dbars, .dtag')){ g.classList.add('flat'); return; }
+        boxes.forEach(function(b){
+          /* "מראה ש..." בראש הפירוט, מתוך "תומך בטענה" שב-dctx (בשיעור: "מראה ש") */
+          var claim = Array.prototype.find.call(b.querySelectorAll('.dctx > span'), function(s){ var k = s.querySelector('b'); return k && /^(תומך בטענה|מראה ש)/.test(txt(k)); });
+          if(claim && !b.querySelector('.dclaim')){
+            var p = document.createElement('p'); p.className = 'dclaim';
+            var l = document.createElement('span'); l.className = 'lbl2'; l.textContent = 'מראה ש';
+            p.appendChild(l); p.appendChild(document.createTextNode(txt(claim).replace(/^(תומך בטענה:?|מראה ש:?)\s*/, '')));
+            b.insertBefore(p, b.querySelector('.num').nextSibling); claim.classList.add('dhide');
+          }
+          /* כשיש פסי השוואה, "לעומת" כבר מוצג בפסים */
+          var bars = b.querySelector('ol.dbars');
+          if(bars){
+            /* "לעומת" מוסתר רק אם כל המספרים שבו כבר מופיעים בפסים; אחרת הוא נשאר (לא מאבדים מידע) */
+            var have = []; Array.prototype.forEach.call(bars.querySelectorAll('li > *'), function(c){ have = have.concat(txt(c).match(/\d+(?:[.,]\d+)?/g) || []); });
+            Array.prototype.forEach.call(b.querySelectorAll('.dctx > span'), function(s){ var k = s.querySelector('b'); if(!k || !/^לעומת/.test(txt(k))) return;
+              var ns = txt(s).replace(txt(k), '').match(/\d+(?:[.,]\d+)?/g);
+              if(ns && ns.every(function(n){ return have.indexOf(n) >= 0; })) s.classList.add('dhide'); });
+            var lis = bars.querySelectorAll('li[data-v]'), max = 0;
+            Array.prototype.forEach.call(lis, function(li){ max = Math.max(max, parseFloat(li.dataset.v) || 0); });
+            Array.prototype.forEach.call(lis, function(li){ if(max) li.querySelector('i') && li.querySelector('i').style.setProperty('--w', ((parseFloat(li.dataset.v) || 0) / max * 100).toFixed(1) + '%'); });
+          }
+        });
+        var strip = document.createElement('div'); strip.className = 'dstrip'; strip.setAttribute('role', 'group'); strip.setAttribute('aria-label', 'הנתונים');
+        boxes.forEach(function(b, i){
+          var num = b.querySelector('.num'), big = '', cap = [];
+          Array.prototype.forEach.call(num.childNodes, function(c){
+            if(c.nodeType === 1 && (c.classList.contains('from') || c.classList.contains('unit'))) cap.push(txt(c));
+            else big += c.textContent;
+          });
+          var bt = document.createElement('button'); bt.type = 'button'; bt.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+          var s1 = document.createElement('span'); s1.className = 'big'; s1.textContent = big.trim(); s1.dir = 'ltr';
+          var s2 = document.createElement('span'); s2.className = 'cap'; s2.textContent = cap.join(' · ');
+          bt.appendChild(s1); if(cap.length) bt.appendChild(s2);
+          bt.addEventListener('click', function(){
+            boxes.forEach(function(x, j){ x.classList.toggle('on', j === i); });
+            Array.prototype.forEach.call(strip.children, function(x, j){ x.setAttribute('aria-pressed', j === i ? 'true' : 'false'); });
+          });
+          strip.appendChild(bt);
+        });
+        boxes[0].classList.add('on');
+        var h = g.querySelector(':scope > .dg-h'); g.insertBefore(strip, h ? h.nextSibling : g.firstChild);
+        g.classList.add('dx');
+      });
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+})();
+
+
+/* =====================================================================
+   2.2.0 · מושגים נוספים (.flash.minor) בחפיסה מוסתרים מאחורי כפתור, כדי שמושגי
+   הליבה (.flash.core) ייראו ראשונים. (הארת אבני הבניין של 2.1.0 הוסרה.)
+   ===================================================================== */
+(function(){
+  'use strict';
+  var $$ = function(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+  var deck = document.getElementById('deck');
+  if(deck){ var mn = $$('.flash.minor', deck);
+    if(mn.length){ deck.classList.add('lessmore');
+      var mb = document.createElement('button'); mb.type = 'button'; mb.className = 'moreconc';
+      var lab = function(){ mb.textContent = deck.classList.contains('lessmore') ? 'מושגים נוספים (' + mn.length + ') ▾' : 'הסתרת המושגים הנוספים ▴'; };
+      lab(); deck.insertAdjacentElement('afterend', mb);
+      mb.addEventListener('click', function(){ deck.classList.toggle('lessmore'); lab(); });
+    } }
 })();
 
 </script>
