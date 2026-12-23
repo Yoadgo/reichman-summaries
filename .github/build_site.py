@@ -850,8 +850,10 @@ function inScope(u,c){return scope==='all'||(scope==='here'?base(u)===CUR:c===sc
 function reEsc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
 /* one query word -> the stems to look for (the word, and the word without its prefixes) */
 function stems(w){var out=[w],h=/[א-ת]/.test(w)&&w.length>=5;for(var i=0;h&&i<3&&PRE.indexOf(w[i])>=0&&w.length-i-1>=4;i++)out.push(w.slice(i+1));return out;}
-function parse(q,lz,pre){return sn(q).split(' ').filter(Boolean).map(function(w){if(lz)w=loose(w)||w;var st=stems(w),a='(?:'+st.map(reEsc).join('|')+')',p=' '+PRE+(w.length<=3?'?':'{0,3}');
-  return {w:w,st:st[st.length-1],whole:new RegExp(p+a+'(?= )'),start:new RegExp(p+a),short:w.length<=3&&!pre};});}
+function parse(q,lz,pre){var Q=sn(q).split(' ').filter(Boolean).map(function(w){if(lz)w=loose(w)||w;var st=stems(w),a='(?:'+st.map(reEsc).join('|')+')',p=' '+PRE+(w.length<=3?'?':'{0,3}');
+  return {w:w,st:st[st.length-1],whole:new RegExp(p+a+'(?= )'),start:new RegExp(p+a),short:w.length<=3&&!pre};});
+  /* several words: the exact phrase, so a text that has it word for word comes first */
+  if(Q.length>1)Q.ph=new RegExp('(^| )'+PRE+'{0,3}'+reEsc(Q.map(function(x){return x.w;}).join(' ')));return Q;}
 function L(e,k,lz){if(!lz)return e[k];var kk=k+'l';return e[kk]||(e[kk]=loose(e[k]));}
 function scoreT(e,Q,qn,lz){var s=0,T=L(e,'T',lz),B=L(e,'B',lz);
   for(var i=0;i<Q.length;i++){var q=Q[i];if(q.whole.test(T))s+=30;else if(!q.short&&q.start.test(T))s+=16;else if(q.whole.test(B)||(!q.short&&q.start.test(B)))s+=3;else return -1;}
@@ -859,9 +861,10 @@ function scoreT(e,Q,qn,lz){var s=0,T=L(e,'T',lz),B=L(e,'B',lz);
   if(s>=16)s+=({course:8,sum:6,concept:5,fig:3,topic:2}[e.g]||0);if(CUR&&base(e.u)===CUR)s+=3;return s;}
 function scoreX(e,Q,lz){var s=0,T=L(e,'T',lz),B=L(e,'B',lz);
   for(var i=0;i<Q.length;i++){var q=Q[i];if(q.whole.test(T))s+=6;else if(q.whole.test(B))s+=3;else if(!q.short&&(q.start.test(T)||q.start.test(B)))s+=1;else return -1;}
+  if(Q.ph&&(Q.ph.test(T)||Q.ph.test(B)))s+=20;
   if(CUR&&base(e[0])===CUR)s+=2;return s;}
 /* marks every query word in a text (first place each appears) */
-function marks(text,Q,max){var o=nm(text),rs=[];(Q||[]).forEach(function(q){var r=new RegExp('(^| )'+PRE+'{0,3}'+reEsc(q.st)).exec(o.n);
+function marks(text,Q,max){var o=nm(text),rs=[],ph=Q&&Q.ph&&Q.ph.exec(o.n);(ph?[0]:Q||[]).forEach(function(q){var r=ph||new RegExp('(^| )'+PRE+'{0,3}'+reEsc(q.st)).exec(o.n);
   if(r){var i=r.index+r[1].length,n=r[0].length-r[1].length;rs.push([o.m[i],o.m[i+n-1]+1]);}});
   rs.sort(function(a,b){return a[0]-b[0];});var st=0,en=text.length;
   if(max&&text.length>max){st=rs.length?Math.max(0,rs[0][0]-60):0;en=Math.min(text.length,st+max);}
@@ -941,7 +944,8 @@ function run(){var inp=$('input',ov),res=$('.x-ov-res',ov),q=inp.value.trim(),my
     var o=draw(r,q,null,false);if(!o.h)o.h='<div class="x-empty">מחפש…</div>';setRes(o);
     if(sn(q).length<2){if(!r.all.length)setRes({h:'<div class="x-empty">עוד אות או שתיים…</div>'});return;}
     loadText().then(function(ft){if(my!==tok)return;var o=draw(r,q,ft,false);
-      if(!r.all.length){var r2=search(q,true);if(r2.all.length){var o2=draw(r2,q,ft,true);if(/s-best|s-line/.test(o2.h))o=o2;}}
+      if(!r.all.length&&o.n&&!o.h){kind='all';o=draw(r,q,ft,false);}
+      if(!r.all.length&&!o.n){var r2=search(q,true);if(r2.all.length){var o2=draw(r2,q,ft,true);if(/s-best|s-line/.test(o2.h))o=o2;}}
       if(!o.n){var g=guess(q),o3=null;
         if(g){o3=draw(search(g),g,ft,false);if(o3.n)o3.h='<div class="s-note">לא נמצא "'+esc(q)+'", מוצגות תוצאות עבור <b>'+esc(g)+'</b></div>'+o3.h;else o3=null;}
         o=o3||{h:'<div class="x-empty">לא נמצא "'+esc(q)+'"'+(scope!=='all'?' כאן':'')+'.'+(g?' האם התכוונת ל־<button type="button" class="s-dym" data-fix="'+esc(g)+'">'+esc(g)+'</button>?':'')+
