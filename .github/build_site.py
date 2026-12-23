@@ -1289,6 +1289,7 @@ def build():
         c["dates"] = prof["dates"]
         c["planned"] = prof["lessons"]
         c["ldates"] = lesson_dates().get(unicodedata.normalize("NFC", key[1]).strip(), {})
+        c["syllabus"] = syllabus_links().get(unicodedata.normalize("NFC", key[1]).strip(), "")
         c["updated"] = max([x["updated"] for x in c["items"]] or [t_["fm"].get("fetched") or git_date(t_["rel"].with_suffix(".md")) for t_ in parse_tasks(key)])
         c["url"] = url(key[0], key[1], "index.html")
         lessons = sorted([x for x in c["items"] if x["kind"] == "lesson"], key=lambda x: x["range"] or (99, 99))
@@ -2071,6 +2072,16 @@ def nav2_commands(text):
     return out
 
 
+def syllabus_links():
+    """Course folder -> the official syllabus PDF on the university's site. That address downloads a file, so after sign-in slides.js
+    opens the copy kept with the lecture decks (Firestore) in the browser instead; this link is the fallback."""
+    try:
+        links = json.loads((ASSETS / "syllabus.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return {k: u for k, u in links.items() if u.startswith("https://")}
+
+
 def lesson_dates():
     """{course folder: {lesson number: ISO date}}. The study agent writes the file from the calendar: numbers and dates only, no hours."""
     try:
@@ -2157,7 +2168,9 @@ def nav2_prepare(courses):
         order += [k["u"] for k in loose]
         n_concepts = sum(len(x["concepts"]) for x in c["items"] if x["kind"] != "page")
         c["cmd_table"] = nav2_course_commands(c)
-        links = [{"id": "ov", "t": "סקירת הקורס", "ic": "grid"}]
+        # the syllabus replaced the "סקירת הקורס" row (יועד 23.12); the course page itself still opens from the course rail
+        links = [{"id": "syl", "t": "סילבוס הקורס", "ic": "doc", "u": c["syllabus"],
+                  "k": unicodedata.normalize("NFC", c["dir"][1]).strip() + "/_סילבוס"}] if c["syllabus"] else []
         if n_concepts:
             links.append({"id": "p-concepts", "t": "מילון הקורס", "ic": "az", "n": str(n_concepts)})
         if c["cmd_table"]:
@@ -2211,7 +2224,7 @@ def nav2_course(c):
           '<h2 class="x2-gl" id="x2-new-h" hidden>חדש מאז הביקור הקודם</h2><div class="x2-list" id="x2-new" hidden></div>'
           '<h2 class="x2-gl">מועדים קרובים</h2>'
           + (f'<div class="x-rows x2-dl">{"".join(r for _, r in dl)}</div>' if dl else '<p class="x2-none">אין מועדים בפרופיל הקורס.</p>'))
-    panes = [("ov", "סקירת הקורס", ov)]
+    panes = [("ov", "עמוד הקורס", ov)]
     concepts = [(x, k) for x in c["items"] if x["kind"] != "page" for k in x["concepts"]]
     if concepts:
         def card(x, k):

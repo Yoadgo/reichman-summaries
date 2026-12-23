@@ -34,12 +34,13 @@ function parts(id,kind,n,v){var a=[];for(var k=0;k<n;k++)a.push(chunk(id,kind,k,
 function images(id){return meta(id).then(function(m){return parts(id,'img',m.img,m.v).then(function(cs){var out=[];
   cs.forEach(function(c){var at=0;c.lens.forEach(function(len){out.push(URL.createObjectURL(new Blob([c.b.subarray(at,at+len)],{type:'image/webp'})));at+=len;});});return out;});});}
 var pdfs={};
-function openPdf(id){
+function openPdf(id,what,alt){                    /* what: שם הקובץ בהודעות. alt: כתובת חלופית אם הטעינה נכשלה */
+  what=what||'המצגת';
   var w=window.open('','_blank');                 /* נפתח מיד בלחיצה, אחרת הדפדפן חוסם */
   var say=function(t){if(w)w.document.body.innerHTML='<p dir="rtl" style="font:16px system-ui;padding:24px">'+t+'</p>';};
-  if(w){w.document.title='מצגת';say('טוען את המצגת…');}
+  if(w){w.document.title=what;say('טוען את '+what+'…');}
   (pdfs[id]||(pdfs[id]=meta(id).then(function(m){return parts(id,'pdf',m.pdf,m.v).then(function(cs){return URL.createObjectURL(new Blob(cs.map(function(c){return c.b;}),{type:'application/pdf'}));});})))
-  .then(function(u){if(w)w.location.replace(u);else location.href=u;},function(){delete pdfs[id];say('לא הצלחתי לטעון את המצגת. כדאי לבדוק את החיבור ולנסות שוב.');});}
+  .then(function(u){if(w)w.location.replace(u);else location.href=u;},function(){delete pdfs[id];if(alt){if(w)w.location.replace(alt);else location.href=alt;return;}say('לא הצלחתי לטעון את המצגת. כדאי לבדוק את החיבור ולנסות שוב.');});}
 
 /* ---------- the button at the end of every lesson row in the tree ---------- */
 function treeButtons(){
@@ -47,6 +48,8 @@ function treeButtons(){
     var e=$('.x2-e',a);if(!e||$('.x2-deck',e))return;var m=INDEX[keyOf(a.href)];if(!m||!m[''])return;
     var d=el('span','x2-deck',ICO);d.setAttribute('role','button');d.tabIndex=0;d.dataset.deck=m[''];d.title='מצגת השיעור (PDF)';d.setAttribute('aria-label','מצגת השיעור (PDF)');e.appendChild(d);});}
 function deckClick(e){var d=e.target.closest&&e.target.closest('.x2-deck');if(!d||(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();e.stopImmediatePropagation();openPdf(d.dataset.deck);}
+/* שורת "סילבוס הקורס" בעץ: העותק ששמור עם המצגות נפתח בדפדפן. בלי עותק, הקישור לאתר האוניברסיטה עובד כרגיל */
+addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-syl]'),m=a&&INDEX[a.dataset.syl];if(!m||!m[''])return;e.preventDefault();openPdf(m[''],'סילבוס הקורס',a.href);},true);
 addEventListener('click',deckClick,true);addEventListener('keydown',deckClick,true);
 
 /* ---------- this page: which decks its text cites ---------- */

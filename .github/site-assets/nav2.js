@@ -23,7 +23,7 @@ function sv(d,w){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentCol
 var I={home:sv('<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>'),srch:sv('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',2),
   grid:sv('<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'),
   az:sv('<path d="M5 5h10a4 4 0 0 1 4 4v10H9a4 4 0 0 1-4-4zM9 10h6M9 14h4"/>'),code:sv('<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13 6l-2 12"/>'),
-  list:sv('<path d="M4 6h16M4 12h16M4 18h10"/>'),brief:sv('<path d="M4 6h16M4 12h10M4 18h6"/>'),
+  doc:sv('<path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7zM14 3v4h4M9 12h6M9 16h6"/>'),list:sv('<path d="M4 6h16M4 12h16M4 18h10"/>'),brief:sv('<path d="M4 6h16M4 12h10M4 18h6"/>'),
   src:sv('<path d="M4 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H4zM20 5h-4"/>'),chk:sv('<path d="m5 12 5 5 9-10"/>'),
   moon:sv('<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>'),side:sv('<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M14.5 5v14"/>'),
   print:sv('<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/>'),more:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>',
@@ -123,7 +123,9 @@ function tile(r,on){return '<a class="x2-cr'+(on?' on':'')+'" href="'+href(r.u)+
 function treeHTML(){
   var pr=courseProgress();
   var h='<div class="x2-chead" style="--h:'+C.h+'"><span class="x2-tile fill">'+glyph(C.g)+'</span><div><b>'+esc(C.name)+'</b><small>'+esc([C.lect,pr.n?Math.round(100*pr.n/pr.t)+'% נלמד':''].filter(Boolean).join(' · '))+'</small></div></div>';
-  h+=C.links.map(function(l){var on=PAGE==='course'&&S.pane===l.id;
+  h+=C.links.map(function(l){
+    if(l.u)return '<a class="x2-tn x2-lk" href="'+esc(l.u)+'" target="_blank" rel="noopener" data-syl="'+esc(l.k)+'" title="סילבוס הקורס (PDF, בחלון חדש)">'+I[l.ic]+'<span class="x2-t">'+esc(l.t)+'</span><span class="x2-e">PDF</span></a>';
+    var on=PAGE==='course'&&S.pane===l.id;
     return '<a class="x2-tn x2-lk'+(on?' on':'')+'" href="'+(PAGE==='course'?'':href(C.u))+'#'+l.id+'" data-cpane="'+l.id+'">'+I[l.ic]+'<span class="x2-t">'+esc(l.t)+'</span>'+(l.n?'<span class="x2-e">'+esc(l.n)+'</span>':'')+'</a>';}).join('');
   h+=D.pages.map(function(k){var on=k.u===CU;
     return '<a class="x2-tn x2-lk'+(on?' on':'')+'" href="'+href(k.u)+'"'+(on?' aria-current="page"':'')+'>'+I.list+'<span class="x2-t">'+esc(k.t)+'</span></a>'+(on&&k.parts.length?'<div class="x2-unit cur"><div class="x2-kid">'+partsBlock(k,true)+'</div></div>':'');}).join('');
@@ -182,7 +184,7 @@ var mpos=document.createElement('nav');mpos.className='x2-pos';mpos.setAttribute
 mpos.innerHTML='<i class="x2-pbar"><b></b></i><button type="button" class="x2-tocb" data-a="tree" aria-label="תוכן הקורס">'+I.list+'<span>תוכן</span></button><button type="button" class="x2-where" data-a="tree" tabindex="-1" aria-hidden="true"><span class="x2-wt"><b></b><small></small></span></button><button type="button" class="x2-mb x2-fsb" data-a="view" aria-label="תצוגה"><span aria-hidden="true">A<small>a</small></span></button>';
 function paintPos(){var b=$('.x2-wt b',mpos),s=$('.x2-wt small',mpos);if(!b)return;
   var part=PAGE==='summary'&&cur&&(partOf(S.pane)||cur.parts[0]),it=part&&S.id&&part.it.filter(function(x){return x[0]===S.id;})[0];
-  b.textContent=it?(part.kind==='s'?(it[2]||'')+(it[2]?'. ':'')+it[1]:it[1]):(part?part.t:(PAGE==='course'?'סקירת הקורס':C.name));
+  b.textContent=it?(part.kind==='s'?(it[2]||'')+(it[2]?'. ':'')+it[1]:it[1]):(part?part.t:(PAGE==='course'?'עמוד הקורס':C.name));
   s.textContent=PAGE==='course'?C.name:(cur?label(cur):'');}
 function progress(){var h=document.documentElement.scrollHeight-innerHeight;var b=$('.x2-pbar b',mpos);if(b)b.style.width=(h>0?Math.min(100,scrollY/h*100):0)+'%';}
 var scrim=document.createElement('div');scrim.className='x2-scrim';
