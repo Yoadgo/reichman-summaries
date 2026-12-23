@@ -88,7 +88,7 @@ function unitHTML(u){var on=u.u===CU,isCur=u===curUnit,kids=u.kids||[];
   if(isCur||kids.length){h+='<div class="x2-kid">'+(isCur?partsBlock(u,on):'')+kids.map(kidRow).join('')+'</div>';}
   return h+'</div>';}
 /* an assignment (מטלה): its row shows the due date and the days left; its kids are the guidelines PDF and its readings */
-function dueLbl(iso){if(!iso)return '';var d=new Date(iso+'T23:59:00'),n=Math.ceil((d-new Date())/864e5),p=iso.split('-');
+function dueLbl(iso){if(!iso)return '';var n=dayGap(iso),p=iso.split('-');
   var w=n<0?'עבר':n===0?'היום':n===1?'מחר':'עוד '+n+' ימים';return '<span class="x2-due'+(n>=0&&n<=3?' soon':n<0?' past':'')+'" title="'+esc(+p[2]+'.'+(+p[1])+'.'+p[0])+'">'+esc(+p[2]+'.'+(+p[1]))+' · '+w+'</span>';}
 function taskHTML(u){var on=u.u===CU,isCur=u===curUnit,kids=u.kids||[];
   return '<div class="x2-unit x2-task'+(isCur?' cur':'')+'"><a class="x2-tn x2-l1'+(on?' on':'')+'" href="'+href(u.u)+'"'+(on?' aria-current="page"':'')+'><i>'+I.task+'</i><span class="x2-t">'+esc(u.t)+'</span><span class="x2-e">'+dueLbl(u.due)+'</span></a>'+
@@ -150,6 +150,7 @@ function render(keepScroll){
   var st=treeBox?treeBox.scrollTop:0;
   if(!aside.firstChild){aside.innerHTML='<div class="x2-grab" aria-hidden="true"><i></i></div>'+mhHTML()+railHTML()+'<div class="x2-tc"><div class="x2-tree"></div>'+footHTML()+'</div>';treeBox=$('.x2-tree',aside);}
   treeBox.innerHTML=treeHTML();
+  document.dispatchEvent(new Event('x2-tree'));   /* align.js מחזיר לראש העץ את כרטיס היישור קו */
   if(keepScroll)treeBox.scrollTop=st;else{var on=$('.x2-out a.on',treeBox)||$('.x2-tn.on',treeBox)||$('.x2-pt.act',treeBox);if(on)on.scrollIntoView({block:'nearest'});}
   paintFoot();paintPos();paintView();}
 function paintFoot(){var al=$('.x2-all',aside);if(al)al.hidden=false;var b=$('[data-a="brief"]',aside);if(b)b.setAttribute('aria-pressed',document.body.classList.contains('brief'));

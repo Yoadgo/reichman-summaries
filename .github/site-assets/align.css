@@ -1,0 +1,163 @@
+/* "יישור קו": העמוד board/ וה-PDF שלו (align.js) */
+@font-face{font-family:"Al Suez";src:url(fonts/suez-one-hebrew-400-normal.woff2) format("woff2");unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"Al Suez";src:url(fonts/suez-one-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-200B,U+2011-206F}
+@font-face{font-family:"Al Rubik";font-weight:400;src:url(fonts/rubik-hebrew-400-normal.woff2) format("woff2");unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"Al Rubik";font-weight:400;src:url(fonts/rubik-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-200B,U+2011-206F}
+@font-face{font-family:"Al Rubik";font-weight:700;src:url(fonts/rubik-hebrew-700-normal.woff2) format("woff2");unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"Al Rubik";font-weight:700;src:url(fonts/rubik-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-200B,U+2011-206F}
+
+/* ---- הצבעים: --h הוא הגוון של הקורס, אותו גוון בכרטיס, בלוח וב-PDF */
+.al,#al-print{--al-l:38%;--al-s:55%;--al-bg:95%;--al-navy:#2e2160;--al-flag:#a8264b}
+[data-theme="dark"] .al{--al-l:72%;--al-s:60%;--al-bg:17%;--al-navy:#cfc6ff;--al-flag:#ff8fa8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .al{--al-l:72%;--al-s:60%;--al-bg:17%;--al-navy:#cfc6ff;--al-flag:#ff8fa8}}
+.al-c,.al-e{--c:hsl(var(--h) var(--al-s) var(--al-l));--t:hsl(var(--h) 55% var(--al-bg))}
+
+/* ---- הכרטיס (משותף למסך ול-PDF, המידות ב-em) */
+.al-cards{display:grid;gap:1.2em;align-items:start}
+.al-c{border:1px solid var(--al-rule);border-top:.45em solid var(--c);border-radius:.8em;overflow:hidden;min-width:0;background:var(--al-paper)}
+.al-b{padding:.7em .95em .5em}
+.al :is(p,li,span),#al-print :is(p,li,span){text-align:start!important}
+.al-c h3{margin:0;padding:0;border:0;color:var(--c);font-weight:700;font-size:1.16em;line-height:1.35}
+.al-c .al-g{margin:.1em 0 .45em;color:var(--al-mut);font-size:.945em;line-height:1.35}
+.al-r{display:grid;grid-template-columns:3.3em 3.3em minmax(0,1fr);gap:.5em;padding:.18em 0;line-height:1.35}
+.al-f{border-top:1px solid var(--al-rule);padding-top:.28em}
+.al-k{color:var(--c);font-size:.9em}.al-dt{text-align:start;font-variant-numeric:tabular-nums}
+.al-r small{font-size:.92em;color:var(--al-mut)}.al-r em{font-style:normal;font-size:.9em;color:var(--al-flag)}.al-r i{font-style:normal;opacity:.55}
+.al-c .al-m{margin:0;padding:.5em .95em .6em;background:var(--t);font-size:.93em;line-height:1.4}.al-m b{color:var(--c)}
+.al-mil{border:1.5px solid var(--al-navy);border-radius:.8em}
+
+/* ---- המסך */
+.al{--al-rule:var(--rule);--al-paper:var(--surface);--al-mut:var(--muted);font-size:14px}
+.al-page-x .x2-home{background:none!important}
+.al-msg{color:var(--muted);font-size:16px;padding:40px 0}
+.al-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:14px 0 10px;border-bottom:4px solid var(--al-navy);margin-bottom:16px}
+.al-top h1{margin:0;font:400 28px/1.2 "Al Suez",var(--body);color:var(--al-navy)}.al-top p{margin:3px 0 0;color:var(--muted);font-size:14px}
+.al-btn{font:500 13.5px var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:99px;padding:8px 16px;min-height:36px;cursor:pointer;white-space:nowrap}
+.al-btn:hover{background:var(--accent-soft)}.al-btn:focus-visible,.al a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.al-pdf,.al-pdf:hover{background:var(--al-navy);border-color:var(--al-navy);color:var(--surface)}
+.al-act{display:flex;gap:8px}
+.al .al-cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
+.al-c h3 a{color:inherit;text-decoration:none}.al-c h3 a:hover{text-decoration:underline}
+.al-r a{color:inherit;text-decoration:underline;text-decoration-color:var(--al-rule);text-underline-offset:3px}.al-r a:hover{color:var(--c);text-decoration-color:currentColor}
+.al-c{scroll-margin:80px;transition:box-shadow .3s}.al-c.hit{box-shadow:0 0 0 3px var(--c)}
+/* הכרטיס שבעמוד, מהבולט לשקט: שם הקורס, התאריך, מה עושים, ואז הרכב הציון ומילואים */
+.al-fit .al-c h3{font-size:1.24em;line-height:1.25}
+.al-fit .al-c .al-g{font-size:.82em;line-height:1.4;margin:.25em 0 .6em}
+.al-fit .al-r{grid-template-columns:2.25em 2.85em minmax(0,1fr);gap:.5em;padding:.2em 0;line-height:1.35;align-items:baseline}
+.al-fit .al-f{padding-top:.38em;margin-top:.22em}.al-fit .al-g+.al-f{margin-top:0}
+.al-fit .al-k{font-size:.8em;font-weight:600}.al-fit .al-dt{font-size:1.06em}.al-fit .al-r em{font-size:.84em}
+.al-fit .al-r.no{color:var(--muted)}
+.al-fit .al-b{padding:.7em 1em .6em}.al-fit .al-c .al-m{font-size:.82em;line-height:1.4;padding:.55em 1.22em .65em}
+.al-tabs{display:none}
+.al-cal{border:1px solid var(--rule);border-radius:12px;background:var(--surface);overflow:hidden;padding-bottom:10px}
+.al-cal>header{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:8px 14px 2px}
+.al-cal h2{margin:0;padding:0;border:0;font:400 19px "Al Suez",var(--body);color:var(--al-navy)}
+.al-cal header .al-btn{padding:4px 12px;min-height:30px;font-size:12.5px}
+/* לוח השנה: אריח לכל יום */
+.al-main:not(.al-full) .al-was{display:none}
+.al-was{opacity:.6;padding-bottom:.6em}
+.al-ax,.al-wd{padding-inline:12px}
+.al-ax{font-size:13px;padding-top:2px}
+.al-wd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-inline-start:22px;padding-bottom:3px;font-size:12px;color:var(--muted)}.al .al-wd span{text-align:center!important}
+.al-days{display:flex;flex-direction:column;gap:.7em}
+.al-mo{display:grid;grid-template-columns:18px minmax(0,1fr);gap:4px;flex:auto}
+.al-mo h3{margin:0;padding:0;border:0;writing-mode:vertical-rl;transform:rotate(180deg);display:grid;place-items:center;font:400 1.05em/18px "Al Suez",var(--body);color:var(--al-navy);background:color-mix(in srgb,var(--al-navy) 9%,var(--surface));border-radius:6px}
+.al-mo>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.al-w{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;flex:1 0 auto}.al-w:not(.slim){min-height:3.4em}.al-w.slim{flex:0 0 auto}
+.al-d{display:flex;flex-direction:column;border-radius:.5em;overflow:hidden;min-width:0;line-height:1.22}
+/* התאריך קטן בפינה, ושם הקורס והמטלה במרכז האריח */
+.al-d time{font-variant-numeric:tabular-nums;font-weight:600;font-size:.78em}
+.al-d>:is(.al-e,.al-ac){position:relative}.al-d :is(.al-e,.al-ac) time{position:absolute;top:.3em;inset-inline-start:.3em;line-height:1;opacity:.75}
+.al-d>:has(time){padding-top:.9em}
+.al .al-d :is(.al-e,.al-ac) span{text-align:center!important}
+.al-d.free{background:color-mix(in srgb,var(--ink) 4%,var(--surface));padding:.2em .4em}.al-d.free time{font-weight:400;font-size:.9em;color:var(--muted)}
+.al-d.free.past{background:none;opacity:.55}
+.al-w.slim .al-d{align-items:center;padding-block:0}
+.al-d.today{box-shadow:0 0 0 2px var(--al-navy)}.al-d.today>time{padding:.3em .4em}
+/* הצבע אומר איזה קורס, הצורה איזה סוג: מבחן = מלא, מטלה = רקע בהיר, הרשמה = מסגרת מקווקוות, לוח אקדמי = היום כולו אפור */
+.al-e{display:block;font:inherit;text-align:start;cursor:pointer;color:var(--ink);background:var(--t);border:0;padding:.22em .4em .28em}
+.al-d :is(.al-e,.al-ac){flex:auto;width:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:center}.al-d>:only-child{border-radius:inherit}.al-d .al-e+.al-e{border-top:1px solid var(--surface)}
+.al-e b{font-weight:700;color:var(--c);display:block}.al-e i{font-style:normal}
+.al-e:hover{box-shadow:inset 0 0 0 1.5px var(--c)}.al-e:focus-visible{outline:2px solid var(--c);outline-offset:-2px}
+.al-e.al-exam{background:var(--c);color:var(--surface)}.al-e.al-exam b{color:inherit}
+.al-e.al-reg{background:none;box-shadow:inset 0 0 0 1px var(--c);color:var(--muted)}
+.al-uni,.al .al-ac{background:color-mix(in srgb,var(--ink) 13%,var(--surface))}
+.al .al-ac{flex:auto;padding:.22em .4em .28em;font-weight:600;color:var(--ink)}
+.al sup{font-size:.85em;font-weight:700;line-height:0;margin-inline-start:2px}
+.al-e:not(.al-exam) sup,.al-key>span>sup{color:var(--al-flag)}
+.al-key{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:0;font-size:12px;color:var(--muted)}
+.al-key .al-e{--h:255;padding:1px 8px;border-radius:4px}.al-key .al-uni{padding:2px 8px;border-radius:4px;font-weight:600}
+.al-mil{margin-top:20px;padding:14px 20px;background:var(--surface)}.al-mil h2{margin:0 0 6px;padding:0;border:0;font:400 19px "Al Suez",var(--body);color:var(--al-navy)}
+.al-mil ul{margin:0;padding:0;padding-inline-start:20px;line-height:1.6}.al-mil p{margin:8px 0 0;font-size:13.5px;line-height:1.6;color:var(--muted)}.al-mil p b{color:var(--ink)}
+.al-dlg{max-width:760px;width:calc(100vw - 32px);border:0;border-radius:16px;padding:18px 20px 10px;background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.al-dlg::backdrop{background:rgba(0,0,0,.4)}.al-dlg>.al-btn{float:inline-end;padding:0 12px}.al-dlg .al-mil{border:0;margin:0;padding:0;background:none}
+/* ---- הכרטיס בראש העץ של הקורס */
+.al-tree{margin:0 6px 14px}
+.al-tree summary{display:flex;gap:10px;align-items:baseline;cursor:pointer;list-style:none;padding:8px 12px;border:1px solid var(--rule);border-inline-start:4px solid hsl(var(--h) var(--al-s) var(--al-l));border-radius:9px;background:var(--surface);font-size:13px}
+.al-tree summary::-webkit-details-marker{display:none}.al-tree summary::after{content:"";margin-inline-start:auto;width:7px;height:7px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.al-tree summary span{color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.al-tree{position:relative}.x2-chead:has(+.al-tree[open]){display:none}   /* שם הקורס כבר בכותרת הכרטיס */
+.al-tree[open] summary{position:absolute;top:8px;inset-inline-end:4px;z-index:1;padding:8px 12px;border:0;background:none}
+.al-tree[open] summary>*{position:absolute;clip-path:inset(50%)}.al-tree[open] summary::after{transform:rotate(-135deg)}
+.al-tree[open] .al-c h3{padding-inline-end:26px}
+.al-tree .al-c{font-size:13px}
+.al-foot{font-size:12.5px;line-height:1.55;color:var(--muted);margin:10px 0 30px}
+/* מסך רחב (גם חלון צר במחשב): כרטיסים מימין, לוח משמאל. align.js בוחר גופן ומספר טורים לפי גודל החלון */
+@media (min-width:860px){
+  .al-page-x main.wrap{padding-block:0 12px!important;min-height:0!important;zoom:1!important}   /* הגודל נבחר לפי החלון, לא לפי "גודל טקסט" */
+  .al-page-x .x-foot-site{display:none}
+  .al-top{align-items:center;padding:8px 0 6px;border-bottom-width:3px;margin-bottom:12px}
+  .al-top>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px}.al-top h1{font-size:24px}.al-top p{margin:0;font-size:13px}
+  .al-top .al-btn{padding:5px 14px;min-height:32px;font-size:13px}
+  .al-main{display:grid;grid-template-columns:minmax(0,1fr) clamp(400px,42%,700px);gap:16px;align-items:start}
+  .al .al-fit .al-cards{display:flex;gap:12px;align-items:flex-start}
+  .al-col{flex:1 1 0;min-width:0;display:grid;gap:12px}
+  .al-cal{position:sticky;display:flex;flex-direction:column;box-sizing:border-box}
+  .al-cal header .al-btn{min-height:26px;padding:2px 12px;margin-inline-start:auto}
+  .al-key{font-size:11.5px}
+  .al-ax{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column}
+  .al-ax>.al-days:last-child{flex:1 0 auto}
+  .al-cal>header{padding-top:6px}.al-key{flex-wrap:nowrap;white-space:nowrap;margin-inline:auto}.al-key>*{flex:none}.al-key .al-uni{padding-block:1px}
+}
+@media (min-width:860px) and (max-width:1359.98px){.al-key{order:3;width:100%}.al-ax,.al-wd{padding-inline:8px}.al-d :is(.al-e,.al-ac){padding-inline:.25em}.al-d :is(.al-e,.al-ac) time{position:static;display:block;line-height:1.15}.al-d>:has(time){padding-top:.2em}.al :is(.al-w,.al-wd){gap:3px}}
+@media (max-width:859.98px){
+  .al-tabs{display:flex;gap:8px;margin-bottom:14px}.al-tabs .al-btn{flex:1;min-height:44px}
+  .al-tabs [aria-pressed="true"]{background:var(--al-navy);border-color:var(--al-navy);color:var(--surface)}
+  .al-main[data-v="cards"] .al-cal,.al-main[data-v="cal"] .al-fit{display:none}
+  .al-key{order:3;width:100%}
+  .al-ax{font-size:11.5px}.al-ax,.al-wd{padding-inline:8px}.al-ax{font-size:11px}.al-cal{margin-inline:-10px}.al-wd{margin-inline-start:18px}.al :is(.al-w,.al-wd,.al-mo){gap:3px}.al-mo{grid-template-columns:15px minmax(0,1fr)}.al-w{min-height:52px}.al-w.slim{min-height:22px}
+  .al-d :is(.al-e,.al-ac){padding:3px 2px}.al-d :is(.al-e,.al-ac) time{position:static;display:block;line-height:1.3}.al-d>:has(time){padding-top:3px}.al .al-ac{font-weight:500}.al-e b{letter-spacing:-.02em}
+
+}
+@media (max-width:699.98px){
+  .al{font-size:15px}.al-top{flex-direction:column;align-items:stretch;gap:10px}.al-act .al-btn{flex:1}.al-top h1{font-size:23px}.al-top p{font-size:13px}.al-top .al-btn{min-height:44px}
+  .al-cal header .al-btn{min-height:44px;margin-inline-start:auto}
+}
+
+/* ---- ה-PDF: A4, המידות של מסמך היישור קו */
+#al-print{display:none}
+@media print{
+  @page{size:A4;margin:22pt 25.5pt 20pt}
+  html:has(#al-print){color-scheme:light!important}
+  html:has(#al-print),html:has(#al-print) body{background:#fff!important;padding:0!important;margin:0!important}
+  body:has(#al-print)>:not(#al-print){display:none!important}
+  #al-print{display:block;color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+#al-print{--al-rule:#e1dbf2;--al-paper:#fff;--al-mut:#625d78;font:400 7.4pt/1.35 "Al Rubik",sans-serif;color:#262338;width:544pt;letter-spacing:0}
+#al-print *{letter-spacing:0;font-family:inherit}
+#al-print b{font-weight:700}
+#al-print header{display:flex;justify-content:space-between;align-items:baseline;border-bottom:3pt solid var(--al-navy);padding-bottom:3pt;position:static;background:none}
+#al-print header h1{margin:0;font:400 17pt/1.2 "Al Suez";color:var(--al-navy)}#al-print header p{margin:0;font-size:8pt;color:var(--al-mut)}
+#al-print .al-line{margin:6pt 0 4.5pt;font-size:7.6pt;color:var(--al-navy)}
+#al-print .al-cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:7.5pt}
+#al-print .al-c h3{font-family:inherit}
+#al-print .al-c{border-width:.75pt;border-top-width:3.4pt;border-radius:4.5pt;break-inside:avoid;box-shadow:none}
+#al-print .al-b{padding:3.5pt 6.5pt 3pt}
+#al-print .al-c .al-m{padding:3pt 6.5pt 3.5pt}
+#al-print .al-r{grid-template-columns:20.5pt 24pt minmax(0,1fr);gap:4pt;padding:1.2pt 0}
+#al-print .al-f{border-top-width:.5pt;padding-top:1.8pt}
+#al-print .al-mil{margin:9pt 0 0;padding:5pt 8.5pt 6pt;border-width:1pt;border-radius:5pt;background:none;break-inside:avoid}
+#al-print .al-mil h2{margin:0 0 2pt;font:400 10pt/1.4 "Al Suez";color:var(--al-navy)}
+#al-print .al-mil ul{padding-inline-start:12pt;line-height:1.45}#al-print .al-mil li{font-size:7.4pt;margin:0}
+#al-print .al-mil p{margin:3pt 0 0;font-size:6.9pt;line-height:1.35;color:#4a4560}#al-print .al-mil p b{color:inherit}
+#al-print .al-foot{margin:4pt 0 0;font-size:6.2pt;line-height:1.35;color:#8a85a0}

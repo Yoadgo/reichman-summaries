@@ -1091,8 +1091,8 @@ if(nb){var all=JSON.parse(nb.dataset.all),list=all.filter(function(s){return isN
   var pr=$('.x-bar',nb);if(pr){var pp=tl?Math.round(100*tn/tl):0;requestAnimationFrame(function(){pr.style.setProperty('--p',pp);});$('.x-bar-t',nb).textContent=tn?pp+'% מכל הנושאים סומנו כנלמדו':'';}}
 
 /* ---- deadlines countdown */
-$$('[data-x-date]').forEach(function(el){var d=new Date(el.dataset.xDate+'T23:59:00'),days=Math.ceil((d-new Date())/864e5),b=$('b',el),s=$('small',el);
-  if(days<0){el.closest('.x-row').hidden=true;return;}b.textContent=days;s.textContent=days===1?'יום':'ימים';if(days<=7)el.classList.add('soon');});
+$$('[data-x-date]').forEach(function(el){var d=new Date(el.dataset.xDate+'T12:00:00'),n0=new Date(),days=Math.round((d-new Date(n0.getFullYear(),n0.getMonth(),n0.getDate(),12))/864e5),b=$('b',el),s=$('small',el);
+  if(days<0){el.closest('.x-row').hidden=true;return;}b.textContent=days||'היום';s.textContent=!days?'':days===1?'יום':'ימים';if(days<=7)el.classList.add('soon');});
 
 /* ---- filters (course page) */
 $$('.x-filter').forEach(function(f){var box=document.getElementById(f.dataset.for),btns=$$('button[data-f]',f),inp=$('input',f);
@@ -1333,6 +1333,7 @@ def build():
         for t_ in c["tasks"]:
             write_task(c, t_)
     write_home(courses, summaries)
+    write_align(courses)
     write_search(summaries)
     write_account_pages(summaries)
     write_pwa(summaries, courses)
@@ -1696,16 +1697,52 @@ def write_home(courses, summaries):
     concepts_href = now[0]["url"] + "#p-concepts"
     html_ = page("סיכומי לימודים", "", "\n".join(body), "<b>סיכומי לימודים</b> · רייכמן",
                  kind="home", concepts_href=concepts_href)
-    on = [c for c in courses.values() if c.get("nav2")]
-    if on:  # the home page gets the same rail and buttons as the course pages
-        d = {"c": {"name": "", "s": "", "g": "book", "h": 0, "lect": "", "u": "index.html", "links": []},
-             "rail": on[0]["nav2"]["rail"], "units": [], "loose": [], "order": [], "pages": [],
-             "glyphs": on[0]["nav2"]["glyphs"]}
-        data = json.dumps(d, ensure_ascii=False).replace("</", "<\\/")
-        html_ = html_.replace("</head>", NAV2_HEAD.format(root="", crs=json.dumps("home"), course="false") + "</head>", 1)
-        html_ = html_.replace("</body>", f'<script id="x2-data" type="application/json">{data}</script>'
-                                         '<script src="nav2.js" data-root="" data-page="home" data-u="index.html"></script>' + prep_tag("", courses=courses.values()) + '\n</body>', 1)
+    html_ = home_rail(html_, courses, "", "index.html")
+    if any(c.get("nav2") for c in courses.values()):
+        html_ = html_.replace("</body>", prep_tag("", courses=courses.values()) + align_tag("") + "\n</body>", 1)
     (OUT / "index.html").write_text(html_, encoding="utf-8")
+
+
+def home_rail(html_, courses, root, u):
+    """The home page and the "יישור קו" page get the same rail and buttons as the course pages."""
+    on = [c for c in courses.values() if c.get("nav2")]
+    if not on:
+        return html_
+    d = {"c": {"name": "", "s": "", "g": "book", "h": 0, "lect": "", "u": "index.html", "links": []},
+         "rail": on[0]["nav2"]["rail"], "units": [], "loose": [], "order": [], "pages": [],
+         "glyphs": on[0]["nav2"]["glyphs"]}
+    data = json.dumps(d, ensure_ascii=False).replace("</", "<\\/")
+    html_ = html_.replace("</head>", NAV2_HEAD.format(root=root, crs=json.dumps("home"), course="false") + "</head>", 1)
+    return html_.replace("</body>", f'<script id="x2-data" type="application/json">{data}</script>'
+                                    f'<script src="{root}nav2.js" data-root="{root}" data-page="home" data-u="{u}"></script>\n</body>', 1)
+
+
+def align_tag(root, c=None, courses=()):
+    """The private "יישור קו" (site-assets/align.js). With a course: its card at the top of the course tree."""
+    if not FIREBASE_CONFIG:
+        return ""
+    nfc = lambda x: unicodedata.normalize("NFC", x).strip()
+    urls = json.dumps({nfc(x["dir"][1]): x["url"] for x in courses}, ensure_ascii=False)
+    return (f'<script src="{root}align.js" defer data-align data-root="{root}" data-course="{esc(nfc(c["dir"][1]) if c else "")}"'
+            + (f' data-urls="{esc(urls)}"' if courses else "") + "></script>")
+
+
+def write_align(courses):
+    """board/: the status of every course (יישור קו) and the semester calendar, on one page (יועד 23.12).
+    An empty shell: the content comes from Firestore and only the owner may read it (site-assets/align.js)."""
+    if not FIREBASE_CONFIG:
+        return
+    html_ = page("יישור קו · סיכומי לימודים", "../", '<div class="al" id="x-align"><p class="al-msg">טוען…</p></div>',
+                 crumbs("../", ("יישור קו", None)), kind="board", concepts_href="../index.html")
+    html_ = html_.replace('<body class="', '<body class="al-page-x ', 1).replace("</head>", '<link rel="stylesheet" href="../align.css">\n</head>', 1)
+    html_ = home_rail(html_, courses, "../", "board/index.html").replace("</body>", align_tag("../", courses=courses.values()) + "\n</body>", 1)
+    (OUT / "board").mkdir(exist_ok=True)
+    (OUT / "board" / "index.html").write_text(html_, encoding="utf-8")
+    for f in ("align.js", "align.css"):
+        shutil.copy2(ASSETS / f, OUT / f)
+    (OUT / "fonts").mkdir(exist_ok=True)
+    for f in ASSETS.glob("*.woff2"):
+        shutil.copy2(f, OUT / "fonts" / f.name)
 
 
 def write_search(summaries):
@@ -1959,7 +1996,7 @@ def write_task(c, t):
     tail = ""
     if c.get("nav2"):
         tail = (f'<script id="x2-data" type="application/json">{nav2_data(c)}</script>'
-                f'<script src="{root}nav2.js" data-root="{root}" data-page="task" data-u="{url(*t["rel"].parts)}"></script>')
+                f'<script src="{root}nav2.js" data-root="{root}" data-page="task" data-u="{url(*t["rel"].parts)}"></script>' + align_tag(root, c))
     html_ = page(f'{t["title"]} · {c["name"]}', root, body, crumbs(root, (c["name"], root + c["url"]), (t["title"], None)), kind="course",
                  hue=c["hue"], course=c["name"], tail=tail, og_desc=strip_tags(t["body"])[:160])
     if c.get("nav2"):
@@ -1996,7 +2033,7 @@ def write_guide(c, t):
     tail = ""
     if c.get("nav2"):
         tail = (f'<script id="x2-data" type="application/json">{nav2_data(c)}</script>'
-                f'<script src="{root}nav2.js" data-root="{root}" data-page="task" data-u="{url(*rel.parts)}"></script>')
+                f'<script src="{root}nav2.js" data-root="{root}" data-page="task" data-u="{url(*rel.parts)}"></script>' + align_tag(root, c))
     html_ = page(f'הנחיות · {t["title"]} · {c["name"]}', root, body,
                  crumbs(root, (c["name"], root + c["url"]), (t["title"], root + url(*t["rel"].parts)), ("הנחיות", None)),
                  kind="course", hue=c["hue"], course=c["name"], tail=tail)
@@ -2207,7 +2244,7 @@ def nav2_data(c):
 
 def nav2_script(s, root):
     return (f'<script id="x2-data" type="application/json">{nav2_data(s["course"])}</script>'
-            f'<script src="{root}nav2.js" data-root="{root}" data-page="summary" data-u="{su(s)}"></script>')
+            f'<script src="{root}nav2.js" data-root="{root}" data-page="summary" data-u="{su(s)}"></script>' + align_tag(root, s["course"]))
 
 
 def nav2_course(c):
@@ -2260,7 +2297,7 @@ def nav2_course(c):
     body = hero + f'<div class="tabs" hidden><nav role="tablist">{tabs}</nav></div>' + "".join(
         f'<section class="pane" id="{pid}">{h}</section>' for pid, _, h in panes)
     tail = (f'<script id="x2-data" type="application/json">{nav2_data(c)}</script>'
-            f'<script src="{root}nav2.js" data-root="{root}" data-page="course" data-u="{c["url"]}"></script>' + prep_tag(root, c))
+            f'<script src="{root}nav2.js" data-root="{root}" data-page="course" data-u="{c["url"]}"></script>' + prep_tag(root, c) + align_tag(root, c))
     html_ = page(f'{c["name"]} · סיכומי לימודים', root, body, crumbs(root, (c["name"], None)), kind="course",
                  hue=c["hue"], concepts_href="#p-concepts", course=c["name"], tail=tail,
                  og_desc=strip_tags(" · ".join(x for x in (c["lecturer"], count_line(c)) if x)))
