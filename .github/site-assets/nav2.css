@@ -526,6 +526,7 @@ html.x2.x2-hm main.wrap{max-width:none!important;padding-inline:clamp(20px,3vw,4
 .x2-gframe iframe{width:100%;height:80vh;border:0;display:block;background:#fff}
 .x2-gdl{font-size:13px;color:var(--x2-mut);text-decoration:none;border:1px solid var(--x2-hl);border-radius:8px;padding:2px 10px}
 .x2-gdl:hover{color:var(--ink)}
+.x2-syl main>.hero{display:none}   /* the syllabus pane of the course page brings its own title */
 .x2-gnote{font-size:12.5px;color:var(--x2-mut);margin:0 0 4px}
 
 /* lessons that were / the next one / future ones (22.12). Solid number = was, green = next, dashed outline = still ahead */

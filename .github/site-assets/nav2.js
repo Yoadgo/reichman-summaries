@@ -57,7 +57,7 @@ function partOf(pid){return cur&&cur.parts.filter(function(p){return p.p===pid;}
 function selectPane(pid){var el=document.getElementById(pid);if(!el||!el.classList.contains('pane'))return false;
   panes().forEach(function(p){p.classList.toggle('on',p===el);});
   $$('.tabs [data-pane]').forEach(function(t){t.setAttribute('aria-selected',t.dataset.pane===pid?'true':'false');});
-  S.pane=pid;H.classList.toggle('x2-wide',PAGE==='course'&&pid!=='ov');H.classList.toggle('x2-wb',PAGE==='summary'&&pid==='p-overview');return true;}
+  S.pane=pid;H.classList.toggle('x2-wide',PAGE==='course'&&pid!=='ov'&&pid!=='p-syl');H.classList.toggle('x2-syl',pid==='p-syl');H.classList.toggle('x2-wb',PAGE==='summary'&&pid==='p-overview');return true;}
 function topOfContent(){var t=$('main .pane.on');if(!t)return 0;var y=t.getBoundingClientRect().top+scrollY-(MOB.matches?64:28);return Math.max(0,y);}
 function go(id,smooth){var el=document.getElementById(id);if(!el)return false;var pane=el.closest('.pane');if(pane)selectPane(pane.id);
   for(var d=el;d;d=d.parentElement&&d.parentElement.closest('details')){if(d.tagName==='DETAILS')d.open=true;}
@@ -123,9 +123,7 @@ function tile(r,on){return '<a class="x2-cr'+(on?' on':'')+'" href="'+href(r.u)+
 function treeHTML(){
   var pr=courseProgress();
   var h='<div class="x2-chead" style="--h:'+C.h+'"><span class="x2-tile fill">'+glyph(C.g)+'</span><div><b>'+esc(C.name)+'</b><small>'+esc([C.lect,pr.n?Math.round(100*pr.n/pr.t)+'% נלמד':''].filter(Boolean).join(' · '))+'</small></div></div>';
-  h+=C.links.map(function(l){
-    if(l.u)return '<a class="x2-tn x2-lk" href="'+esc(l.u)+'" target="_blank" rel="noopener" data-syl="'+esc(l.k)+'" title="סילבוס הקורס (PDF, בחלון חדש)">'+I[l.ic]+'<span class="x2-t">'+esc(l.t)+'</span><span class="x2-e">PDF</span></a>';
-    var on=PAGE==='course'&&S.pane===l.id;
+  h+=C.links.map(function(l){var on=PAGE==='course'&&S.pane===l.id;
     return '<a class="x2-tn x2-lk'+(on?' on':'')+'" href="'+(PAGE==='course'?'':href(C.u))+'#'+l.id+'" data-cpane="'+l.id+'">'+I[l.ic]+'<span class="x2-t">'+esc(l.t)+'</span>'+(l.n?'<span class="x2-e">'+esc(l.n)+'</span>':'')+'</a>';}).join('');
   h+=D.pages.map(function(k){var on=k.u===CU;
     return '<a class="x2-tn x2-lk'+(on?' on':'')+'" href="'+href(k.u)+'"'+(on?' aria-current="page"':'')+'>'+I.list+'<span class="x2-t">'+esc(k.t)+'</span></a>'+(on&&k.parts.length?'<div class="x2-unit cur"><div class="x2-kid">'+partsBlock(k,true)+'</div></div>':'');}).join('');
@@ -184,7 +182,7 @@ var mpos=document.createElement('nav');mpos.className='x2-pos';mpos.setAttribute
 mpos.innerHTML='<i class="x2-pbar"><b></b></i><button type="button" class="x2-tocb" data-a="tree" aria-label="תוכן הקורס">'+I.list+'<span>תוכן</span></button><button type="button" class="x2-where" data-a="tree" tabindex="-1" aria-hidden="true"><span class="x2-wt"><b></b><small></small></span></button><button type="button" class="x2-mb x2-fsb" data-a="view" aria-label="תצוגה"><span aria-hidden="true">A<small>a</small></span></button>';
 function paintPos(){var b=$('.x2-wt b',mpos),s=$('.x2-wt small',mpos);if(!b)return;
   var part=PAGE==='summary'&&cur&&(partOf(S.pane)||cur.parts[0]),it=part&&S.id&&part.it.filter(function(x){return x[0]===S.id;})[0];
-  b.textContent=it?(part.kind==='s'?(it[2]||'')+(it[2]?'. ':'')+it[1]:it[1]):(part?part.t:(PAGE==='course'?'עמוד הקורס':C.name));
+  b.textContent=it?(part.kind==='s'?(it[2]||'')+(it[2]?'. ':'')+it[1]:it[1]):(part?part.t:(PAGE==='course'?((C.links.filter(function(l){return l.id===S.pane;})[0]||{}).t||'עמוד הקורס'):C.name));
   s.textContent=PAGE==='course'?C.name:(cur?label(cur):'');}
 function progress(){var h=document.documentElement.scrollHeight-innerHeight;var b=$('.x2-pbar b',mpos);if(b)b.style.width=(h>0?Math.min(100,scrollY/h*100):0)+'%';}
 var scrim=document.createElement('div');scrim.className='x2-scrim';

@@ -1051,7 +1051,7 @@ var tabs=$$('.tabs [role=tab]');
 function show(id){var ok=false;tabs.forEach(function(t){var on=t.dataset.pane===id;ok=ok||on;t.setAttribute('aria-selected',on);var p=document.getElementById(t.dataset.pane);if(p)p.classList.toggle('on',on);});return ok;}
 tabs.forEach(function(t){t.addEventListener('click',function(e){e.preventDefault();show(t.dataset.pane);history.replaceState(null,'','#'+t.dataset.pane);});});
 if(tabs.length&&!show(location.hash.slice(1)))show(tabs[0].dataset.pane);
-addEventListener('hashchange',function(){if(show(location.hash.slice(1)))scrollTo({top:0,behavior:'smooth'});});
+addEventListener('hashchange',function(){if(show(location.hash.slice(1)||(tabs[0]&&tabs[0].dataset.pane)))scrollTo({top:0,behavior:'smooth'});});
 
 /* ---- progress + what's new on every row and course */
 $$('[data-x-u]').forEach(function(el){var u=el.dataset.xU,tot=+el.dataset.xTotal||0,slot=$('.x-st',el),h='';if(!slot)return;
@@ -2073,8 +2073,8 @@ def nav2_commands(text):
 
 
 def syllabus_links():
-    """Course folder -> the official syllabus PDF on the university's site. That address downloads a file, so after sign-in slides.js
-    opens the copy kept with the lecture decks (Firestore) in the browser instead; this link is the fallback."""
+    """Course folder -> the official syllabus PDF on the university's site. The page shows the copy kept
+    with the lecture decks (Firestore, after sign-in, slides.js); this address, which downloads a file, is the fallback."""
     try:
         links = json.loads((ASSETS / "syllabus.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -2169,8 +2169,7 @@ def nav2_prepare(courses):
         n_concepts = sum(len(x["concepts"]) for x in c["items"] if x["kind"] != "page")
         c["cmd_table"] = nav2_course_commands(c)
         # the syllabus replaced the "סקירת הקורס" row (יועד 23.12); the course page itself still opens from the course rail
-        links = [{"id": "syl", "t": "סילבוס הקורס", "ic": "doc", "u": c["syllabus"],
-                  "k": unicodedata.normalize("NFC", c["dir"][1]).strip() + "/_סילבוס"}] if c["syllabus"] else []
+        links = [{"id": "p-syl", "t": "סילבוס הקורס", "ic": "doc", "n": "PDF"}] if c["syllabus"] else []
         if n_concepts:
             links.append({"id": "p-concepts", "t": "מילון הקורס", "ic": "az", "n": str(n_concepts)})
         if c["cmd_table"]:
@@ -2225,6 +2224,12 @@ def nav2_course(c):
           '<h2 class="x2-gl">מועדים קרובים</h2>'
           + (f'<div class="x-rows x2-dl">{"".join(r for _, r in dl)}</div>' if dl else '<p class="x2-none">אין מועדים בפרופיל הקורס.</p>'))
     panes = [("ov", "עמוד הקורס", ov)]
+    if c["syllabus"]:  # looks like the guidelines page of an assignment (write_guide); slides.js fills in the pages
+        key = unicodedata.normalize("NFC", c["dir"][1]).strip() + "/_סילבוס"
+        panes.append(("p-syl", "סילבוס הקורס",
+                      f'<section class="hero x2-hero"><p class="course">{esc(c["name"])}</p><h1 class="title">סילבוס הקורס</h1>'
+                      f'<div class="meta x2-tfacts"><span data-syl-n hidden></span><a class="x2-gdl" href="{esc(c["syllabus"])}" data-syl-dl>הורדת PDF</a></div></section>'
+                      f'<div class="x2-gpages" data-syl="{esc(key)}"><p class="x2-none">טוען את הסילבוס…</p></div>'))
     concepts = [(x, k) for x in c["items"] if x["kind"] != "page" for k in x["concepts"]]
     if concepts:
         def card(x, k):
