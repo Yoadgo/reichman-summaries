@@ -7,7 +7,7 @@
   for (let i = 0; i < 100 && !window.xAuth; i++) await new Promise(r => setTimeout(r, 100));   // auth.js הוא module ונטען אחרינו
   const ctx = window.xAuth && await window.xAuth.ready;
   if (!ctx || !ctx.isAdmin) return;
-  let rows = [], week = null;
+  let rows = [], week = null, chk = null;
   try {
     const s = await ctx.F.getDoc(ctx.F.doc(ctx.db, 'admin', 'agent', 'state', 'prep'));
     if (!s.exists()) return;
@@ -17,6 +17,10 @@
     const w = await ctx.F.getDoc(ctx.F.doc(ctx.db, 'admin', 'agent', 'state', 'week'));
     if (w.exists()) week = JSON.parse(w.data().json || 'null');
   } catch (e) { week = null; }
+  if (!me.dataset.course) try {   // בדיקת התוצאה: מה חסר, למה, ומה צריך לעשות
+    const c = await ctx.F.getDoc(ctx.F.doc(ctx.db, 'admin', 'agent', 'state', 'check'));
+    if (c.exists()) chk = JSON.parse(c.data().json || 'null');
+  } catch (e) { chk = null; }
   const ROOT = me.dataset.root || '', COURSE = me.dataset.course || '', HUES = JSON.parse(me.dataset.hues || '{}');
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   const path = p => ROOT + p.split('/').map(encodeURIComponent).join('/');
@@ -90,15 +94,25 @@
     });
     return h;
   };
-  box.innerHTML = col(0) + col(1) + wbtn;
+  /* בדיקת התוצאה. הסוכן רץ ב-09, 15, 18, 21: אם עברו 16 שעות, המק כנראה היה סגור, וזה עצמו דבר שצריך לדעת */
+  if (chk && now - new Date(chk.at) > 16 * 36e5) chk.need.unshift({t: 'הסוכן לא רץ מאז ' + dm(new Date(chk.at)) + ' ' + chk.at.slice(11, 16), why: 'המק כנראה היה סגור', do: 'לפתוח את המק ולחבר אותו לחשמל. הסוכן ישלים לבד'});
+  const cn = chk ? chk.need.length : 0, cq = chk ? [chk.miss.length && chk.miss.length + ' בלי חומר', chk.wait.length && chk.wait.length + ' בטיפול הסוכן'].filter(Boolean).join(' · ') : '';
+  const cbtn = chk ? '<button type="button" class="x-wk x-ck"><b' + (cn ? ' class="x-need"' : '') + '>' + (cn ? 'צריך אותך · ' + cnt(cn, 'דבר אחד', 'דברים') : 'אין מה לעשות עכשיו') + '</b><span>' + (cq || 'כל הסיכומים והקריאות מוכנים') + '</span><i>לפירוט</i></button>' : '';
+  const citem = x => '<div class="x-rd"><b>' + x.t.split(' · ').map(s => '<bdi>' + esc(s) + '</bdi>').join(' · ') + '</b><p>' + esc(x.why) + '</p>' + (x.do ? '<p><b>מה לעשות:</b> ' + esc(x.do) + '</p>' : '') +
+    (/^https:\/\//.test(x.url || '') ? '<a class="x-btn" href="' + esc(x.url) + '" target="_blank" rel="noopener">לקריאה ←</a>' : '') + '</div>';
+  const chtml = () => [['צריך אותך', chk.need], ['אין חומר לסכם ממנו', chk.miss], ['בטיפול הסוכן', chk.wait]].filter(g => g[1].length).map(g => '<h4>' + g[0] + '</h4>' + g[1].map(citem).join('')).join('') +
+    '<p><small>נבדק ' + dm(new Date(chk.at)) + ' ' + esc(chk.at.slice(11, 16)) + '</small></p>';
+  box.innerHTML = col(0) + col(1) + cbtn + wbtn;
   box.hidden = false;
   const dlg = document.createElement('dialog');
   dlg.className = 'x-lpd';
   document.body.appendChild(dlg);
   dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('[data-x]')) dlg.close(); });
   box.addEventListener('click', e => {
-    if (e.target.closest('.x-wk')) {
-      dlg.innerHTML = '<div class="x-lp"><button type="button" class="x-lp-x" data-x aria-label="סגירה">✕</button><h2>' + wname + '</h2><div class="x-lp-b">' + whtml() + '</div></div>';
+    const wk = e.target.closest('.x-wk');
+    if (wk) {
+      const ck = wk.classList.contains('x-ck');
+      dlg.innerHTML = '<div class="x-lp"><button type="button" class="x-lp-x" data-x aria-label="סגירה">✕</button><h2>' + (ck ? 'מה חסר עכשיו' : wname) + '</h2><div class="x-lp-b">' + (ck ? chtml() : whtml()) + '</div></div>';
       dlg.showModal();
       dlg.scrollTop = 0;
       return;
