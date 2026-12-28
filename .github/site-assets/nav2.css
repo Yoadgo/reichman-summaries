@@ -570,6 +570,10 @@ html.x2.x2-hm main.wrap{max-width:none!important;padding-inline:clamp(20px,3vw,4
 .x-ls>span{flex:1;min-width:0}.x-ls b,.x-ls small{display:block;line-height:1.35}.x-ls b{font-size:14.5px}
 .x-ls small{color:var(--muted);text-align:right;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .x-ls-n{white-space:nowrap}
+.x-wk{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;width:100%;text-align:start;font:inherit;color:inherit;background:var(--surface);border:.5px solid var(--rule);border-radius:14px;box-shadow:var(--shadow);padding:10px 16px;cursor:pointer}
+.x-wk:hover{background:var(--accent-soft)}.x-wk:focus-visible{outline:2px solid var(--accent)}
+.x-wk span{flex:1 1 200px;min-width:0;color:var(--muted);font-size:14px}.x-wk em{font-style:normal;color:var(--warn);font-weight:600}
+.x-wk i{font-style:normal;font-size:12px;font-weight:600;color:var(--accent);flex:none}
 .x-ls i{font-style:normal;font-size:11.5px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:2px 9px;flex:none}
 /* the course cards keep their original look (יועד 22.12). Only the "new" tags stay hidden */
 .x-homepage .x-new{display:none!important}

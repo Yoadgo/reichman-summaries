@@ -7,12 +7,16 @@
   for (let i = 0; i < 100 && !window.xAuth; i++) await new Promise(r => setTimeout(r, 100));   // auth.js הוא module ונטען אחרינו
   const ctx = window.xAuth && await window.xAuth.ready;
   if (!ctx || !ctx.isAdmin) return;
-  let rows = [];
+  let rows = [], week = null;
   try {
     const s = await ctx.F.getDoc(ctx.F.doc(ctx.db, 'admin', 'agent', 'state', 'prep'));
     if (!s.exists()) return;
     rows = JSON.parse(s.data().json || '[]');
   } catch (e) { return; }
+  if (!me.dataset.course) try {   // סקירת השבוע, רק בדף הבית. אם היא חסרה, שאר התיבה מוצגת כרגיל
+    const w = await ctx.F.getDoc(ctx.F.doc(ctx.db, 'admin', 'agent', 'state', 'week'));
+    if (w.exists()) week = JSON.parse(w.data().json || 'null');
+  } catch (e) { week = null; }
   const ROOT = me.dataset.root || '', COURSE = me.dataset.course || '', HUES = JSON.parse(me.dataset.hues || '{}');
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   const path = p => ROOT + p.split('/').map(encodeURIComponent).join('/');
@@ -66,13 +70,39 @@
       (r.ai ? '<i title="ההכנה מוכנה">הכנה</i>' : '') + '</button>').join('') ||
       '<p class="x-day-0">' + (g ? 'אין שיעורים מחר.' : 'אין עוד שיעורים היום.') + (g && later ? ' הבא: ' + name(new Date(later.start)) + ', ' + esc(later.course) + '.' : '') + '</p>') + '</section>';
   };
-  box.innerHTML = col(0) + col(1);
+  /* סקירת השבוע: שורה אחת מתחת להיום ומחר, ולחיצה פותחת את כל השיעורים והקריאות */
+  const dm = d => d.getDate() + '.' + (d.getMonth() + 1), cnt = (n, one, many) => n === 1 ? one : n + ' ' + many;
+  const wls = ((week && week.lessons) || []).filter(l => new Date(l.end) > now);
+  const wrd = wls.flatMap(l => l.readings || []).filter(x => !x.unmarked), wno = wrd.filter(x => !x.ready).length;
+  const w0 = week && new Date(week.from + 'T00:00'), w1 = w0 && new Date(w0.getFullYear(), w0.getMonth(), w0.getDate() + 6);
+  const wname = w0 && (w0 > now ? 'השבוע הבא' : 'המשך השבוע') + ' · <bdi>' + dm(w0) + '–' + dm(w1) + '</bdi>';
+  const wbtn = wls.length ? '<button type="button" class="x-wk"><b>' + wname + '</b><span>' + cnt(wls.length, 'שיעור אחד', 'שיעורים') + ' · ' +
+    (wrd.length ? cnt(wrd.length, 'קריאת חובה אחת', 'קריאות חובה') + (wno ? ', <em>' + wno + ' בלי סיכום</em>' : ', הכול מסוכם') : 'אין קריאות חובה רשומות') + '</span><i>לסקירה</i></button>' : '';
+  const wread = x => '<li>' + (x.full ? '<a href="' + path(x.full) + '">' + esc(x.cite) + '</a>' : /^https:\/\//.test(x.url || '') ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.cite) + '</a>' : '<bdi>' + esc(x.cite) + '</bdi>') +
+    (x.pages ? ' (עמ\' <bdi>' + esc(x.pages) + '</bdi>)' : '') + ' <small>' + (x.unmarked ? 'לא מסומן אם חובה' : x.ready ? 'יש סיכום' : 'אין סיכום · ' + (ST[x.state] || '')) + '</small></li>';
+  const whtml = () => {
+    let last = '', h = '';
+    wls.forEach(l => {
+      const d = new Date(l.start), k = 'יום ' + DAYS[d.getDay()] + ', ' + dm(d);
+      if (k !== last) { h += '<h4>' + k + '</h4>'; last = k; }
+      h += '<div class="x-rd"><b><bdi>' + esc(l.start.slice(11, 16)) + '</bdi> · ' + esc(l.course) + (l.num ? ' · שיעור ' + esc(l.num) : '') + '</b>' +
+        (l.topic ? '<p dir="auto">' + esc(l.topic) + '</p>' : '') + ((l.readings || []).length ? '<ul>' + l.readings.map(wread).join('') + '</ul>' : '') + '</div>';
+    });
+    return h;
+  };
+  box.innerHTML = col(0) + col(1) + wbtn;
   box.hidden = false;
   const dlg = document.createElement('dialog');
   dlg.className = 'x-lpd';
   document.body.appendChild(dlg);
   dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('[data-x]')) dlg.close(); });
   box.addEventListener('click', e => {
+    if (e.target.closest('.x-wk')) {
+      dlg.innerHTML = '<div class="x-lp"><button type="button" class="x-lp-x" data-x aria-label="סגירה">✕</button><h2>' + wname + '</h2><div class="x-lp-b">' + whtml() + '</div></div>';
+      dlg.showModal();
+      dlg.scrollTop = 0;
+      return;
+    }
     const b = e.target.closest('.x-ls'); if (!b) return;
     const r = rows[+b.dataset.i];
     dlg.innerHTML = '<div class="x-lp' + hue(r) + '><button type="button" class="x-lp-x" data-x aria-label="סגירה">✕</button><h2>' + esc(r.course) + ' · שיעור ' + esc(r.num) + '</h2><p class="x-lp-t">' +
