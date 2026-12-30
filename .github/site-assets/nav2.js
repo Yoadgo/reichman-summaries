@@ -107,14 +107,14 @@ var LS=(function(){var sc=D.sched||[],past=[],ahead=[],rest=[],has=sc.length||D.
   past.sort(function(a,b){return lessonNo(a)-lessonNo(b);});ahead.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0;});
   return {has:has,rest:rest,past:past,next:ahead[0]||null,later:ahead.slice(1)};})();
 function schedRow(a,b,cls,e){var n=b.n>a.n?a.n+'–'+b.n:a.n;
-  return '<div class="x2-unit x2-sc '+cls+'"><div class="x2-tn x2-l1"><i><bdi dir="ltr">'+esc(n)+'</bdi></i><span class="x2-t">'+esc(b!==a||!a.t?(b!==a?'שיעורים ':'שיעור ')+n:a.t)+'</span><span class="x2-e x2-sd">'+esc(e)+'</span></div></div>';}
+  return '<div class="x2-unit x2-sc '+cls+'"><div class="x2-tn x2-l1"><i><bdi dir="ltr">'+esc(n)+'</bdi></i><span class="x2-t">'+esc(b!==a&&a.x&&a.t?a.t:b!==a||!a.t?(b!==a?'שיעורים ':'שיעור ')+n:a.t)+'</span><span class="x2-e x2-sd">'+esc(e)+'</span></div></div>';}
 function aheadRow(x,cls){if(x.u)return unitHTML(x).replace('x2-unit','x2-unit '+cls).replace('<span class="x2-e">','<span class="x2-e x2-sd">'+dayLbl(x.d)+' ');return schedRow(x,x,cls,dayLbl(x.d));}
 function lessonsHTML(){
   if(!LS.has)return D.units.length?'<div class="x2-tg">שיעורים</div>'+D.units.map(unitHTML).join(''):'';
   var h=LS.rest.map(unitHTML).join(''),i=0,P=LS.past;
   if(P.length)h+='<div class="x2-tg">שיעורים שהיו</div>';
   while(i<P.length){if(P[i].u){h+=unitHTML(P[i]);i++;continue;}
-    var j=i;while(j+1<P.length&&!P[j+1].u&&P[j+1].n===P[j].n+1)j++;h+=schedRow(P[i],P[j],'was','אין סיכום');i=j+1;}
+    var j=i;while(j+1<P.length&&!P[j+1].u&&P[j+1].n===P[j].n+1&&!P[j+1].x===!P[i].x&&(!P[i].x||P[j+1].t===P[i].t))j++;h+=schedRow(P[i],P[j],'was',P[i].x?'אין מה לסכם':'אין סיכום');i=j+1;}
   if(LS.next)h+='<div class="x2-tg x2-tgn">השיעור הבא</div>'+aheadRow(LS.next,'nx');
   if(LS.later.length)h+='<div class="x2-tg">שיעורים עתידיים</div>'+LS.later.map(function(x){return aheadRow(x,'fut');}).join('');
   return h;}

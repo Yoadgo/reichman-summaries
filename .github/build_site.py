@@ -1536,8 +1536,10 @@ def write_course(c):
                 kinds.add("practice")
         else:
             label, title = obj
+            skip = "[בלי סיכום]" in title
+            title = title.replace("[בלי סיכום]", "").strip()
             rows.append(f'<div class="x-row off" data-k="plan"><span class="x-n off"><bdi dir="ltr">{esc(label)}</bdi></span>'
-                        f'<span class="x-head"><b>{esc(title)}</b><small>עוד לא סוכם</small></span></div>')
+                        f'<span class="x-head"><b>{esc(title)}</b><small>{"אין מה לסכם" if skip else "עוד לא סוכם"}</small></span></div>')
             kinds.add("plan")
     loose = [r for r in c["readings"] if not r.get("home")]
     rows += [reading_row(r, here, bool(c["lessons"])) for r in loose]
@@ -2144,7 +2146,13 @@ def nav2_schedule(c):
         for k in range(rng[0], rng[1] + 1) if rng else ():
             topic[k] = title
     dates = {int(k): v for k, v in c["ldates"].items()}
-    return [{"n": k, "d": dates[k], "t": topic.get(k, "")} for k in sorted(dates) if not any(a <= k <= b for a, b in done)]
+    # "[בלי סיכום]" in the profile line (a simulation, student presentations): x = nothing to summarize, not a missing summary (יועד 30.12)
+    out = []
+    for k in sorted(dates):
+        if not any(a <= k <= b for a, b in done):
+            t = topic.get(k, "")
+            out.append({"n": k, "d": dates[k], "t": t.replace("[בלי סיכום]", "").strip(), **({"x": 1} if "[בלי סיכום]" in t else {})})
+    return out
 
 
 def lesson_day(c, l):
