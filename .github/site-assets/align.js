@@ -11,7 +11,7 @@
   for (let i = 0; i < 100 && !window.xAuth; i++) await new Promise(r => setTimeout(r, 100));   // auth.js הוא module ונטען אחרינו
   const ctx = window.xAuth && await window.xAuth.ready;
   if (!ctx || !ctx.isAdmin) return say('העמוד הזה אישי.');
-  let D;
+  let D, said = {};
   try {
     const s = await ctx.F.getDoc(ctx.F.doc(ctx.db, 'admin', 'agent', 'state', 'align'));
     if (!s.exists()) return say('עדיין אין נתונים.');
@@ -25,19 +25,24 @@
   const iso = t => new Date(t).toISOString().slice(0, 10), DAY = 864e5;
   const n = new Date(), NOW = Date.UTC(n.getFullYear(), n.getMonth(), n.getDate());
   const dm = s => { const p = s.split('-'); return +p[2] + '.' + +p[1]; }, dmy = s => dm(s) + '.' + s.slice(0, 4);
+  /* סימונים שהסוכן משאיר בשורה: new = מתי נכנס או זז, o = המועד הקודם, done = הוגש, gone = נעלם מהמודל, hh = שעה */
+  const age = r => r.new ? (NOW - day(r.new)) / DAY : 99;
+  const mark = r => r.done ? '<mark class="al-ok">✓ הוגש</mark>' : r.gone ? '<mark class="al-gone">לא מופיע יותר במודל</mark>' :
+    r.o && age(r) < 14 ? '<mark>' + (r.o < r.d ? 'נדחה' : 'הוקדם') + ' מ־' + dm(r.o) + '</mark>' : !r.o && age(r) < 7 ? '<mark>חדש</mark>' : '';
   const KIND = {s: 'שוטף', a: 'אמצע', m: 'מסכם'};
   const when = r => r.alt && day(r.d) < NOW ? r.alt : r.d;   // alt: מועד אפשרי שני, כשעוד לא ידוע איזה מהשניים
   const maybe = r => r.alt && when(r) === r.d ? 'או ' + dm(r.alt) : '';
-  const open = r => !r.done && (!r.d || day(when(r)) >= NOW);
-  const next = c => Math.min(...c.rows.filter(r => r.d && open(r)).map(r => day(when(r))), Infinity);
+  const open = r => r.d ? day(when(r)) >= NOW : !r.done;          // מטלה שהוגשה נשארת בכרטיס עם ✓ עד שהמועד עובר
+  const todo = r => open(r) && !r.done;                          // ולא נספרת במועדים הקרובים
+  const next = c => Math.min(...c.rows.filter(r => r.d && todo(r)).map(r => day(when(r))), Infinity);
   const courses = D.courses.slice().sort((a, b) => { const x = next(a), y = next(b); return x === y ? 0 : x - y; });
 
   /* ---- כרטיס קורס. אותו מבנה במסך וב-PDF */
   const row = (r, k, links, slim) => {
     // slim: הכרטיס שבעמוד. בלי מה שכבר כתוב בו: המשקל מופיע בהרכב הציון, וקו במקום תאריך אומר שאין מועד
     const t = r && (slim && r.b || r.t), w = r && !slim && r.w, f = r && (slim && !r.d && /^מועד/.test(r.f || '') ? '' : r.f || maybe(r));
-    return '<div class="al-r' + (k ? ' al-f' : '') + (r ? r.d ? '' : ' no' : ' al-nil') + '"><b class="al-k">' + (k || '') + '</b><b class="al-dt">' + (r && r.d ? dm(when(r)) : '—') + '</b><span>' +
-    (r ? (links && r.u ? '<a href="' + path(r.u) + '">' + esc(t) + '</a>' : esc(t)) + (w ? ' <small>' + esc(w) + '</small>' : '') + (f ? ' <em>' + esc(f) + '</em>' : '') : '<i>אין פתוח</i>') + '</span></div>';
+    return '<div class="al-r' + (k ? ' al-f' : '') + (r ? (r.d ? '' : ' no') + (r.done ? ' al-done' : '') : ' al-nil') + '"><b class="al-k">' + (k || '') + '</b><b class="al-dt">' + (r && r.d ? dm(when(r)) : '—') + '</b><span>' +
+    (r ? (links && r.u ? '<a href="' + path(r.u) + '">' + esc(t) + '</a>' : esc(t)) + (r.hh ? ' <small class="al-hh">' + esc(r.hh) + '</small>' : '') + (w ? ' <small>' + esc(w) + '</small>' : '') + (f ? ' <em>' + esc(f) + '</em>' : '') + (links && mark(r) ? ' ' + mark(r) : '') : '<i>אין פתוח</i>') + '</span></div>';
   };
   const card = (c, links, slim) => '<section class="al-c" style="--h:' + c.h + '" data-i="' + D.courses.indexOf(c) + '"><div class="al-b"><h3>' + (links && URLS[c.dir] ? '<a href="' + ROOT + URLS[c.dir] + '">' + esc(c.name) + '</a>' : esc(c.name)) + '</h3><p class="al-g">' + esc(c.grade) + '</p>' +
     Object.keys(KIND).map(k => { const rs = c.rows.filter(r => r.k === k && open(r)); return rs.length ? rs.map((r, i) => row(r, i ? '' : KIND[k], links, slim)).join('') : slim ? '' : row(null, KIND[k]); }).join('') +
@@ -49,7 +54,7 @@
     const css = document.createElement('link');
     css.rel = 'stylesheet'; css.href = ROOT + 'align.css';
     document.head.appendChild(css);
-    const e = c.rows.filter(r => r.d && open(r)).sort((a, b) => when(a) < when(b) ? -1 : 1)[0];
+    const e = c.rows.filter(r => r.d && todo(r)).sort((a, b) => when(a) < when(b) ? -1 : 1)[0];
     const el = document.createElement('details');
     el.className = 'al al-tree';
     el.style.setProperty('--h', c.h);
@@ -70,11 +75,12 @@
   all.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
 
   if (home) {
-    const list = all.filter(e => day(e.d) >= NOW && e.k !== 'reg' && (!e.r.alt || e.d === when(e.r))).slice(0, 6);
-    home.innerHTML = '<span class="x-kick"><span>מטלות ומבחנים</span><a href="board/index.html">ליישור קו המלא ←</a></span><div class="x-rows x-dl">' +
+    const list = all.filter(e => day(e.d) >= NOW && e.k !== 'reg' && !e.r.done && (!e.r.alt || e.d === when(e.r))).slice(0, 6);
+    const q = (D.ask || []).length;
+    home.innerHTML = '<span class="x-kick"><span>מטלות ומבחנים</span><a href="board/index.html">' + (q ? q === 1 ? 'שאלה אחת מחכה לך · ' : q + ' שאלות מחכות לך · ' : '') + 'ליישור קו המלא ←</a></span><div class="x-rows x-dl">' +
       list.map(e => { const g = Math.round((day(e.d) - NOW) / DAY);
         return '<div class="x-row"><span class="x-days' + (g <= 7 ? ' soon' : '') + '"><b>' + (g || 'היום') + '</b><small>' + (!g ? '' : g === 1 ? 'יום' : 'ימים') + '</small></span>' +
-          '<span class="x-head"><b>' + esc(e.r.t) + (e.r.f ? ' (לאימות)' : maybe(e.r) ? ' (' + maybe(e.r) + ')' : '') + '</b><small>' + dmy(e.d) + ' · ' + esc(e.c.name) + '</small></span></div>'; }).join('') + '</div>';
+          '<span class="x-head"><b>' + esc(e.r.t) + (e.r.hh ? ', ' + esc(e.r.hh) : '') + (e.r.f ? ' (לאימות)' : maybe(e.r) ? ' (' + maybe(e.r) + ')' : '') + '</b><small>' + dmy(e.d) + ' · ' + esc(e.c.name) + '</small></span></div>'; }).join('') + '</div>';
     return;
   }
 
@@ -92,9 +98,9 @@
     const list = on[e.d] = on[e.d] || [], same = list.find(x => x.c === e.c && x.k === e.k);
     if (same) same.more.push(e); else list.push({...e, more: [e]});      // שתי הגשות באותו קורס באותו יום: תא אחד
   });
-  const tip = e => e.c.name + ': ' + (e.k === 'reg' ? 'הרשמה לחלופת המילואים' : e.r.t) + (e.r.f || e.r.alt ? ' (' + (e.r.f || dm(e.r.d) + ' או ' + dm(e.r.alt)) + ')' : '');
+  const tip = e => e.c.name + ': ' + (e.k === 'reg' ? 'הרשמה לחלופת המילואים' : e.r.t + (e.r.hh ? ', ' + e.r.hh : '') + (e.r.done ? ' (הוגש)' : '')) + (e.r.f || e.r.alt ? ' (' + (e.r.f || dm(e.r.d) + ' או ' + dm(e.r.alt)) + ')' : '');
   const part = (e, num) => e.c
-    ? '<button type="button" class="al-e al-' + e.k + '" style="--h:' + e.c.h + '" data-c="' + D.courses.indexOf(e.c) + '" title="' + esc(e.more.map(tip).join('\n')) + '"><span>' + num + '<b>' + esc(e.c.short) + '</b><i>' + e.more.map(x => esc(x.t) + (x.q ? '<sup>?</sup>' : '')).join(' + ') + '</i></span></button>'
+    ? '<button type="button" class="al-e al-' + e.k + '" style="--h:' + e.c.h + '" data-c="' + D.courses.indexOf(e.c) + '" title="' + esc(e.more.map(tip).join('\n')) + '"><span>' + num + '<b>' + esc(e.c.short) + '</b><i>' + e.more.map(x => esc(x.t) + (x.q ? '<sup>?</sup>' : '') + (x.r.done ? ' ✓' : '')).join(' + ') + '</i></span></button>'
     : '<span class="al-ac"><span>' + num + esc(e.t) + '</span></span>';
   function week(sun, m) {
     let out = '', busy = false;
@@ -132,8 +138,23 @@
   const cal = '<section class="al-cal"><header><h2>לוח הסמסטר</h2><p class="al-key"><span class="al-e al-exam">מבחן</span><span class="al-e al-task">מטלה</span><span class="al-e al-reg">הרשמה</span><span class="al-uni">לוח אקדמי</span>' +
     '<span><sup>?</sup> לאימות</span></p>' + (was ? '<button type="button" class="al-btn" data-was>מה שהיה</button>' : '') + '</header><div class="al-wd">' + DAYS.map(d => '<span>' + d + '</span>').join('') + '</div><div class="al-ax">' + was + axis + '</div></section>';
 
+  /* ---- שאלות: מקור שסותר מועד שיועד קבע, או מטלה שאולי כבר בעמוד. התשובה נכתבת למסמך של יועד עצמו
+     (users/<uid>/board/answers), והסוכן מבצע אותה בריצה הבאה. עד אז אפשר ללחוץ על הכפתור השני */
+  const ansRef = ctx.user && ctx.F.setDoc && ctx.F.doc(ctx.db, 'users', ctx.user.uid, 'board', 'answers');
+  if (D.ask && D.ask.length && ansRef) try { const s = await ctx.F.getDoc(ansRef); if (s.exists()) said = s.data().a || {}; } catch (e) {}
+  const BTN = {date: {yes: 'לעדכן', no: 'להשאיר'}, same: {yes: 'זו אותה מטלה', no: 'להוסיף בנפרד'}};
+  const askEl = a => {
+    const c = D.courses.find(x => x.short === a.course) || {h: 0}, v = said[a.id], b = BTN[a.kind];
+    const have = a.have ? dm(a.have) + (a.alt ? ' או ' + dm(a.alt) : '') : 'בלי מועד';
+    return '<li class="al-q" style="--h:' + c.h + '" data-q="' + esc(a.id) + '"><div><p><b>' + esc(a.course) + '</b> ' + esc(a.t) + '</p><p class="al-qd">' +
+      (a.kind === 'date' ? 'אצלך: <b>' + have + '</b> · ' + esc(a.src) + ': <b>' + dm(a.want) + '</b>' : 'אצלך: ' + have + ' · ' + esc(a.src) + ': "' + esc(a.title) + '"' + (a.want ? ', <b>' + dm(a.want) + '</b>' : '')) + '</p>' +
+      (a.quote ? '<details><summary>מה כתוב שם</summary><p>' + esc(a.quote) + '</p></details>' : '') + '</div><span class="al-qb">' +
+      ['yes', 'no'].map(k => '<button type="button" class="al-btn" data-ans="' + k + '" aria-pressed="' + (v === k) + '">' + b[k] + '</button>').join('') +
+      '<small role="status">' + (v ? 'נשמר. הסוכן יעדכן בריצה הבאה.' : '') + '</small></span></li>';
+  };
+  const asks = (D.ask || []).length && ansRef ? '<section class="al-ask"><h2>' + (D.ask.length === 1 ? 'שאלה אחת מחכה לך' : D.ask.length + ' שאלות מחכות לך') + '</h2><ul>' + D.ask.map(askEl).join('') + '</ul></section>' : '';
   const sub = D.sub + ' · נכון ל־' + dmy(D.updated);
-  box.innerHTML = '<div class="al-top"><div><h1>' + esc(D.title) + '</h1><p>' + esc(sub) + '</p></div><span class="al-act"><button type="button" class="al-btn" data-mil>כללי מילואים</button><button type="button" class="al-btn al-pdf">הפקת PDF</button></span></div>' +
+  box.innerHTML = '<div class="al-top"><div><h1>' + esc(D.title) + '</h1><p>' + esc(sub) + '</p></div><span class="al-act"><button type="button" class="al-btn" data-mil>כללי מילואים</button><button type="button" class="al-btn al-pdf">הפקת PDF</button></span></div>' + asks +
     '<div class="al-tabs" role="group" aria-label="תצוגה"><button type="button" class="al-btn" data-v="cards" aria-pressed="true">לפי קורס</button><button type="button" class="al-btn" data-v="cal" aria-pressed="false">לוח הסמסטר</button></div>' +
     '<div class="al-main" data-v="cards"><div class="al-fit">' + '<div class="al-cards">' + courses.map(c => card(c, true, true)).join('') + '</div></div>' + cal + '</div>' +
     '<dialog class="al al-dlg"><button type="button" class="al-btn" data-x aria-label="סגירה">✕</button><div></div></dialog>';
@@ -175,7 +196,22 @@
   addEventListener('resize', fit);
   document.fonts.ready.then(fit);
   fit();
+  async function answer(btn) {
+    const li = btn.closest('[data-q]'), id = li.dataset.q, k = btn.dataset.ans, st = li.querySelector('small'), bs = $$('[data-ans]', li);
+    bs.forEach(b => { b.disabled = true; });
+    st.textContent = 'שומר…';
+    try {
+      await ctx.F.setDoc(ansRef, {a: {[id]: k}, at: new Date().toISOString()}, {merge: true});
+      said[id] = k;
+      bs.forEach(b => b.setAttribute('aria-pressed', b === btn));
+      st.textContent = 'נשמר. הסוכן יעדכן בריצה הבאה.';
+    } catch (e) { st.textContent = 'לא נשמר. כדאי לנסות שוב.'; }
+    bs.forEach(b => { b.disabled = false; });
+    fit();
+  }
+  box.addEventListener('toggle', e => { if (e.target.closest('.al-ask')) fit(); }, true);
   box.addEventListener('click', e => {
+    if (e.target.closest('[data-ans]')) return answer(e.target.closest('[data-ans]'));
     const v = e.target.closest('.al-tabs [data-v]'), was = e.target.closest('[data-was]'), c = e.target.closest('[data-c]');
     if (e.target === dlg || e.target.closest('[data-x]')) dlg.close();
     else if (e.target.closest('[data-mil]')) pop(mil);

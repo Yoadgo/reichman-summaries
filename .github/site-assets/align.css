@@ -49,6 +49,21 @@
 .al-fit .al-r.no{color:var(--muted)}
 .al-fit .al-b{padding:.7em 1em .6em}.al-fit .al-c .al-m{font-size:.82em;line-height:1.4;padding:.55em 1.22em .65em}
 .al-tabs{display:none}
+/* סימונים בשורה */
+.al mark{display:inline-block;font-size:.8em;font-weight:600;line-height:1.5;padding:0 .55em;border-radius:99px;white-space:nowrap;background:var(--al-navy);color:var(--al-paper)}
+.al mark.al-ok{background:none;color:var(--c);padding:0}.al mark.al-gone{background:none;color:var(--al-flag);padding:0;white-space:normal}
+.al-r.al-done>:is(.al-dt,span){color:var(--al-mut)}
+.al-hh{white-space:nowrap}
+/* שאלות של הסוכן, מעל הכרטיסים */
+.al-ask{border:1.5px solid var(--al-navy);border-radius:12px;padding:8px 14px;margin-bottom:12px;background:var(--surface)}
+.al-ask h2{margin:0;padding:0;border:0;font:400 17px "Al Suez",var(--body);color:var(--al-navy)}
+.al-ask ul{list-style:none;margin:0;padding:0}
+.al-q{--c:hsl(var(--h) var(--al-s) var(--al-l));display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:0;padding:7px 0;font-size:14px}.al-q+.al-q{border-top:1px solid var(--rule)}
+.al-q>div{flex:1 1 300px;min-width:0}.al-q p{margin:0;line-height:1.45}.al-q>div>p:first-child>b{color:var(--c)}
+.al-qd{color:var(--muted)}.al-qd b{color:var(--ink)}
+.al-q details{font-size:13px;color:var(--muted)}.al-q summary{cursor:pointer;width:fit-content}
+.al-qb{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}.al .al-qb .al-btn{text-align:center;text-align-last:center}.al-qb [aria-pressed="true"]{background:var(--al-navy);border-color:var(--al-navy);color:var(--surface)}
+.al-qb small{color:var(--muted);font-size:12.5px}.al-qb small:empty{display:none}
 .al-cal{border:1px solid var(--rule);border-radius:12px;background:var(--surface);overflow:hidden;padding-bottom:10px}
 .al-cal>header{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:8px 14px 2px}
 .al-cal h2{margin:0;padding:0;border:0;font:400 19px "Al Suez",var(--body);color:var(--al-navy)}
@@ -130,7 +145,7 @@
 
 }
 @media (max-width:699.98px){
-  .al{font-size:15px}.al-top{flex-direction:column;align-items:stretch;gap:10px}.al-act .al-btn{flex:1}.al-top h1{font-size:23px}.al-top p{font-size:13px}.al-top .al-btn{min-height:44px}
+  .al{font-size:15px}.al-top{flex-direction:column;align-items:stretch;gap:10px}.al-act .al-btn{flex:1}.al-top h1{font-size:23px}.al-top p{font-size:13px}.al-top .al-btn,.al-qb .al-btn{min-height:44px}.al-qb{width:100%}.al-qb .al-btn{flex:1}.al-qb small{width:100%}
   .al-cal header .al-btn{min-height:44px;margin-inline-start:auto}
 }
 
